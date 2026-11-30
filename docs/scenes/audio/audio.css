@@ -10,3 +10,9 @@
 .transport .primary{min-width:96px}.actions{justify-content:center}.nowline{margin-top:6px;text-align:center;color:var(--muted);font-size:13px}
 .more{border-block-start:1px solid var(--line);margin-top:14px;padding-top:10px}.episode-copy strong{font-weight:650}
 @media(max-width:410px){.lead,.player{grid-template-columns:88px minmax(0,1fr);gap:12px}.lead h1,.player h1{font-size:23px}.lead .subtle{font-size:13px}.player-info .note{font-size:13px}.item-link .tile{width:34px;height:34px}.section-head{margin-top:14px}}
+
+.queue-sort li{position:relative;background:var(--surface,#fff);transition:transform .2s cubic-bezier(.22,.79,.22,1),box-shadow .18s}
+.queue-sort li.queue-lifted{z-index:1;transition:box-shadow .14s;box-shadow:0 7px 19px #251f332b;border-radius:8px}
+.queue-handle{min-width:40px;min-height:44px;flex:none;padding:2px 5px;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;color:var(--muted);font:22px/1 monospace}
+.queue-handle:active{cursor:grabbing}.queue-handle:disabled{opacity:.35;cursor:default}.queue-sort li:has(.queue-handle:focus-visible){outline:2px solid currentColor;outline-offset:-2px}
+@media(prefers-reduced-motion:reduce){.queue-sort li{transition:none}}

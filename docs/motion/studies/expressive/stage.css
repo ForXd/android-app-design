@@ -1,0 +1,21 @@
+:root{
+  --dark:#181916;
+  font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{background:var(--paper,#f4653d)}
+body[data-study="digit-drift"]{--paper:#f7653e}
+body[data-study="glyph-forge"]{--paper:#a79cff}
+body[data-study="signal-bloom"]{--paper:#071515}
+body[data-study="ink-trace"]{--paper:#f5edda}
+body[data-study="notice-fan"]{--paper:#572634}
+#stage{border:0;border-radius:0;display:grid;place-items:center;background:var(--paper);color:var(--dark);padding:0;width:100%;height:100%;cursor:pointer;touch-action:manipulation;font:inherit}
+#stage:focus-visible{outline:4px solid #1479c7;outline-offset:-4px}
+#stage:active .control-label{text-decoration:underline}
+#art{display:block;width:100%;height:100%;pointer-events:none}
+.fat{font-family:"Arial Black","Helvetica Neue",Arial,sans-serif;font-weight:900}
+.mono{font-family:Menlo,Consolas,"Courier New",monospace}
+.serif{font-family:Georgia,"Songti SC","STSong","Noto Serif CJK SC",serif}
+.small{font-size:13px}.micro{font-size:10px}
+.sr{inset:0 auto auto 0;width:1px;height:1px;position:absolute;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

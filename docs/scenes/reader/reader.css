@@ -15,3 +15,15 @@
 .setting{margin:17px 0}.setting>strong{display:block;margin-bottom:7px}
 .page-controls{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
 @media(max-width:399px){.shelf{grid-template-columns:86px 1fr;gap:12px}.shelf .kicker{font-size:12px}.reader-top .pill{padding-inline:9px}}
+
+/* The page selector marks a fresh search jump once. Opening a tool preserves the settled highlight. */
+@media (prefers-reduced-motion:no-preference) {
+  .trace-search mark {
+    background-color:transparent;color:var(--ink);
+    background-image:linear-gradient(178deg,transparent 12%,#edbd4d 14%,#edbd4d 86%,transparent 90%);
+    background-size:100% 100%;background-repeat:no-repeat;box-decoration-break:clone;-webkit-box-decoration-break:clone;
+    animation:trace-search-hit 630ms cubic-bezier(.33,.01,.23,1) both;
+  }
+  :root[data-theme="night"] .trace-search mark {color:#eee8dc;background-image:linear-gradient(178deg,transparent 12%,#6b5520 14%,#6b5520 86%,transparent 90%)}
+  @keyframes trace-search-hit {from {background-size:0% 100%}to {background-size:100% 100%}}
+}

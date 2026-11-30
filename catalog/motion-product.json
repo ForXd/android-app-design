@@ -1,0 +1,17 @@
+[
+  {
+    "id": "drop-insert",
+    "title": "拖到哪，插到哪",
+    "en": "Drop to insert",
+    "group": "product",
+    "instruction": "把珊瑚色加号拖到两项之间再松手。也可以点加号，用方向键选择位置后按回车。",
+    "observation": "Things 的 Magic Plus 离开原位后由手指直接控制。列表先让出一行，松手时新任务就在那个位置出现。",
+    "adaptation": "把这个动作移到采样计划清单。拖动只改变候选位置，松手才写入；拖出清单或按 Esc 取消。点按加号也能选位置。",
+    "motion": "加号 1∶1 跟手，相邻行用 230 ms 减速让位。落位后强调新条目，减少动态效果时立即排好。",
+    "sourceTitle": "Things 3 · Magic Plus",
+    "author": "Cultured Code",
+    "sourceUrl": "https://culturedcode.com/things/support/articles/2803582/",
+    "code": "skills/android-app-design/assets/motion/product/DropInsert.kt",
+    "anchor": "fun DropInsertPlanner("
+  }
+]

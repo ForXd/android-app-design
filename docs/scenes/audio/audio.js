@@ -37,16 +37,72 @@
  function showPanel(name){let title,body;
  if(name==='speed'){title='播放速度';body='<div class="pills">'+[.75,1,1.25,1.5,2].map(v=>button(v+'×','rate-'+v,'pill','aria-pressed="'+(s.speed===v)+'"')).join('')+'</div>';}
  if(name==='timer'){title='定时停止';body='<p class="note" data-timer></p><div class="pills">'+[['10','10 秒体验'],['300','5 分钟'],['end','本集结束'],['off','关闭定时']].map(([n,l])=>button(l,'sleep-'+n)).join('')+'</div>';}
- if(name==='queue'){title='接下来播放';body='<p class="note">当前 / '+tracks[s.id].title+'</p>'+(s.queue.length?'<ul class="list">'+s.queue.map((id,i)=>'<li><button class="item-link" data-play="'+id+'"><span><strong>'+tracks[id].title+'</strong><small>'+time(tracks[id].dur)+'</small></span></button>'+button('提前','up-'+id,'quiet',i===0?'disabled':'aria-label="提前'+tracks[id].title+'"')+button('移除','drop-'+id,'quiet','aria-label="移除'+tracks[id].title+'"')+'</li>').join('')+'</ul>':'<p class="note">队列已空。在全部单集里加入下一段声音。</p>')+button('回全部单集','discover','button');}
+ if(name==='queue'){title='接下来播放';body='<p class="note">当前 / '+tracks[s.id].title+'</p>'+(s.queue.length?'<ul class="list queue-sort">'+s.queue.map((id,i)=>'<li data-queue-id="'+id+'"><button class="queue-handle" aria-label="拖动'+tracks[id].title+'排序，或按上下方向键" '+(s.queue.length<2?'disabled':'')+'>⠿</button><button class="item-link" data-play="'+id+'"><span><strong>'+tracks[id].title+'</strong><small>'+time(tracks[id].dur)+'</small></span></button>'+button('提前','up-'+id,'quiet',i===0?'disabled':'aria-label="提前'+tracks[id].title+'"')+button('移除','drop-'+id,'quiet','aria-label="移除'+tracks[id].title+'"')+'</li>').join('')+'</ul>':'<p class="note">队列已空。在全部单集里加入下一段声音。</p>')+button('回全部单集','discover','button');}
  if(name==='saved'){title='收藏的单集';body=(s.saved.length?'<ul class="list">'+s.saved.map(id=>episodeRow(id,'saved')).join('')+'</ul>':'<p class="note">还没有收藏。先收藏正在听的这一集吧。</p>')+button(s.saved.includes(s.id)?'已收藏当前集':'收藏当前集','star','button','aria-pressed="'+s.saved.includes(s.id)+'"');}
  if(name==='chapters'){title='本集章节';body='<ul class="list">'+tracks[s.id].parts.map((v,i)=>'<li><button class="item-link" data-anchor="'+Math.floor(tracks[s.id].dur*i/3)+'"><span><strong>'+v+'</strong><small>'+time(Math.floor(tracks[s.id].dur*i/3))+'</small></span></button></li>').join('')+'</ul>';}
  if(name==='resume'){title='继续收听';body='<p>'+tracks[s.id].title+' / 已听至 '+time(pos())+'</p><div class="pills">'+button('从此处播放','continue','primary')+button('从头播放','restart','button')+'</div>';}
- T.modal(panel,title,body,()=>open(name==='saved'?'discover':'player',true));}
+ T.modal(panel,title,body,()=>open(name==='saved'?'discover':'player',true));if(name==='queue')wireQueueOrder();}
+ // A queue edit is staged during a drag and persisted once, on release.
+ function wireQueueOrder() {
+   const list=panel.querySelector('.queue-sort');
+   if(!list || s.queue.length<2)return;
+   const rows=[...list.children], initial=s.queue.slice();let gesture=null;
+   function commit(order,id) {
+     if(initial.some((v,i)=>s.queue[i]!==v)||s.queue.length!==initial.length)return;
+     s.queue=order;save();render();
+     panel.querySelector('[data-queue-id="'+id+'"] .queue-handle')?.focus({preventScroll:true});
+     note.textContent=tracks[id].title+'，已移至队列第 '+(order.indexOf(id)+1)+' 位。';
+   }
+   for(const row of rows) {
+     const handle=row.querySelector('.queue-handle'), id=+row.dataset.queueId, index=initial.indexOf(id);
+     handle.onkeydown=e=>{
+       if(!['ArrowUp','ArrowDown'].includes(e.key))return;
+       e.preventDefault();
+       const to=Math.max(0,Math.min(initial.length-1,index+(e.key==='ArrowUp'?-1:1)));
+       if(to===index)return;
+       const order=initial.slice();order.splice(index,1);order.splice(to,0,id);commit(order,id);
+     };
+     handle.onpointerdown=e=>{
+       if(e.button!==0||!e.isPrimary||gesture)return;
+       const boxes=rows.map(r=>r.getBoundingClientRect());
+       gesture={pointer:e.pointerId,start:e.clientY,target:index,boxes};
+       handle.setPointerCapture(e.pointerId);row.classList.add('queue-lifted');
+     };
+     handle.onpointermove=e=>{
+       if(!gesture||gesture.pointer!==e.pointerId)return;
+       const {boxes,start}=gesture;
+       const delta=Math.max(boxes[0].top-boxes[index].top,
+         Math.min(boxes.at(-1).bottom-boxes[index].bottom,e.clientY-start));
+       const middle=boxes[index].top+boxes[index].height/2+delta;
+       let target=index;
+       let nearest=Infinity;
+       boxes.forEach((box,i)=>{
+         const distance=Math.abs(middle-(box.top+box.height/2));
+         if(distance<nearest){nearest=distance;target=i;}
+       });
+       gesture.target=target;
+       rows.forEach((r,i)=>{
+         if(r===row){r.style.transform='translateY('+delta+'px) scale(1.015)';return;}
+         const slot=i>index&&i<=target?i-1:i<index&&i>=target?i+1:i;
+         r.style.transform='translateY('+(boxes[slot].top-boxes[i].top)+'px)';
+       });
+     };
+     function end(e) {
+       if(!gesture||gesture.pointer!==e.pointerId)return;
+       const target=gesture.target;gesture=null;
+       rows.forEach(r=>{r.style.transform='';r.classList.remove('queue-lifted')});
+       if(e.type==='pointerup'&&target!==index){
+         const order=initial.slice();order.splice(index,1);order.splice(target,0,id);commit(order,id);
+       }
+     }
+     handle.onpointerup=end;handle.onpointercancel=end;handle.onlostpointercapture=end;
+   }
+ }
  const panels=['speed','timer','queue','saved','chapters','resume'];
  function render(){if(screen==='discover'||screen==='saved')discover();else player();if(panels.includes(screen))showPanel(screen);else if(panel.open)panel.close();update();}
  function open(name,replace=false){screen=['discover','player','seek',...panels].includes(name)?name:'discover';T.route(screen,replace);render();if(screen==='seek')document.querySelector('#scrub')?.focus();}
  function rerender(a){render();(panel.open?panel:view).querySelector('[data-action="'+a+'"]:not(:disabled)')?.focus();}
- document.addEventListener('click',e=>{const el=e.target.closest('button');if(!el)return;const a=el.dataset.action;
+ document.addEventListener('click',e=>{const el=e.target.closest('button');if(!el)return;const a=el.dataset.action;if(el.classList.contains('queue-handle'))return;
  if(el.dataset.play!==undefined){open('player');selectTrack(+el.dataset.play,true);return;}
  if(el.dataset.anchor!==undefined){seek(+el.dataset.anchor);open('player');return;}
  if(a==='close'){open(screen==='saved'?'discover':'player',true);return;}

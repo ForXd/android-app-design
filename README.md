@@ -4,6 +4,12 @@
 
 **[打开在线文档站](https://forxd.github.io/android-app-design/) · [下载完整 Skill](https://forxd.github.io/android-app-design/android-app-design.zip) · [Skill 入口](skills/android-app-design/SKILL.md)**
 
+## 动效观察室
+
+首页展示 16 个可操作的改编作品。悬停或键盘聚焦可播放预览，打开作品后可直接操作，或选择半速录像观察运动过程。每项收录原作者、原作链接、运动观察、Android 场景取舍和 Compose 源码。录像取自本站实现。
+
+从 [Things 的拖放插入改编](https://forxd.github.io/android-app-design/#motion/drop-insert)、[立体切片转场](https://forxd.github.io/android-app-design/#motion/prism-shutter) 或 [声音波形](https://forxd.github.io/android-app-design/#motion/signal-bloom) 开始。给 agent 选择动作时可查阅[场景搭配与原作索引](skills/android-app-design/references/motion-studies.md)。
+
 ## 场景库
 
 | 场景 | 可以走通的路径 |
@@ -30,7 +36,7 @@ python3 scripts/build_docs.py
 python3 -m http.server 8000 --directory docs
 ```
 
-打开 `http://localhost:8000/`。网页不依赖构建框架或远程媒体。案例元数据位于 `catalog/`，可交互的场景位于 `docs/scenes/`。同一份 Kotlin 源文件用于安装包、网页代码查看器与编译检查。更新场景后重新运行生成脚本，并提交生成的 `docs/atlas-data.js` 与 `docs/android-app-design.zip`。
+打开 `http://localhost:8000/`。网页不依赖构建框架或远程媒体。案例元数据位于 `catalog/`，可交互的场景位于 `docs/scenes/`。同一份 Kotlin 源文件用于安装包、网页代码查看器与编译检查。更新场景后重新运行生成脚本，并提交脚本报告的全部生成文件。
 
 ```sh
 python3 scripts/build_docs.py --check

@@ -7,6 +7,8 @@ import sys
 import zipfile
 from pathlib import Path
 
+from motion_catalog import build as build_motion
+
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills/android-app-design"
 DOCS = ROOT / "docs"
@@ -64,14 +66,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify committed output is current")
     args = parser.parse_args()
-    for filename, content in [("atlas-data.js", site_payload()), ("android-app-design.zip", skill_zip())]:
-        path = DOCS / filename
+    def emit(path, content):
         if args.check:
             if not path.is_file() or path.read_bytes() != content:
-                sys.exit(f"{filename} is out of date. Run python3 scripts/build_docs.py")
+                sys.exit(f"{path.relative_to(ROOT)} is out of date. Run python3 scripts/build_docs.py")
         else:
             path.write_bytes(content)
-        print(f"{filename}: {len(content):,} bytes")
+        print(f"{path.relative_to(ROOT)}: {len(content):,} bytes")
+
+    library, reference = build_motion(ROOT)
+    emit(SKILL / "references/motion-studies.md", reference)
+    emit(DOCS / "motion/catalog.js", library)
+    emit(DOCS / "atlas-data.js", site_payload())
+    emit(DOCS / "android-app-design.zip", skill_zip())
 
 
 if __name__ == "__main__":

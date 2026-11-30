@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="试用 Android 常见动效，复制 Jetpack Compose 示例，按阅读、旅行与效率场景选择交互搭配。">
+<title>Motion Atlas · Android 动效图鉴</title>
+<style>/* Hallmark · shape: app screen · genre: modern-minimal · theme: Wayfind · nav: top bar · signature: three interactive print covers · states: selected, filtered, preview, code · axes: light/mono/cool · v2.0.0 */
+/* Hallmark · pre-emit critique: restrict the saturated blue to selected controls and demo art. */
+:root{
+  --bg:#f8f9fb;--card:#fff;--text:#171a21;--sub:#505965;--muted:#5e6875;--rule:#d9dee5;--strong:#adb5c0;--blue:#244add;--blue-dark:#1635b2;--wash:#e9edff;--stage:#edf0f9;--grid:#cbd2e4;--heart:#bc3e4d;--peach:#f9e8e4;--lilac:#e8e4f4;--iris:#594590;--mint:#dfeee4;--pine:#285d47;--sand:#f8efd4;--copper:#715926;--ice:#e1ebf1;--ocean:#27526a;--white:#fff;--tile-shadow:0 2px 6px #1e2a350b;--drop:0 12px 18px -11px #252b4770;--screen:#192131;--light:#e3ebf3;--scrim:#161e385e;--hint:#a7b9d1;
+  --sans:"Inter","PingFang SC","Microsoft YaHei",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+body{margin:0;font:1rem/1.6 var(--sans);color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+button,a{font:inherit;-webkit-tap-highlight-color:transparent}
+button{cursor:pointer;color:inherit}
+button{border:0;background:transparent}
+a{color:inherit;text-decoration:none}
+button:focus-visible,a:focus-visible,pre:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{min-width:0;overflow-wrap:break-word;line-height:1.25}
+.wrap{width:min(1168px,calc(100% - 88px));margin-inline:auto}
+.mast{background:var(--card);border-bottom:1px solid var(--rule)}
+.mast-inner{height:70px;display:flex;align-items:center;gap:52px}
+.brand{display:inline-flex;align-items:center;gap:12px;font-weight:760;font-size:23px;letter-spacing:-1.2px}
+.brand svg{width:35px;height:35px;color:var(--blue)}
+.mast nav{display:flex;align-self:stretch;gap:28px}
+.mast nav a{display:grid;place-items:center;color:var(--muted);position:relative;font-size:.93rem;font-weight:600}
+.mast nav a[aria-current]{color:var(--blue)}
+.mast nav a[aria-current]::after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:3px;background:var(--blue)}
+.method-btn{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--sub);font-size:.875rem;min-height:44px}
+.method-btn:hover,.mast nav a:hover{color:var(--blue)}
+.ico{width:1.15em;height:1.15em;vertical-align:-.18em;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;display:block}
+.intro{padding:44px 0 28px}
+.intro h1{font-size:clamp(2rem,3.55vw,3.12rem);font-weight:760;letter-spacing:-.045em}
+.intro p{margin-top:8px;color:var(--sub);font-size:1rem}
+.feature{display:grid;grid-template-columns:minmax(0,1.43fr) minmax(0,1fr);border:1px solid var(--rule);border-radius:14px;overflow:hidden;background:var(--card);scroll-margin-top:18px}
+.stage{position:relative;display:grid;place-items:center;isolation:isolate;background-color:var(--stage);background-image:radial-gradient(var(--grid) .9px,transparent .9px);background-size:14px 14px;min-height:325px;min-width:0;border-right:1px solid var(--rule)}
+.stage-label{position:absolute;top:15px;left:17px;z-index:5;display:flex;align-items:center;gap:8px;color:var(--sub);background:var(--card);border:1px solid var(--rule);border-radius:5px;padding:4px 8px;font-weight:550;font-size:.76rem;pointer-events:none}
+.stage-label .ico{width:12px;height:12px}
+#demo{align-self:stretch;display:grid;align-items:center;min-width:0;width:100%;position:relative}
+.feature-info{padding:28px clamp(24px,3.1vw,44px);display:flex;flex-direction:column;align-items:flex-start;align-self:center}
+.feature-type{display:flex;align-items:center;gap:4px;color:var(--blue);font-size:.82rem;font-weight:650}
+.feature-type .ico{width:15px}
+.feature-info h2{margin-top:12px;font-size:2rem;letter-spacing:-.055em}
+.english{font: .875rem/1.6 var(--mono);color:var(--muted);margin-top:1px}
+.desc{font-size:.955rem;line-height:1.72;color:var(--sub);max-width:36ch;margin-top:12px}
+.specs{display:flex;align-items:center;gap:16px;color:var(--muted);font-size:.8rem;margin-top:16px}
+.specs>span,.primary,.secondary{display:inline-flex;align-items:center;gap:8px}
+.primary,.secondary{justify-content:center;min-height:42px;padding:8px 16px;border-radius:7px;font-size:.9rem;font-weight:640}
+.primary{background:var(--blue);color:var(--white);margin-top:20px}
+.primary:hover{background:var(--blue-dark)}
+.secondary{background:var(--card);border:1px solid var(--rule)}
+.secondary:hover{border-color:var(--blue);color:var(--blue)}
+.stack-demo{width:100%;height:100%;min-height:325px;display:grid;place-items:center}
+.stack-deck{position:relative;display:grid;place-items:center;width:min(100%,480px);height:250px;margin-bottom:16px;--side:96px;--bw:153px}
+.book{padding:0;grid-area:1/1;width:var(--bw);aspect-ratio:200/256;display:block;border-radius:4px;box-shadow:var(--drop);overflow:hidden;transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(var(--s));z-index:var(--z);line-height:0;background:var(--card)}
+.book svg,.mini-book svg{display:block;width:100%;height:100%;pointer-events:none}
+.book[data-pos="front"]{--dx:0;--dy:-3px;--r:-4deg;--s:1;--z:3}
+.book[data-pos="left"]{--dx:calc(-1 * var(--side));--dy:8px;--r:-20deg;--s:.88;--z:1}
+.book[data-pos="right"]{--dx:var(--side);--dy:6px;--r:14deg;--s:.89;--z:2}
+.book:focus-visible{z-index:4}
+@media(prefers-reduced-motion:no-preference){.book{transition:transform 360ms cubic-bezier(.4,0,.2,1)}}
+.stack-controls{position:absolute;bottom:13px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;padding:0 4px;border:1px solid var(--rule);border-radius:24px;background:var(--card)}
+.stack-controls button,.icon-btn{display:grid;place-items:center;width:38px;height:38px;border-radius:50%}.stack-controls button:hover,.icon-btn:hover{background:var(--wash);color:var(--blue)}
+.counter{font:.76rem var(--mono);color:var(--sub);min-width:53px;text-align:center;font-variant-numeric:tabular-nums}
+.gallery{margin-top:36px}.gallery-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+.gallery-bar h2{font-size:1.55rem;letter-spacing:-.05em}
+.filters{display:flex;gap:4px;flex-wrap:wrap}
+.filters button{padding:4px 12px;border:1px solid transparent;border-radius:22px;min-height:33px;font-size:.84rem;color:var(--sub)}
+.filters button:hover{color:var(--blue)}
+.filters button[aria-pressed=true]{color:var(--white);background:var(--text)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.tile{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:0;overflow:hidden;text-align:left;display:block;min-width:0}
+.tile:hover,.tile:focus-visible{border-color:var(--blue);box-shadow:var(--tile-shadow)}
+.tile[aria-current=true]{border-color:var(--blue)}
+.tile-art{height:120px;position:relative;display:grid;place-items:center;overflow:hidden}
+.tile-current{position:absolute;right:8px;top:8px;padding:2px 8px;border-radius:4px;background:var(--card);color:var(--blue);font-size:.7rem;font-weight:600;display:flex;align-items:center;gap:4px}
+.tile-foot{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:4px}
+.tile-foot strong{font-size:1.05rem;letter-spacing:-.035em}.tile-foot small{color:var(--muted);font-size:.76rem}
+.art-stack{background:var(--stage)}.mini-book{width:51px;aspect-ratio:200/256;position:absolute;bottom:24px;border-radius:2px;overflow:hidden;box-shadow:var(--drop)}.mini-book:nth-child(1){transform:translateX(-34px) rotate(-18deg)}.mini-book:nth-child(2){transform:translateX(34px) rotate(14deg)}.mini-book:nth-child(3){transform:translateY(-3px) rotate(-4deg)}
+.art-favorite{background:var(--peach)}.mini-like{display:flex;align-items:center;gap:16px;justify-content:center}
+.like-state{width:44px;height:44px;border-radius:50%;background:var(--card);display:grid;place-items:center;color:var(--heart);box-shadow:var(--tile-shadow)}.like-state .ico{width:22px;height:22px}.like-state.end{width:54px;height:54px}.end .ico{fill:var(--heart);width:29px;height:29px}.transition-mark{width:27px;border-top:2px dotted var(--heart)}
+.art-tabs{background:var(--lilac)}.mini-tabs{background:var(--card);padding:4px;border-radius:30px;display:flex;align-items:center;gap:4px;font-size:.75rem;color:var(--iris);box-shadow:var(--tile-shadow)}.mini-tabs span{padding:4px 12px}.mini-tabs b{background:var(--iris);color:var(--white);border-radius:22px;padding:4px 12px}
+.art-expand{background:var(--mint)}.art-snackbar{background:var(--sand)}.art-sheet{background:var(--ice)}
+.mini-panel{width:154px;border-radius:7px;background:var(--card);box-shadow:var(--tile-shadow);padding:12px;display:grid;gap:8px}
+.mini-panel b{display:flex;justify-content:space-between;align-items:center;color:var(--pine);font-size:.76rem}
+.mini-line{height:4px;width:90%;background:var(--rule);border-radius:3px;display:block}.mini-line.short{width:61%}
+.mini-toast{display:flex;gap:24px;padding:12px 16px;align-items:center;border-radius:5px;background:var(--screen);color:var(--white);font-size:.75rem}.mini-toast b{color:var(--hint)}
+.mini-sheet{width:125px;height:80px;border-radius:7px;background:var(--ocean);display:flex;align-items:end;box-shadow:var(--tile-shadow)}.mini-sheet>span{width:100%;border-radius:9px 9px 6px 6px;padding:8px 12px 8px;background:var(--card);display:grid;gap:8px}.handle{width:22px;height:3px;justify-self:center;background:var(--strong);border-radius:3px}
+.footer{display:flex;align-items:center;justify-content:space-between;color:var(--muted);border-top:1px solid var(--rule);margin-top:40px;padding-block:20px 32px;font-size:.8rem}
+.footer span:first-child{font-weight:650}
+#details{position:fixed;border:1px solid var(--rule);border-radius:12px;background:var(--card);color:var(--text);padding:0;max-height:88dvh;width:min(760px,calc(100% - 30px));max-width:100%;overflow:auto;box-shadow:var(--drop)}
+#details::backdrop{background:var(--scrim)}
+body:has(#details[open]){overflow:hidden}
+.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 20px;border-bottom:1px solid var(--rule);position:sticky;top:0;background:var(--card);z-index:1}.dialog-head h2{font-size:1.22rem}
+#dialog-body{padding:20px 20px 24px}.note{line-height:1.65;color:var(--sub);font-size:.94rem}
+.code-tools{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:16px 0 0;font: .83rem var(--mono);color:var(--muted)}
+pre{border-radius:8px;background:var(--screen);color:var(--light);padding:16px 16px;overflow:auto;max-height:51dvh;line-height:1.6;font: .825rem/1.58 var(--mono);tab-size:4;margin:12px 0 0}
+.ref-link{margin-top:12px;display:inline-block;color:var(--blue);text-decoration:underline;text-underline-offset:3px;font-size:.9rem}
+.method-list h3{font-size:1.03rem;margin-bottom:4px}.method-list p+h3{margin-top:16px}
+.recipe-rail{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.recipe-rail button{border:1px solid var(--rule);background:var(--card);color:var(--sub);border-radius:22px;padding:8px 16px;font-size:.9rem}
+.recipe-rail button[aria-pressed=true]{background:var(--text);border-color:var(--text);color:var(--white)}
+.recipe-board{background:var(--card);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.recipe-header{padding:28px 32px;background:var(--recipe-wash);border-bottom:1px solid var(--rule);display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.recipe-symbol{width:64px;height:64px;display:grid;place-items:center;border-radius:14px;background:var(--card);color:var(--recipe-ink)}
+.recipe-symbol .ico{width:32px;height:32px}
+.recipe-header h2{font-size:1.6rem}.recipe-header p{margin-top:8px;color:var(--sub)}
+.recipe-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;margin:0;padding:0}
+.recipe-steps li{padding:24px 28px;display:flex;flex-direction:column;align-items:flex-start}
+.recipe-steps li+li{border-left:1px solid var(--rule)}
+.recipe-steps small{font-size:.83rem;color:var(--muted)}.recipe-steps h3{margin:8px 0;font-size:1.2rem}.recipe-steps p{color:var(--sub);font-size:.94rem;flex:1}.recipe-steps a{display:inline-flex;gap:8px;align-items:center;color:var(--blue);font-size:.9rem;font-weight:630;margin-top:20px;min-height:36px}.recipe-steps a:hover{text-decoration:underline}
+.advice{margin-top:16px;color:var(--sub);font-size:.94rem}.advice strong{color:var(--text);margin-right:8px}
+@media(min-width:1500px){.intro{padding-top:48px}.stage,.stack-demo{min-height:360px}.stack-deck{--bw:166px;--side:106px}}
+@media(max-width:850px){.wrap{width:calc(100% - 44px)}.mast-inner{gap:32px}.feature{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.stack-deck{--bw:126px;--side:73px}.feature-info{padding:24px}.tiles{gap:12px}.recipe-steps li{padding:20px 16px}}
+@media(max-width:640px){.wrap{width:calc(100% - 32px)}.mast-inner{height:58px;gap:0}.brand{font-size:18px;gap:8px}.brand svg{width:25px;height:28px}.mast nav{gap:16px;margin-left:auto}.mast nav a{font-size:.83rem}.method-btn{margin-left:12px;padding:0 4px}.method-btn .ico{width:18px;height:18px}.method-btn span:nth-child(2){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.intro{padding:28px 0 20px}.intro p{font-size:.91rem}.feature{grid-template-columns:minmax(0,1fr)}.stage{border-right:none;border-bottom:1px solid var(--rule)}.stage,.stack-demo{min-height:278px}.stack-deck{height:220px;--bw:124px;--side:71px}.stage-label{top:10px;left:10px}.stack-controls{bottom:9px}.stack-controls button{height:34px}.feature-info{padding:20px 20px 24px}.feature-info h2{font-size:1.6rem;margin-top:8px}.desc{max-width:none;margin-top:8px}.primary{margin-top:12px}.gallery{margin-top:24px}.gallery-bar{align-items:start;flex-direction:column;gap:8px}.filters{gap:1px}.filters button{padding:4px 8px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tile-art{height:100px}.tile-foot{padding:12px;align-items:flex-start;flex-direction:column;gap:1px}.tile-foot strong{font-size:.98rem}.mini-tabs span,.mini-tabs b{padding:4px 8px}.mini-panel,.mini-toast{max-width:90%}.mini-toast{gap:12px;padding:8px}.recipe-steps{display:block}.recipe-steps li+li{border-left:0;border-top:1px solid var(--rule)}.recipe-header{padding:20px;gap:12px}.recipe-symbol{width:46px;height:46px;border-radius:10px}.recipe-header h2{font-size:1.3rem}.recipe-header p{font-size:.9rem}.dialog-head,#dialog-body{padding-inline:16px}.code-tools{flex-wrap:wrap}}
+@media(max-width:370px){.brand{font-size:16px}.mast nav{gap:8px}.wrap{width:calc(100% - 24px)}.like-state{width:31px;height:31px}.like-state.end{width:40px;height:40px}.mini-like{gap:8px}}
+.reset-demo{position:absolute;z-index:4;top:9px;right:9px;display:grid;place-items:center;border:1px solid var(--rule);border-radius:50%;width:34px;height:34px;background:var(--card);color:var(--sub)}.reset-demo:hover{color:var(--blue)}
+
+h1,h2{text-wrap:balance}
+button:active,.tile:active{filter:brightness(.96)}
+button:disabled{cursor:default;opacity:.58}
+.recipe-notes{margin-top:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.recipe-notes .advice{margin:0}.recipe-notes strong{display:block;margin-bottom:4px}
+@media(max-width:640px){.recipe-notes{grid-template-columns:minmax(0,1fr);gap:12px}}
+
+:root {
+  --tab-bar:#80729f; --tab-track:#efeef3; --route-rule:#d6e0d7;
+  --sx-paper: #fffdf8;
+  --sx-ink: #222823;
+  --sx-dim: #526056;
+  --sx-line: #dce1d8;
+  --sx-outline: #144fc8;
+  --sx-berry: #9b254c;
+  --sx-blush: #f9e5e9;
+  --sx-coral: #a73524;
+  --sx-yellow: #f9d98a;
+  --sx-leaf: #174d3e;
+  --sx-mint: #d9ebd8;
+  --sx-moss: #67866c;
+  --sx-night: #273745;
+  --sx-sky: #d7e7f0;
+  --sx-line-blue: #d4dfe6;
+  --sx-fog: #edf0ea;
+  --sx-sheet-base: #e5ebef;
+  --sx-smoke: #1d283653;
+  --sx-shadow: #252d2514;
+  --sx-serif: "STIX Two Text", "Songti SC", "Noto Serif CJK SC", serif;
+}
+.sx-demo {
+  box-sizing: border-box;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-height: 265px;
+  place-items: center;
+  position: relative;
+  padding: 20px 16px;
+  isolation: isolate;
+  color: var(--sx-ink);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: left;
+}
+.sx-demo *, .sx-demo *::before, .sx-demo *::after {box-sizing: border-box;}
+.sx-demo h3, .sx-demo h4, .sx-demo p {margin: 0; letter-spacing: normal; text-align: left; color: inherit;}
+.sx-demo h3 {font-size: 22px; font-weight: 700; line-height: 1.4;}
+.sx-demo [hidden] {display: none !important;}
+.sx-demo [tabindex]:focus-visible, .sx-demo button:focus-visible {
+  outline: 3px solid var(--sx-outline); outline-offset: 2px;
+}
+.sx-demo button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-width: 44px; min-height: 44px; padding: 0 12px; border: 0;
+  color: inherit; background: transparent; font: inherit; font-size: 14px;
+  line-height: 1.2; cursor: pointer; touch-action: manipulation; letter-spacing: normal;
+}
+.sx-icon {flex: none; width: 20px; height: 20px;}
+.sx-demo .sx-icon-btn {padding: 0; border-radius: 50%;}
+.sx-demo .sx-icon-btn:hover {background: var(--sx-shadow);}
+.sx-meta {display: block; font-size: 13px; color: var(--sx-dim);}
+.sx-sr {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;}
+.sx-favorite {background: var(--sx-blush);}
+.sx-reading {
+  display: flex; gap: clamp(16px, 3vw, 24px); align-items: center; width: min(100%, 346px);
+  padding: 20px clamp(12px, 2vw, 20px); background: var(--sx-paper); box-shadow: 0 7px 18px var(--sx-shadow);
+}
+.sx-book {
+  flex: 0 0 clamp(78px, 18vw, 106px); height: 145px; overflow: hidden; position: relative;
+  color: var(--sx-yellow); background: var(--sx-coral); border-left: 5px solid var(--sx-berry);
+}
+.sx-book span {position: absolute; inset: 12px auto auto 10px; z-index: 1; font: 700 24px/1.2 var(--sx-serif);}
+.sx-book i {
+  position: absolute; width: 108px; height: 108px; right: -41px; bottom: -21px; border-radius: 50%;
+  border: 10px solid var(--sx-yellow); box-shadow: 0 0 0 5px var(--sx-coral), 0 0 0 13px var(--sx-yellow);
+}
+.sx-book-info {min-width: 0;}
+.sx-book-info h3 {margin: 4px 0 8px; font-family: var(--sx-serif);}
+.sx-book-info p {font-size: 13px; color: var(--sx-dim);}
+.sx-demo .sx-save {margin-top: 12px; padding: 0 12px; border: 1px solid var(--sx-line); border-radius: 30px;}
+.sx-demo .sx-save[aria-pressed=true] {color: var(--sx-berry); border-color: var(--sx-blush); background: var(--sx-blush);}
+.sx-demo .sx-save[aria-pressed=true] .sx-icon {fill: currentColor;}
+.sx-tabs {--sx-leaf: var(--iris); --sx-mint: var(--lilac); --sx-moss: var(--tab-bar); --sx-fog: var(--tab-track); background: var(--sx-mint);}
+.sx-stats {width: min(100%, 312px); background: var(--sx-paper); border-radius: 15px; padding: 20px;}
+.sx-segments {--sx-tab: 0; position: relative; display: flex; padding: 4px; margin: 12px 0 12px; border-radius: 30px; background: var(--sx-fog);}
+.sx-segments i {
+  inset: 4px auto 4px 4px; width: calc((100% - 8px)/3);
+  position: absolute; transform: translateX(calc(var(--sx-tab)*100%)); border-radius: inherit; background: var(--sx-leaf);
+}
+.sx-segments button {position: relative; width: 33.333%; border-radius: 30px;}
+.sx-segments button[aria-selected=true] {color: var(--sx-paper);}
+.sx-stats-body {display: flex; gap: 12px; justify-content: space-between; align-items: end; border-radius: 3px;}
+.sx-amount {white-space: nowrap;}
+.sx-amount strong {font-size: 36px; font-variant-numeric: tabular-nums; line-height: 1; font-weight: 580;}
+.sx-amount span {margin-inline-start: 5px; font-size: 13px; color: var(--sx-dim);}
+.sx-bars {display: flex; gap: 4px; height: 48px; align-items: end;}
+.sx-bars i {height: 100%; width: clamp(5px, 1.5vw, 9px); background: var(--sx-moss); border-radius: 2px 2px 0 0; transform-origin: bottom;}
+.sx-bars i:nth-last-child(2) {background: var(--sx-leaf);}
+.sx-expand {--sx-sky: var(--mint); --sx-line-blue: var(--route-rule); --sx-night: var(--pine); background: var(--sx-sky);}
+.sx-trip {width: min(100%, 325px); padding: 16px 20px; border-radius: 13px; background: var(--sx-paper);}
+.sx-trip header {display: block; background: transparent; border: 0; box-shadow: none; padding: 0 0 12px;}
+.sx-trip .sx-meta {color: var(--sx-dim); margin-bottom: 2px;}
+.sx-demo .sx-trip-toggle {width: 100%; padding: 8px 0 0; border-radius: 0; border-top: 1px solid var(--sx-line-blue); justify-content: start;}
+.sx-trip-marker, .sx-place-icon {display: grid; flex: none; place-items: center; width: 38px; height: 42px; border-radius: 8px; background: var(--sx-sky); color: var(--sx-night);}
+.sx-trip-label {display: grid; text-align: left; gap: 2px;}
+.sx-trip-label small, .sx-place-row small {font-size: 12px; color: var(--sx-dim);}
+.sx-trip-state {font-size: 13px; margin-left: auto;}
+.sx-trip-toggle > .sx-icon {width: 16px;}
+.sx-trip-toggle[aria-expanded=true] > .sx-icon {transform: rotate(180deg);}
+.sx-trip-fold {display: grid; grid-template-rows: 1fr; opacity: 1;}
+.sx-trip-fold[aria-hidden=true] {grid-template-rows: 0fr; opacity: 0;}
+.sx-trip-clip {min-height: 0; overflow: clip;}
+.sx-trip-stops {margin: 8px 0 0 12px; padding: 0 0 0 12px; border-inline-start: 2px solid var(--sx-line-blue);}
+.sx-trip-stops span {display: block; font-size: 13px; line-height: 1.8;}
+.sx-trip-stops time {margin-right: 12px; font-variant-numeric: tabular-nums; color: var(--sx-dim);}
+.sx-snackbar {--sx-fog: var(--sand); background: var(--sx-fog);}
+.sx-tasks {width: min(100%, 315px); padding: 16px; background: var(--sx-paper); border-radius: 10px;}
+.sx-tasks h3 {margin-bottom: 8px;}
+.sx-task {display: flex; align-items: center; gap: 12px; min-height: 45px; border-top: 1px solid var(--sx-line);}
+.sx-task .sx-icon-btn {margin-left: auto; color: var(--sx-dim);}
+.sx-task-dot {width: 17px; height: 17px; border-radius: 50%; border: 1.5px solid var(--sx-dim);}
+.sx-task-done {color: var(--sx-dim);}
+.sx-task-done span {text-decoration: line-through;}
+.sx-task-done .sx-icon {width: 17px; height: 17px;}
+.sx-snack {display: flex; gap: 2px; align-items: center; padding-left: 12px; background: var(--sx-ink); color: var(--sx-paper); border-radius: 6px; font-size: 13px;}
+.sx-demo .sx-undo {color: var(--sx-yellow); margin-left: auto; padding: 0 4px;}
+.sx-snack .sx-icon {width: 16px;}
+.sx-sheet {background: var(--sx-sheet-base);}
+.sx-places {width: min(100%, 330px); padding: 16px 20px; background: var(--sx-paper); border-radius: 13px;}
+.sx-place-header, .sx-sheet-head {display: flex; align-items: center; justify-content: space-between; gap: 8px;}
+.sx-demo .sx-filter {border-radius: 24px; color: var(--sx-night); background: var(--sx-sheet-base); padding: 0 12px; font-size: 13px;}
+.sx-filter .sx-icon {width: 16px;}
+.sx-place-header {margin-bottom: 8px;}
+.sx-place-row {display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--sx-line-blue);}
+.sx-place-row[data-sx-category="2"] .sx-place-icon {color: var(--sx-leaf); background: var(--sx-mint);}
+.sx-place-row b, .sx-place-row small {display: block;}
+.sx-place-row b {font-size: 15px; font-weight: 600;}
+.sx-dialog {
+  position: fixed; margin: 0; padding: 0; border: 0; max-width: none; max-height: none;
+  color: var(--sx-ink); background: var(--sx-smoke); overflow: hidden;
+}
+.sx-dialog[open] {display: grid; align-items: end; justify-items: center;}
+.sx-dialog::backdrop {background: transparent;}
+.sx-sheet-pane {width: min(100%, 340px); max-height: 100%; overflow-y: auto; padding: 0 16px 8px; background: var(--sx-paper); border-radius: 17px 17px 0 0;}
+.sx-sheet-grip {display: grid; place-items: center; height: 18px; touch-action: none;}
+.sx-sheet-grip i {width: 34px; height: 4px; border-radius: 4px; background: var(--sx-dim);}
+.sx-sheet-head h4 {font-size: 17px; font-weight: 700; line-height: 1.5;}
+.sx-sheet-head .sx-icon {width: 16px;}
+.sx-choices {display: grid;}
+.sx-choices button {justify-content: space-between; text-align: start; border-radius: 6px;}
+.sx-choices button[aria-pressed=true] {color: var(--sx-leaf); background: var(--sx-mint);}
+.sx-choices button[aria-pressed=false] .sx-icon {visibility: hidden;}
+.sx-choices .sx-icon {width: 16px;}
+@media (prefers-reduced-motion: no-preference) {
+  .sx-segments i, .sx-bars i, .sx-trip-toggle > .sx-icon {transition: transform 220ms cubic-bezier(.2,0,0,1);}
+  .sx-trip-fold {transition: grid-template-rows 220ms cubic-bezier(.2,0,0,1), opacity 220ms ease-out;}
+  .sx-snack:not([hidden]) {animation: sx-reveal 180ms ease-out both;}
+  .sx-dialog[open] .sx-sheet-pane {animation: sx-slide-sheet 250ms cubic-bezier(.2,0,0,1);}
+  @keyframes sx-reveal {from {opacity: 0; transform: translateY(6px);} to {opacity: 1; transform: translateY(0);}}
+  @keyframes sx-slide-sheet {from {transform: translateY(100%);} to {transform: translateY(0);}}
+}
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="wrap mast-inner">
+    <a class="brand" href="#library" aria-label="Motion Atlas 动效图鉴首页"><svg viewBox="0 0 37 36" aria-hidden="true"><g fill="currentColor"><path d="M2 24 14 3h7L9 24zM10 29 23 6h7L17 29zM18 33l13-23h6L24 33z"/></g></svg>Motion Atlas</a>
+    <nav aria-label="主导航"><a href="#library" id="nav-library" aria-current="page">动效图鉴</a><a href="#recipes" id="nav-recipes">场景搭配</a></nav>
+    <button type="button" class="method-btn" id="method"><span data-icon="info"></span><span>预览说明</span></button>
+  </div>
+</header>
+<main class="wrap" id="main">
+<div id="library">
+  <section class="intro"><h1>Android 动效图鉴</h1><p>在浏览器里试手感，为你的 App 挑选交互，带走对应的 Compose 代码。</p></section>
+  <section class="feature" id="feature" aria-labelledby="feature-title">
+    <div class="stage" id="stage"><div class="stage-label"><span data-icon="pointer"></span> 交互预览</div><div id="demo"></div></div>
+    <div class="feature-info">
+      <div class="feature-type"><span data-icon="layers"></span><span id="type-name">浏览导航</span></div>
+      <h2 id="feature-title" tabindex="-1">层叠卡片</h2><p class="english" id="english">Card stack</p>
+      <p class="desc" id="desc">点按封面，让下一张移到前景。保留前后两张的边缘，翻阅时就能感受到自己在集合中的位置。</p>
+      <div class="specs"><span><i data-icon="clock"></i><span id="duration">360 ms</span></span><span><i data-icon="hand"></i><span id="trigger">点按切换</span></span></div>
+      <button type="button" class="primary" id="code-btn"><span data-icon="code"></span>查看 Compose 代码</button>
+    </div>
+  </section>
+  <section class="gallery" aria-labelledby="catalog-title"><div class="gallery-bar"><h2 id="catalog-title">交互索引</h2><div class="filters" id="filters" aria-label="按用途筛选"></div></div>
+    <div class="tiles" id="tiles"></div></section>
+</div>
+<div id="recipes" hidden>
+  <section class="intro"><h1>按 App 找搭配</h1><p>从用户要完成的事出发，为流程里的每一步挑选交互。</p></section>
+  <div id="recipe-content"></div>
+</div>
+<noscript>启用 JavaScript 后可以操作示例、查看代码，并浏览场景搭配。</noscript>
+</main>
+<footer class="wrap footer"><span>Motion Atlas</span><a href="../">返回动效观察室</a></footer>
+<dialog id="details" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title"></h2><button class="icon-btn" type="button" id="close" aria-label="关闭"><span data-icon="close"></span></button></div><div id="dialog-body"></div></dialog>
+<script>const covers = {"forest": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200\" height=\"256\" viewBox=\"0 0 200 256\" role=\"img\" aria-label=\"Orbit\"><title>Orbit<\/title><rect width=\"200\" height=\"256\" fill=\"#2846CA\"/><g fill=\"#F4EC92\"><path fill-rule=\"evenodd\" d=\"M145.59,120.25 A28.31,16.79 -14.81 1 0 90.85,134.72 A28.31,16.79 -14.81 1 0 145.59,120.25Z M144.23,120.71 A26.00,15.00 -14.00 1 0 93.77,133.29 A26.00,15.00 -14.00 1 0 144.23,120.71Z\"/><path fill-rule=\"evenodd\" d=\"M147.63,119.42 A31.86,19.54 -16.06 1 0 86.41,137.05 A31.86,19.54 -16.06 1 0 147.63,119.42Z M146.31,119.98 A29.55,17.75 -15.25 1 0 89.29,135.52 A29.55,17.75 -15.25 1 0 146.31,119.98Z\"/><path fill-rule=\"evenodd\" d=\"M149.62,118.45 A35.41,22.29 -17.31 1 0 82.02,139.52 A35.41,22.29 -17.31 1 0 149.62,118.45Z M148.34,119.10 A33.10,20.50 -16.50 1 0 84.86,137.90 A33.10,20.50 -16.50 1 0 148.34,119.10Z\"/><path fill-rule=\"evenodd\" d=\"M151.55,117.34 A38.96,25.04 -18.56 1 0 77.69,142.14 A38.96,25.04 -18.56 1 0 151.55,117.34Z M150.31,118.08 A36.65,23.25 -17.75 1 0 80.49,140.42 A36.65,23.25 -17.75 1 0 150.31,118.08Z\"/><path fill-rule=\"evenodd\" d=\"M153.41,116.08 A42.51,27.79 -19.81 1 0 73.43,144.90 A42.51,27.79 -19.81 1 0 153.41,116.08Z M152.21,116.91 A40.20,26.00 -19.00 1 0 76.19,143.09 A40.20,26.00 -19.00 1 0 152.21,116.91Z\"/><path fill-rule=\"evenodd\" d=\"M155.20,114.69 A46.06,30.54 -21.06 1 0 69.24,147.79 A46.06,30.54 -21.06 1 0 155.20,114.69Z M154.05,115.61 A43.75,28.75 -20.25 1 0 71.95,145.89 A43.75,28.75 -20.25 1 0 154.05,115.61Z\"/><path fill-rule=\"evenodd\" d=\"M156.91,113.15 A49.61,33.29 -22.31 1 0 65.13,150.82 A49.61,33.29 -22.31 1 0 156.91,113.15Z M155.81,114.16 A47.30,31.50 -21.50 1 0 67.79,148.84 A47.30,31.50 -21.50 1 0 155.81,114.16Z\"/><path fill-rule=\"evenodd\" d=\"M158.55,111.49 A53.16,36.04 -23.56 1 0 61.09,153.99 A53.16,36.04 -23.56 1 0 158.55,111.49Z M157.49,112.59 A50.85,34.25 -22.75 1 0 63.71,151.91 A50.85,34.25 -22.75 1 0 157.49,112.59Z\"/><path fill-rule=\"evenodd\" d=\"M160.09,109.69 A56.71,38.79 -24.81 1 0 57.15,157.28 A56.71,38.79 -24.81 1 0 160.09,109.69Z M159.10,110.87 A54.40,37.00 -24.00 1 0 59.70,155.13 A54.40,37.00 -24.00 1 0 159.10,110.87Z\"/><path fill-rule=\"evenodd\" d=\"M161.55,107.76 A60.26,41.54 -26.06 1 0 53.29,160.71 A60.26,41.54 -26.06 1 0 161.55,107.76Z M160.61,109.03 A57.95,39.75 -25.25 1 0 55.79,158.47 A57.95,39.75 -25.25 1 0 160.61,109.03Z\"/><path fill-rule=\"evenodd\" d=\"M162.91,105.71 A63.81,44.29 -27.31 1 0 49.53,164.27 A63.81,44.29 -27.31 1 0 162.91,105.71Z M162.04,107.06 A61.50,42.50 -26.50 1 0 51.96,161.94 A61.50,42.50 -26.50 1 0 162.04,107.06Z\"/><path fill-rule=\"evenodd\" d=\"M164.18,103.53 A67.36,47.04 -28.56 1 0 45.86,167.94 A67.36,47.04 -28.56 1 0 164.18,103.53Z M163.37,104.96 A65.05,45.25 -27.75 1 0 48.23,165.54 A65.05,45.25 -27.75 1 0 163.37,104.96Z\"/><path fill-rule=\"evenodd\" d=\"M165.34,101.23 A70.91,49.79 -29.81 1 0 42.30,171.74 A70.91,49.79 -29.81 1 0 165.34,101.23Z M164.60,102.74 A68.60,48.00 -29.00 1 0 44.60,169.26 A68.60,48.00 -29.00 1 0 164.60,102.74Z\"/><path fill-rule=\"evenodd\" d=\"M166.40,98.82 A74.46,52.54 -31.06 1 0 38.84,175.66 A74.46,52.54 -31.06 1 0 166.40,98.82Z M165.73,100.40 A72.15,50.75 -30.25 1 0 41.07,173.10 A72.15,50.75 -30.25 1 0 165.73,100.40Z\"/><path fill-rule=\"evenodd\" d=\"M167.35,96.29 A78.01,55.29 -32.31 1 0 35.49,179.69 A78.01,55.29 -32.31 1 0 167.35,96.29Z M166.74,97.95 A75.70,53.50 -31.50 1 0 37.66,177.05 A75.70,53.50 -31.50 1 0 166.74,97.95Z\"/><path fill-rule=\"evenodd\" d=\"M168.18,93.65 A81.56,58.04 -33.56 1 0 32.26,183.83 A81.56,58.04 -33.56 1 0 168.18,93.65Z M167.65,95.38 A79.25,56.25 -32.75 1 0 34.35,181.12 A79.25,56.25 -32.75 1 0 167.65,95.38Z\"/><path fill-rule=\"evenodd\" d=\"M168.90,90.90 A85.11,60.79 -34.81 1 0 29.14,188.07 A85.11,60.79 -34.81 1 0 168.90,90.90Z M168.44,92.70 A82.80,59.00 -34.00 1 0 31.16,185.30 A82.80,59.00 -34.00 1 0 168.44,92.70Z\"/><path fill-rule=\"evenodd\" d=\"M169.49,88.05 A88.66,63.54 -36.06 1 0 26.15,192.43 A88.66,63.54 -36.06 1 0 169.49,88.05Z M169.12,89.91 A86.35,61.75 -35.25 1 0 28.08,189.59 A86.35,61.75 -35.25 1 0 169.12,89.91Z\"/><path fill-rule=\"evenodd\" d=\"M169.96,85.09 A92.21,66.29 -37.31 1 0 23.28,196.88 A92.21,66.29 -37.31 1 0 169.96,85.09Z M169.67,87.03 A89.90,64.50 -36.50 1 0 25.13,193.97 A89.90,64.50 -36.50 1 0 169.67,87.03Z\"/><path fill-rule=\"evenodd\" d=\"M170.30,82.05 A95.76,69.04 -38.56 1 0 20.54,201.43 A95.76,69.04 -38.56 1 0 170.30,82.05Z M170.09,84.04 A93.45,67.25 -37.75 1 0 22.31,198.46 A93.45,67.25 -37.75 1 0 170.09,84.04Z\"/><\/g><g fill=\"#F4EC92\" font-family=\"Helvetica Neue,Helvetica,Arial,sans-serif\"><text x=\"13\" y=\"38\" font-size=\"31\" font-weight=\"700\" letter-spacing=\"-1.8\">Orbit<\/text><text x=\"187\" y=\"20\" text-anchor=\"end\" font-size=\"8.5\" font-weight=\"600\">01<\/text><path d=\"M14 229.5 H186\" stroke=\"#F4EC92\" stroke-width=\".7\"/><text x=\"14\" y=\"244\" font-size=\"8.3\" font-weight=\"600\">Motion study<\/text><text x=\"186\" y=\"244\" text-anchor=\"end\" font-size=\"8.3\">Form series<\/text><\/g><\/svg>", "citrus": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200\" height=\"256\" viewBox=\"0 0 200 256\" role=\"img\" aria-label=\"Fold\"><title>Fold<\/title><rect width=\"200\" height=\"256\" fill=\"#CAEA65\"/><g fill=\"#20281B\"><path d=\"M6.00,100.00 10.22,98.55 101.13,147.01 97.00,149.00Z\"/><path d=\"M12.20,97.87 16.42,96.42 107.19,144.07 103.07,146.07Z\"/><path d=\"M18.40,95.73 22.62,94.28 113.26,141.14 109.13,143.13Z\"/><path d=\"M24.60,93.60 28.82,92.15 119.33,138.21 115.20,140.20Z\"/><path d=\"M30.80,91.47 35.02,90.02 125.39,135.27 121.27,137.27Z\"/><path d=\"M37.00,89.33 41.22,87.88 131.46,132.34 127.33,134.33Z\"/><path d=\"M43.20,87.20 47.42,85.75 137.53,129.41 133.40,131.40Z\"/><path d=\"M49.40,85.07 53.62,83.62 143.59,126.47 139.47,128.47Z\"/><path d=\"M55.60,82.93 59.82,81.48 149.66,123.54 145.53,125.53Z\"/><path d=\"M61.80,80.80 66.02,79.35 155.73,120.61 151.60,122.60Z\"/><path d=\"M68.00,78.67 72.22,77.22 161.79,117.67 157.67,119.67Z\"/><path d=\"M74.20,76.53 78.42,75.08 167.86,114.74 163.73,116.73Z\"/><path d=\"M80.40,74.40 84.62,72.95 173.93,111.81 169.80,113.80Z\"/><path d=\"M86.60,72.27 90.82,70.82 179.99,108.87 175.87,110.87Z\"/><path d=\"M92.80,70.13 97.02,68.68 186.06,105.94 181.93,107.93Z\"/><path d=\"M6.00,100.00 10.13,102.22 10.17,114.72 6.00,111.00Z\"/><path d=\"M12.07,103.27 16.19,105.49 16.30,120.18 12.13,116.47Z\"/><path d=\"M18.13,106.53 22.26,108.75 22.44,125.65 18.27,121.93Z\"/><path d=\"M24.20,109.80 28.33,112.02 28.57,131.12 24.40,127.40Z\"/><path d=\"M30.27,113.07 34.39,115.29 34.70,136.58 30.53,132.87Z\"/><path d=\"M36.33,116.33 40.46,118.55 40.84,142.05 36.67,138.33Z\"/><path d=\"M42.40,119.60 46.53,121.82 46.97,147.52 42.80,143.80Z\"/><path d=\"M48.47,122.87 52.59,125.09 53.10,152.98 48.93,149.27Z\"/><path d=\"M54.53,126.13 58.66,128.35 59.24,158.45 55.07,154.73Z\"/><path d=\"M60.60,129.40 64.73,131.62 65.37,163.92 61.20,160.20Z\"/><path d=\"M66.67,132.67 70.79,134.89 71.50,169.38 67.33,165.67Z\"/><path d=\"M72.73,135.93 76.86,138.15 77.64,174.85 73.47,171.13Z\"/><path d=\"M78.80,139.20 82.93,141.42 83.77,180.32 79.60,176.60Z\"/><path d=\"M84.87,142.47 88.99,144.69 89.90,185.78 85.73,182.07Z\"/><path d=\"M90.93,145.73 95.06,147.95 96.04,191.25 91.87,187.53Z\"/><path d=\"M6.00,111.00 10.17,114.72 10.17,148.72 6.00,145.00Z\"/><path d=\"M12.13,116.47 16.30,120.18 16.30,154.18 12.13,150.47Z\"/><path d=\"M18.27,121.93 22.44,125.65 22.44,159.65 18.27,155.93Z\"/><path d=\"M24.40,127.40 28.57,131.12 28.57,165.12 24.40,161.40Z\"/><path d=\"M30.53,132.87 34.70,136.58 34.70,170.58 30.53,166.87Z\"/><path d=\"M36.67,138.33 40.84,142.05 40.84,176.05 36.67,172.33Z\"/><path d=\"M42.80,143.80 46.97,147.52 46.97,181.52 42.80,177.80Z\"/><path d=\"M48.93,149.27 53.10,152.98 53.10,186.98 48.93,183.27Z\"/><path d=\"M55.07,154.73 59.24,158.45 59.24,192.45 55.07,188.73Z\"/><path d=\"M61.20,160.20 65.37,163.92 65.37,197.92 61.20,194.20Z\"/><path d=\"M67.33,165.67 71.50,169.38 71.50,203.38 67.33,199.67Z\"/><path d=\"M73.47,171.13 77.64,174.85 77.64,208.85 73.47,205.13Z\"/><path d=\"M79.60,176.60 83.77,180.32 83.77,214.32 79.60,210.60Z\"/><path d=\"M85.73,182.07 89.90,185.78 89.90,219.78 85.73,216.07Z\"/><path d=\"M91.87,187.53 96.04,191.25 96.04,225.25 91.87,221.53Z\"/><path d=\"M98.00,193.00 102.08,190.96 102.08,224.91 98.00,227.00Z\"/><path d=\"M104.00,190.00 108.08,187.96 108.08,221.85 104.00,223.93Z\"/><path d=\"M110.00,187.00 114.08,184.96 114.08,218.78 110.00,220.87Z\"/><path d=\"M116.00,184.00 120.08,181.96 120.08,215.71 116.00,217.80Z\"/><path d=\"M122.00,181.00 126.08,178.96 126.08,212.65 122.00,214.73Z\"/><path d=\"M128.00,178.00 132.08,175.96 132.08,209.58 128.00,211.67Z\"/><path d=\"M134.00,175.00 138.08,172.96 138.08,206.51 134.00,208.60Z\"/><path d=\"M140.00,172.00 144.08,169.96 144.08,203.45 140.00,205.53Z\"/><path d=\"M146.00,169.00 150.08,166.96 150.08,200.38 146.00,202.47Z\"/><path d=\"M152.00,166.00 156.08,163.96 156.08,197.31 152.00,199.40Z\"/><path d=\"M158.00,163.00 162.08,160.96 162.08,194.25 158.00,196.33Z\"/><path d=\"M164.00,160.00 168.08,157.96 168.08,191.18 164.00,193.27Z\"/><path d=\"M170.00,157.00 174.08,154.96 174.08,188.11 170.00,190.20Z\"/><path d=\"M176.00,154.00 180.08,151.96 180.08,185.05 176.00,187.13Z\"/><path d=\"M182.00,151.00 186.08,148.96 186.08,181.98 182.00,184.07Z\"/><\/g><g fill=\"#20281B\" font-family=\"Helvetica Neue,Helvetica,Arial,sans-serif\"><text x=\"13\" y=\"38\" font-size=\"31\" font-weight=\"700\" letter-spacing=\"-1.8\">Fold<\/text><text x=\"187\" y=\"20\" text-anchor=\"end\" font-size=\"8.5\" font-weight=\"600\">02<\/text><path d=\"M14 229.5 H186\" stroke=\"#20281B\" stroke-width=\".7\"/><text x=\"14\" y=\"244\" font-size=\"8.3\" font-weight=\"600\">Motion study<\/text><text x=\"186\" y=\"244\" text-anchor=\"end\" font-size=\"8.3\">Form series<\/text><\/g><\/svg>", "ink": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200\" height=\"256\" viewBox=\"0 0 200 256\" role=\"img\" aria-label=\"Echo\"><title>Echo<\/title><rect width=\"200\" height=\"256\" fill=\"#F58D79\"/><svg x=\"0\" y=\"56\" width=\"200\" height=\"165\" viewBox=\"0 56 200 165\" overflow=\"hidden\"><g fill=\"none\" stroke=\"#69212B\" stroke-width=\"4.9\"><path d=\"M 103 161 a 12 12 0 0 1 24 0 M 57 161 a 12 12 0 0 0 24 0\"/><path d=\"M 95 161 a 20 20 0 0 1 40 0 M 49 161 a 20 20 0 0 0 40 0\"/><path d=\"M 87 161 a 28 28 0 0 1 56 0 M 41 161 a 28 28 0 0 0 56 0\"/><path d=\"M 79 161 a 36 36 0 0 1 72 0 M 33 161 a 36 36 0 0 0 72 0\"/><path d=\"M 71 161 a 44 44 0 0 1 88 0 M 25 161 a 44 44 0 0 0 88 0\"/><path d=\"M 63 161 a 52 52 0 0 1 104 0 M 17 161 a 52 52 0 0 0 104 0\"/><path d=\"M 55 161 a 60 60 0 0 1 120 0 M 9 161 a 60 60 0 0 0 120 0\"/><path d=\"M 47 161 a 68 68 0 0 1 136 0 M 1 161 a 68 68 0 0 0 136 0\"/><path d=\"M 39 161 a 76 76 0 0 1 152 0 M -7 161 a 76 76 0 0 0 152 0\"/><path d=\"M 31 161 a 84 84 0 0 1 168 0 M -15 161 a 84 84 0 0 0 168 0\"/><path d=\"M 23 161 a 92 92 0 0 1 184 0 M -23 161 a 92 92 0 0 0 184 0\"/><\/g><\/svg><g fill=\"#69212B\" font-family=\"Helvetica Neue,Helvetica,Arial,sans-serif\"><text x=\"13\" y=\"38\" font-size=\"31\" font-weight=\"700\" letter-spacing=\"-1.8\">Echo<\/text><text x=\"187\" y=\"20\" text-anchor=\"end\" font-size=\"8.5\" font-weight=\"600\">03<\/text><path d=\"M14 229.5 H186\" stroke=\"#69212B\" stroke-width=\".7\"/><text x=\"14\" y=\"244\" font-size=\"8.3\" font-weight=\"600\">Motion study<\/text><text x=\"186\" y=\"244\" text-anchor=\"end\" font-size=\"8.3\">Form series<\/text><\/g><\/svg>"};
+const snippets = {"stack": "import androidx.compose.animation.core.animateFloatAsState\nimport androidx.compose.animation.core.tween\nimport androidx.compose.foundation.background\nimport androidx.compose.foundation.clickable\nimport androidx.compose.foundation.layout.*\nimport androidx.compose.foundation.shape.RoundedCornerShape\nimport androidx.compose.material3.*\nimport androidx.compose.runtime.*\nimport androidx.compose.runtime.saveable.rememberSaveable\nimport androidx.compose.ui.Alignment\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.draw.clip\nimport androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.graphics.graphicsLayer\nimport androidx.compose.ui.semantics.Role\nimport androidx.compose.ui.unit.dp\nimport androidx.compose.ui.zIndex\n\n@Composable\nfun CoverStack() {\n    val titles = listOf(\"Orbit\", \"Fold\", \"Echo\")\n    val paper = listOf(Color(0xFF2846CA), Color(0xFFCAEA65), Color(0xFFF58D79))\n    val ink = listOf(Color(0xFFF4EC92), Color(0xFF20281B), Color(0xFF69212B))\n    var front by rememberSaveable { mutableIntStateOf(0) }\n    val next = { front = (front + 1) % titles.size }\n\n    Column(horizontalAlignment = Alignment.CenterHorizontally) {\n        BoxWithConstraints(\n            Modifier.fillMaxWidth().height(232.dp),\n            contentAlignment = Alignment.Center\n        ) {\n            val coverWidth = (maxWidth * 0.42f).coerceAtMost(153.dp)\n            titles.forEachIndexed { index, title ->\n                val position = (index - front + titles.size) % titles.size\n                // 正面、右后、左后。层级立即切换，空间变换连续过渡。\n                val side by animateFloatAsState(\n                    listOf(0f, 1f, -1f)[position], tween(360), label = \"side\"\n                )\n                val lift by animateFloatAsState(\n                    listOf(-3f, 6f, 8f)[position], tween(360), label = \"lift\"\n                )\n                val tilt by animateFloatAsState(\n                    listOf(-4f, 14f, -20f)[position], tween(360), label = \"rotation\"\n                )\n                val size by animateFloatAsState(\n                    listOf(1f, 0.89f, 0.88f)[position], tween(360), label = \"scale\"\n                )\n                Box(\n                    Modifier.zIndex((3 - position).toFloat()).graphicsLayer {\n                        translationX = side * coverWidth.toPx() * 0.62f\n                        translationY = lift.dp.toPx()\n                        rotationZ = tilt\n                        scaleX = size\n                        scaleY = size\n                    }.width(coverWidth).aspectRatio(200f / 256f)\n                        .clip(RoundedCornerShape(4.dp))\n                        .background(paper[index])\n                        .clickable(\n                            role = Role.Button,\n                            onClickLabel = if (position == 0) \"切换下一张\" else \"查看封面\"\n                        ) { if (position == 0) next() else front = index }\n                        .padding(14.dp),\n                    contentAlignment = Alignment.BottomStart\n                ) {\n                    Text(title, color = ink[index], style = MaterialTheme.typography.headlineMedium)\n                }\n            }\n        }\n        Row(verticalAlignment = Alignment.CenterVertically) {\n            TextButton(onClick = { front = (front + titles.size - 1) % titles.size }) { Text(\"上一张\") }\n            Text(\"${front + 1} / ${titles.size}\")\n            TextButton(onClick = next) { Text(\"下一张\") }\n        }\n    }\n}", "favorite": "import androidx.compose.animation.core.Animatable\nimport androidx.compose.animation.core.keyframes\nimport androidx.compose.foundation.layout.*\nimport androidx.compose.foundation.selection.toggleable\nimport androidx.compose.material3.*\nimport androidx.compose.runtime.*\nimport androidx.compose.runtime.saveable.rememberSaveable\nimport androidx.compose.ui.Alignment\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.graphics.graphicsLayer\nimport androidx.compose.ui.semantics.clearAndSetSemantics\nimport androidx.compose.ui.semantics.Role\nimport androidx.compose.ui.unit.dp\nimport androidx.compose.ui.unit.sp\nimport kotlinx.coroutines.launch\n\n@Composable\nfun FavoriteArticle() {\n    var saved by rememberSaveable { mutableStateOf(false) }\n    val scale = remember { Animatable(1f) }\n    val scope = rememberCoroutineScope()\n\n    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {\n        Text(\"散文随笔\", style = MaterialTheme.typography.labelMedium)\n        Text(\"留住片刻\", style = MaterialTheme.typography.headlineSmall)\n        Text(\"关于日常，也关于停留。\")\n        Row(\n            Modifier.heightIn(min = 48.dp).toggleable(\n                value = saved,\n                role = Role.Checkbox,\n                onValueChange = { checked ->\n                    saved = checked\n                    scope.launch {\n                        scale.snapTo(1f)\n                        scale.animateTo(1f, animationSpec = keyframes {\n                            durationMillis = 260\n                            1.26f at 114\n                        })\n                    }\n                }\n            ).padding(horizontal = 12.dp),\n            horizontalArrangement = Arrangement.spacedBy(8.dp),\n            verticalAlignment = Alignment.CenterVertically\n        ) {\n            Text(\n                text = if (saved) \"♥\" else \"♡\",\n                color = if (saved) MaterialTheme.colorScheme.primary else LocalContentColor.current,\n                fontSize = 28.sp,\n                modifier = Modifier.graphicsLayer {\n                    scaleX = scale.value\n                    scaleY = scale.value\n                }.clearAndSetSemantics { }\n            )\n            Text(if (saved) \"已收藏\" else \"收藏\")\n        }\n    }\n}", "tabs": "import androidx.compose.animation.core.animateDpAsState\nimport androidx.compose.animation.core.animateFloatAsState\nimport androidx.compose.animation.core.tween\nimport androidx.compose.foundation.background\nimport androidx.compose.foundation.layout.*\nimport androidx.compose.foundation.selection.selectable\nimport androidx.compose.foundation.selection.selectableGroup\nimport androidx.compose.foundation.shape.CircleShape\nimport androidx.compose.material3.*\nimport androidx.compose.runtime.*\nimport androidx.compose.runtime.saveable.rememberSaveable\nimport androidx.compose.ui.Alignment\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.draw.clip\nimport androidx.compose.ui.semantics.Role\nimport androidx.compose.ui.unit.dp\n\n@Composable\nfun ReadingPeriodTabs() {\n    val periods = listOf(\"今日\", \"本周\", \"本月\")\n    val totals = listOf(\"42 分钟\", \"5.2 小时\", \"18.5 小时\")\n    val activity = listOf(\n        listOf(25, 34, 18, 53, 72, 44, 32),\n        listOf(70, 46, 87, 55, 76, 39, 65),\n        listOf(36, 58, 79, 55, 67, 75, 93)\n    )\n    var selected by rememberSaveable { mutableIntStateOf(0) }\n\n    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {\n        Text(\"阅读时光\", style = MaterialTheme.typography.titleLarge)\n        BoxWithConstraints(\n            Modifier.fillMaxWidth().clip(CircleShape)\n                .background(MaterialTheme.colorScheme.surfaceVariant).padding(4.dp)\n        ) {\n            val tabWidth = maxWidth / periods.size.toFloat()\n            val x by animateDpAsState(\n                tabWidth * selected.toFloat(), tween(220), label = \"indicator\"\n            )\n            Box(\n                Modifier.offset(x = x).width(tabWidth).height(48.dp)\n                    .background(MaterialTheme.colorScheme.primary, CircleShape)\n            )\n            Row(Modifier.fillMaxWidth().selectableGroup()) {\n                periods.forEachIndexed { index, period ->\n                    val active = selected == index\n                    Box(\n                        Modifier.weight(1f).height(48.dp).clip(CircleShape)\n                            .selectable(selected = active, role = Role.Tab) { selected = index },\n                        contentAlignment = Alignment.Center\n                    ) {\n                        Text(\n                            period,\n                            color = if (active) MaterialTheme.colorScheme.onPrimary\n                                else MaterialTheme.colorScheme.onSurfaceVariant\n                        )\n                    }\n                }\n            }\n        }\n        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Bottom) {\n            Text(totals[selected], style = MaterialTheme.typography.headlineMedium)\n            Row(Modifier.height(48.dp), horizontalArrangement = Arrangement.spacedBy(4.dp),\n                verticalAlignment = Alignment.Bottom) {\n                activity[selected].forEachIndexed { index, percent ->\n                    val fraction by animateFloatAsState(percent / 100f, tween(220), label = \"bar\")\n                    val color = if (index == 5) MaterialTheme.colorScheme.secondary\n                                else MaterialTheme.colorScheme.primary\n                    Box(Modifier.width(8.dp).fillMaxHeight(fraction).background(color))\n                }\n            }\n        }\n    }\n}", "expand": "import androidx.compose.animation.*\nimport androidx.compose.animation.core.tween\nimport androidx.compose.foundation.clickable\nimport androidx.compose.foundation.layout.*\nimport androidx.compose.material3.*\nimport androidx.compose.runtime.*\nimport androidx.compose.runtime.saveable.rememberSaveable\nimport androidx.compose.ui.Alignment\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.semantics.Role\nimport androidx.compose.ui.semantics.semantics\nimport androidx.compose.ui.semantics.stateDescription\nimport androidx.compose.ui.unit.dp\n\n@Composable\nfun ItineraryDetails() {\n    var expanded by rememberSaveable { mutableStateOf(false) }\n\n    Column(Modifier.fillMaxWidth()) {\n        Text(\"周末行程\", style = MaterialTheme.typography.labelMedium)\n        Text(\"杭州漫步\", style = MaterialTheme.typography.titleLarge)\n        Row(\n            Modifier.fillMaxWidth().heightIn(min = 48.dp)\n                .semantics { stateDescription = if (expanded) \"已展开\" else \"已折叠\" }\n                .clickable(\n                    role = Role.Button,\n                    onClickLabel = if (expanded) \"收起行程\" else \"展开行程\"\n                ) { expanded = !expanded }.padding(horizontal = 16.dp),\n            verticalAlignment = Alignment.CenterVertically\n        ) {\n            Column(Modifier.weight(1f)) {\n                Text(\"西湖西线\", style = MaterialTheme.typography.titleMedium)\n                Text(\"步行路线\", style = MaterialTheme.typography.bodySmall)\n            }\n            Text(if (expanded) \"收起\" else \"展开\")\n        }\n        AnimatedVisibility(\n            visible = expanded,\n            enter = expandVertically(tween(220), expandFrom = Alignment.Top) + fadeIn(tween(220)),\n            exit = shrinkVertically(tween(220), shrinkTowards = Alignment.Top) + fadeOut(tween(220))\n        ) {\n            Column(\n                Modifier.padding(16.dp),\n                verticalArrangement = Arrangement.spacedBy(8.dp)\n            ) {\n                Text(\"09:00  曲院风荷\")\n                Text(\"10:30  茅家埠\")\n            }\n        }\n    }\n}", "snackbar": "import androidx.compose.foundation.layout.*\nimport androidx.compose.material3.*\nimport androidx.compose.runtime.*\nimport androidx.compose.runtime.saveable.rememberSaveable\nimport androidx.compose.ui.Alignment\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.semantics.semantics\nimport androidx.compose.ui.semantics.stateDescription\nimport androidx.compose.ui.text.style.TextDecoration\nimport androidx.compose.ui.unit.dp\n\n@Composable\nfun RemoveTaskWithUndo() {\n    var removed by rememberSaveable { mutableStateOf(false) }\n    var offerUndo by rememberSaveable { mutableStateOf(false) }\n    val host = remember { SnackbarHostState() }\n\n    LaunchedEffect(offerUndo) {\n        if (offerUndo) {\n            val result = host.showSnackbar(\n                message = \"任务已移除\",\n                actionLabel = \"撤销\",\n                withDismissAction = true,\n                duration = SnackbarDuration.Indefinite\n            )\n            if (result == SnackbarResult.ActionPerformed) removed = false\n            offerUndo = false\n        }\n    }\n\n    Column(\n        Modifier.fillMaxWidth().padding(16.dp),\n        verticalArrangement = Arrangement.spacedBy(12.dp)\n    ) {\n        Text(\"今日待办\", style = MaterialTheme.typography.titleLarge)\n        if (!removed) {\n            Row(verticalAlignment = Alignment.CenterVertically) {\n                Text(\"整理灵感素材\", Modifier.weight(1f))\n                TextButton(onClick = {\n                    removed = true\n                    offerUndo = true\n                }) { Text(\"移除\") }\n            }\n        }\n        Text(\n            \"完成阅读笔记\",\n            modifier = Modifier.semantics { stateDescription = \"已完成\" },\n            textDecoration = TextDecoration.LineThrough\n        )\n        SnackbarHost(hostState = host)\n    }\n}", "sheet": "import androidx.compose.foundation.layout.*\nimport androidx.compose.foundation.selection.selectable\nimport androidx.compose.foundation.selection.selectableGroup\nimport androidx.compose.material3.*\nimport androidx.compose.runtime.*\nimport androidx.compose.runtime.saveable.rememberSaveable\nimport androidx.compose.ui.Alignment\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.semantics.Role\nimport androidx.compose.ui.unit.dp\nimport kotlinx.coroutines.launch\n\n@OptIn(ExperimentalMaterial3Api::class)\n@Composable\nfun DestinationFilter() {\n    val filters = listOf(\"全部\", \"城市\", \"自然\")\n    var selected by rememberSaveable { mutableStateOf(\"全部\") }\n    var open by rememberSaveable { mutableStateOf(false) }\n    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)\n    val scope = rememberCoroutineScope()\n\n    val places = listOf(\"上海街区漫游\" to \"城市\", \"莫干山森林步道\" to \"自然\")\n    val closeSheet: () -> Unit = {\n        scope.launch {\n            sheetState.hide()\n            if (!sheetState.isVisible) open = false\n        }\n    }\n    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {\n        Row(verticalAlignment = Alignment.CenterVertically) {\n            Text(\"周末去处\", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)\n            OutlinedButton(onClick = { open = true }) { Text(if (selected == \"全部\") \"筛选\" else selected) }\n        }\n        places.filter { selected == \"全部\" || it.second == selected }.forEach { (name, category) ->\n            Column {\n                Text(name, style = MaterialTheme.typography.titleMedium)\n                Text(category, style = MaterialTheme.typography.bodySmall)\n            }\n        }\n    }\n\n    if (open) {\n        ModalBottomSheet(sheetState = sheetState, onDismissRequest = { open = false }) {\n            Column(\n                Modifier.fillMaxWidth().selectableGroup()\n                    .padding(start = 24.dp, end = 24.dp, bottom = 24.dp)\n            ) {\n                Row(verticalAlignment = Alignment.CenterVertically) {\n                    Text(\"筛选去处\", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)\n                    TextButton(onClick = closeSheet) { Text(\"关闭\") }\n                }\n                filters.forEach { filter ->\n                    Row(\n                        Modifier.fillMaxWidth().heightIn(min = 48.dp)\n                            .selectable(\n                                selected = filter == selected,\n                                role = Role.RadioButton,\n                                onClick = {\n                                    selected = filter\n                                    closeSheet()\n                                }\n                            ),\n                        verticalAlignment = Alignment.CenterVertically\n                    ) {\n                        RadioButton(selected = filter == selected, onClick = null)\n                        Spacer(Modifier.width(12.dp))\n                        Text(filter)\n                    }\n                }\n            }\n        }\n    }\n}"};
+(() => {
+  const paths = {
+    heart: '<path d="M20.8 4.9a5.4 5.4 0 0 0-7.6 0L12 6.1l-1.2-1.2a5.4 5.4 0 1 0-7.6 7.6L12 21l8.8-8.5a5.4 5.4 0 0 0 0-7.6Z"/>',
+    pin: '<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/>',
+    chevron: '<path d="m6 9 6 6 6-6"/>',
+    bin: '<path d="M4 7h16M9 7V4h6v3m3 0-.8 13H6.8L6 7m4 4v5m4-5v5"/>',
+    check: '<path d="m5 12 4 4 10-10"/>',
+    close: '<path d="m6 6 12 12M18 6 6 18"/>',
+    sliders: '<path d="M4 8h8m4 0h4M4 16h3m4 0h9"/><circle cx="14" cy="8" r="2"/><circle cx="9" cy="16" r="2"/>',
+    city: '<path d="M3 21h18M5 21V7l7-4v18m0-12h7v12M8 10h1m-1 4h1m6-1h1m-1 4h1"/>',
+    hill: '<path d="m2 20 8-14 5 9 3-5 5 10H2Zm5-9 3 2 2-2"/>'
+  };
+  const icon = name => '<svg class="sx-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths[name] + '</svg>';
+  const motion = () => window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  let instance = 0;
+
+  function favorite(root) {
+    root.innerHTML = `
+      <div class="sx-reading">
+        <div class="sx-book" aria-hidden="true"><span>留住<br>片刻</span><i></i></div>
+        <div class="sx-book-info"><span class="sx-meta">散文随笔</span><h3>留住片刻</h3>
+          <p>关于日常，也关于停留。</p>
+          <button type="button" class="sx-save" aria-label="收藏《留住片刻》" aria-pressed="false">${icon('heart')}<span>收藏</span></button>
+        </div>
+      </div>`;
+    const save = root.querySelector('button');
+    save.onclick = () => {
+      const saved = save.getAttribute('aria-pressed') !== 'true';
+      save.setAttribute('aria-pressed', String(saved));
+      save.querySelector('span').textContent = saved ? '已收藏' : '收藏';
+      if (motion() && save.animate) {
+        const heart = save.querySelector('svg');
+        heart.getAnimations().forEach(animation => animation.cancel());
+        heart.animate([{transform:'scale(1)'}, {transform:'scale(1.26)', offset:.44}, {transform:'scale(1)'}],
+          {duration:260, easing:'cubic-bezier(.2,.75,.22,1)'});
+      }
+    };
+  }
+
+  function tabs(root, uid) {
+    const periods = ['今日', '本周', '本月'];
+    const data = [
+      ['42', '分钟', [25, 34, 18, 53, 72, 44, 32]],
+      ['5.2', '小时', [70, 46, 87, 55, 76, 39, 65]],
+      ['18.5', '小时', [36, 58, 79, 55, 67, 75, 93]]
+    ];
+    root.innerHTML = `
+      <div class="sx-stats"><h3>阅读时光</h3>
+        <div class="sx-segments" role="tablist" aria-label="阅读统计周期">
+          <i aria-hidden="true"></i>
+          ${periods.map((name,i)=>`<button type="button" role="tab" id="${uid}-t${i}" aria-controls="${uid}-stats" aria-selected="${i===0}" tabindex="${i===0 ? '0':'-1'}">${name}</button>`).join('')}
+        </div>
+        <div class="sx-stats-body" role="tabpanel" id="${uid}-stats" aria-labelledby="${uid}-t0" tabindex="0">
+          <p class="sx-amount"><strong></strong><span></span></p>
+          <div class="sx-bars" aria-hidden="true">${Array.from({length:7},()=>'<i></i>').join('')}</div>
+        </div>
+      </div>`;
+    const controls = [...root.querySelectorAll('[role=tab]')];
+    function select(index, focus) {
+      controls.forEach((button, i) => {
+        button.tabIndex = i === index ? 0 : -1;
+        button.setAttribute('aria-selected', String(i === index));
+      });
+      root.querySelector('.sx-segments').style.setProperty('--sx-tab', index);
+      root.querySelector('[role=tabpanel]').setAttribute('aria-labelledby', controls[index].id);
+      root.querySelector('strong').textContent = data[index][0];
+      root.querySelector('.sx-amount span').textContent = data[index][1];
+      root.querySelectorAll('.sx-bars i').forEach((bar, i) => bar.style.transform = 'scaleY(' + data[index][2][i]/100 + ')');
+      if (focus) controls[index].focus();
+    }
+    controls.forEach((button, i) => {
+      button.onclick = () => select(i, false);
+      button.onkeydown = e => {
+        const moves = {ArrowLeft:(i+2)%3, ArrowRight:(i+1)%3, Home:0, End:2};
+        if (!Object.hasOwn(moves,e.key)) return;
+        e.preventDefault();
+        select(moves[e.key], true);
+      };
+    });
+    select(0, false);
+  }
+
+  function expand(root, uid) {
+    root.innerHTML = `
+      <div class="sx-trip"><header><span class="sx-meta">周末行程</span><h3>杭州漫步</h3></header>
+        <button type="button" class="sx-trip-toggle" aria-expanded="false" aria-controls="${uid}-route">
+          <span class="sx-trip-marker">${icon('pin')}</span><span class="sx-trip-label"><b>西湖西线</b><small>步行路线</small></span>
+          <span class="sx-trip-state">展开</span>${icon('chevron')}
+        </button>
+        <div class="sx-trip-fold" id="${uid}-route" aria-hidden="true"><div class="sx-trip-clip"><div class="sx-trip-stops">
+          <span><time>09:00</time>曲院风荷</span><span><time>10:30</time>茅家埠</span>
+        </div></div></div>
+      </div>`;
+    const toggle = root.querySelector('button');
+    const fold = root.querySelector('.sx-trip-fold');
+    toggle.onclick = () => {
+      const open = toggle.getAttribute('aria-expanded') !== 'true';
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.querySelector('.sx-trip-state').textContent = open ? '收起' : '展开';
+      fold.setAttribute('aria-hidden', String(!open));
+    };
+  }
+
+  function snackbar(root) {
+    root.innerHTML = `
+      <div class="sx-tasks"><h3>今日待办</h3>
+        <div class="sx-task"><span class="sx-task-dot"></span><span>整理灵感素材</span><button type="button" class="sx-icon-btn" aria-label="移除任务：整理灵感素材" title="移除任务">${icon('bin')}</button></div>
+        <div class="sx-task sx-task-done">${icon('check')}<span>完成阅读笔记</span></div>
+        <div class="sx-snack" hidden><span>任务已移除</span><button type="button" class="sx-undo">撤销</button><button type="button" class="sx-icon-btn" aria-label="关闭提示">${icon('close')}</button></div>
+        <span class="sx-sr" role="status"></span>
+      </div>`;
+    const task = root.querySelector('.sx-task');
+    const removal = task.querySelector('button');
+    const snack = root.querySelector('.sx-snack');
+    const undo = snack.querySelector('.sx-undo');
+    const status = root.querySelector('[role=status]');
+    removal.onclick = () => {
+      task.hidden = true;
+      snack.hidden = false;
+      status.textContent = '已移除整理灵感素材，可撤销。';
+      undo.focus({preventScroll:true});
+    };
+    undo.onclick = () => {
+      task.hidden = false;
+      snack.hidden = true;
+      status.textContent = '已恢复整理灵感素材。';
+      removal.focus({preventScroll:true});
+    };
+    snack.querySelector('.sx-icon-btn').onclick = () => {
+      snack.hidden = true;
+      const title = root.querySelector('h3');
+      title.tabIndex = -1;
+      title.focus({preventScroll:true});
+    };
+  }
+
+  function sheet(root, uid) {
+    const choices = ['全部','城市','自然'];
+    root.innerHTML = `
+      <div class="sx-places"><div class="sx-place-header"><h3>周末去处</h3>
+        <button type="button" class="sx-filter" aria-haspopup="dialog">${icon('sliders')}<span>筛选</span></button></div>
+        <div class="sx-place-row" data-sx-category="1"><span class="sx-place-icon">${icon('city')}</span><div><b>上海街区漫游</b><small>城市</small></div></div>
+        <div class="sx-place-row" data-sx-category="2"><span class="sx-place-icon">${icon('hill')}</span><div><b>莫干山森林步道</b><small>自然</small></div></div>
+        <span class="sx-sr" role="status"></span>
+      </div>
+      <dialog class="sx-dialog" aria-labelledby="${uid}-heading">
+        <div class="sx-sheet-pane"><div class="sx-sheet-grip" aria-hidden="true"><i></i></div>
+          <div class="sx-sheet-head"><h4 id="${uid}-heading">筛选去处</h4><button type="button" class="sx-icon-btn" aria-label="关闭筛选">${icon('close')}</button></div>
+          <div class="sx-choices">${choices.map((label,i) => `<button type="button" aria-pressed="${i===0}"><span>${label}</span>${icon('check')}</button>`).join('')}</div>
+        </div>
+      </dialog>`;
+    const dialog = root.querySelector('dialog');
+    const pane = dialog.querySelector('.sx-sheet-pane');
+    const opener = root.querySelector('.sx-filter');
+    const options = [...dialog.querySelectorAll('.sx-choices button')];
+    const observer = new ResizeObserver(position);
+    let selected = 0;
+    let closing = false;
+    function position() {
+      if (!dialog.open) return;
+      const bounds = root.getBoundingClientRect();
+      Object.assign(dialog.style, {
+        top: bounds.top + 'px', left: bounds.left + 'px',
+        width: bounds.width + 'px', height: bounds.height + 'px'
+      });
+    }
+    function close() {
+      if (closing || !dialog.open) return;
+      closing = true;
+      const done = () => {
+        dialog.close();
+        closing = false;
+        opener.focus({preventScroll:true});
+      };
+      if (motion() && pane.animate) {
+        const animation = pane.animate([{transform:'translateY(0)'},{transform:'translateY(100%)'}],
+          {duration:180, easing:'ease-in', fill:'forwards'});
+        animation.finished.then(() => { animation.cancel(); done(); }, done);
+      } else done();
+    }
+    opener.onclick = () => {
+      dialog.showModal();
+      position();
+      options[selected].focus({preventScroll:true});
+    };
+    options.forEach((option,i) => {
+      option.onclick = () => {
+        selected = i;
+        options.forEach((item,j) => item.setAttribute('aria-pressed', String(i===j)));
+        root.querySelectorAll('[data-sx-category]').forEach(row => row.hidden = i!==0 && Number(row.dataset.sxCategory)!==i);
+        opener.querySelector('span').textContent = i === 0 ? '筛选' : choices[i];
+        root.querySelector('[role=status]').textContent = '已显示' + choices[i] + '去处。';
+        close();
+      };
+    });
+    dialog.oncancel = e => { e.preventDefault(); close(); };
+    dialog.onclick = e => { if (e.target === dialog) close(); };
+    dialog.querySelector('.sx-sheet-head button').onclick = close;
+    const grip = dialog.querySelector('.sx-sheet-grip');
+    let startY;
+    grip.onpointerdown = e => { startY = e.clientY; grip.setPointerCapture(e.pointerId); };
+    grip.onpointerup = e => { if (startY !== undefined && e.clientY - startY > 32) close(); startY = undefined; };
+    grip.onpointercancel = () => { startY = undefined; };
+    observer.observe(root);
+    window.addEventListener('scroll', position, true);
+    window.addEventListener('resize', position);
+    return () => {
+      if (dialog.open) dialog.close();
+      observer.disconnect();
+      window.removeEventListener('scroll', position, true);
+      window.removeEventListener('resize', position);
+    };
+  }
+
+  const demos = {favorite, tabs, expand, snackbar, sheet};
+  const mounted = new WeakMap();
+  window.mountSmallDemo = (id, container) => {
+    mounted.get(container)?.();
+    container.replaceChildren();
+    if (!Object.hasOwn(demos, id)) return;
+    const root = document.createElement('div');
+    root.className = 'sx-demo sx-' + id;
+    container.append(root);
+    const teardown = demos[id](root, 'sx-' + ++instance);
+    let disposed = false;
+    const cleanup = () => {
+      if (disposed) return;
+      disposed = true;
+      teardown?.();
+      root.remove();
+      mounted.delete(container);
+    };
+    mounted.set(container, cleanup);
+    return cleanup;
+  };
+})();
+
+(function motionAtlas() {
+  const patterns = {
+    stack:{name:"层叠卡片", en:"Card stack", group:"浏览导航", icon:"layers", dur:"360 ms", trigger:"点按切换", desc:"点按封面，让下一张移到前景。保留前后两张的边缘，翻阅时就能感受到自己在集合中的位置。", api:"animateFloatAsState", fn:"CoverStack", docs:"https://developer.android.com/develop/ui/compose/animation/value-based", note:"示例用纯色封面演示位移、旋转和缩放。接入时，把封面内容换成自己的书封或专辑图。"},
+    favorite:{name:"收藏反馈", en:"Favorite toggle", group:"操作反馈", icon:"heart", dur:"260 ms", trigger:"点按收藏", desc:"点击爱心，观察它放大、回落并填色。读者可以确认文章已收藏，目光依旧停留在正文附近。", api:"Animatable", fn:"FavoriteArticle", docs:"https://developer.android.com/develop/ui/compose/animation/value-based", note:"保留收藏状态，再用一个短促的缩放动画反馈点击。实际接入时，把状态提升到自己的数据层。"},
+    tabs:{name:"分段切换", en:"Segmented tabs", group:"浏览导航", icon:"segments", dur:"220 ms", trigger:"切换分段", desc:"切换今日、本周和本月。高亮胶囊滑向新周期，阅读时长随之更新，三个选项的位置始终固定。", api:"animateDpAsState", fn:"ReadingPeriodTabs", docs:"https://developer.android.com/develop/ui/compose/animation/value-based", note:"为三个选项保留等宽空间，根据当前索引计算胶囊的位置。"},
+    expand:{name:"就地展开", en:"Inline disclosure", group:"内容展开", icon:"expand", dur:"220 ms", trigger:"展开与收起", desc:"点开行程，查看这段路线上的停靠点。详情留在所属条目下，旅客可以随时收起并继续浏览。", api:"AnimatedVisibility", fn:"ItineraryDetails", docs:"https://developer.android.com/develop/ui/compose/animation/composables-modifiers", note:"把展开状态放在所属条目上，给详情组合垂直展开与淡入效果。"},
+    snackbar:{name:"撤销提示", en:"Undo snackbar", group:"操作反馈", icon:"undo", dur:"手动关闭", trigger:"移除与撤销", desc:"移除一项待办，再点提示条里的「撤销」。操作先完成，把恢复入口留在附近，减少例行操作里的确认弹窗。", api:"SnackbarHost", fn:"RemoveTaskWithUndo", docs:"https://developer.android.com/develop/ui/compose/components/snackbar", note:"保留可恢复的任务数据，收到撤销操作时再将任务放回列表。这个示例把提示保留到用户撤销或关闭。"},
+    sheet:{name:"底部筛选面板", en:"Modal bottom sheet", group:"内容展开", icon:"sheet", dur:"组件默认动效", trigger:"点按筛选", desc:"打开筛选，选择城市或自然，观察去处列表更新。临时选项从底部出现，选完即可回到原来的浏览位置。", api:"ModalBottomSheet", fn:"DestinationFilter", docs:"https://developer.android.com/develop/ui/compose/components/bottom-sheets", note:"筛选选项使用 Material 3 的底部面板。选择后更新列表，并在面板隐藏后移除它。"}
+  };
+  const recipes = {
+    reading:{name:"阅读内容", title:"从挑一本书，到留住一篇文章", icon:"book", wash:"var(--lilac)", ink:"var(--iris)", summary:"把视觉重点交给封面与正文，收藏只占用一次轻点。",steps:[["挑选内容","stack","精选书单只有几本时，露出相邻封面，读者就知道还能继续翻。"],["留住好文","favorite","在标题旁给出短促的收藏反馈，避免打断阅读。"],["回看记录","tabs","在阅读统计里切换周期，保留图表位置，方便对比。"]],design:"给封面留出完整画幅，正文用单栏排版。收藏状态只占一处强调色，避免和书封争抢注意力。",advice:"书库有几十本书时，用列表承担检索，把层叠效果留给短书单。"},
+    travel:{name:"旅行出行", title:"从选目的地，到查看当天路线", icon:"pin", wash:"var(--mint)", ink:"var(--pine)", summary:"先缩小可选范围，再按需展开路线细节，地图和地点始终是主角。",steps:[["筛选去处","sheet","城市与自然等筛选条件放在底部面板，选完直接回到结果。"],["查看路线","expand","把停靠时间和站点藏进行程条目，展开后还能看见所属路线。"],["保存地点","favorite","把想去的地点加入收藏，用一次局部反馈确认保存。"]],design:"用地点名作为列表标题，把时间固定在同一列。路线展开后，让每个站点与时间一一对应。",advice:"展开路线时保留列表位置，同时只让一处内容成为运动焦点。"},
+    tasks:{name:"效率工具", title:"从切换视图，到放心整理任务", icon:"checklist", wash:"var(--sand)", ink:"var(--copper)", summary:"让常用动作短而可逆，优先保留任务列表的上下文。",steps:[["切换范围","tabs","用固定分段切换时间范围，让视线留在同一块列表。"],["查看详情","expand","把检查项折叠在任务下，减少来回跳转。"],["清理列表","snackbar","移除任务后保留撤销入口，用户可以立即继续整理。"]],design:"列表保持一致的行高，把勾选和移除放在固定位置。已完成项加删除线，颜色只作辅助。",advice:"涉及永久删除时要单独设计确认与恢复策略。此处的撤销适用于可恢复的移除操作。"}
+  };
+  const marks = {
+    layers:'<path d="m3 9 9-5 9 5-9 5-9-5Zm0 4 9 5 9-5M3 17l9 5 9-5"/>',
+    info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.2"/>',
+    pointer:'<path d="m5 3 14 10-7 1-3 7-4-18Z"/>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    hand:'<path d="M8 12V5a1.5 1.5 0 0 1 3 0v6-2a1.5 1.5 0 0 1 3 0v2a1.5 1.5 0 0 1 3 0v1a1.5 1.5 0 0 1 3 0v3c0 4-2 6-6 6h-2c-2 0-3-1-4-3l-4-6a1.5 1.5 0 0 1 2-2l2 2Z"/>',
+    code:'<path d="m8 7-5 5 5 5m8-10 5 5-5 5M14 4l-4 16"/>',
+    close:'<path d="m6 6 12 12M18 6 6 18"/>',prev:'<path d="m14 6-6 6 6 6"/>',next:'<path d="m10 6 6 6-6 6"/>',
+    heart:'<path d="M20.7 5.7a5.2 5.2 0 0 0-7.4 0L12 7l-1.3-1.3a5.2 5.2 0 0 0-7.4 7.4L12 21l8.7-7.9a5.2 5.2 0 0 0 0-7.4Z"/>',
+    segments:'<rect x="2" y="6" width="20" height="12" rx="5"/><path d="M9 6v12"/>',
+    expand:'<path d="M4 5h16M4 10h11m-7 5 4 4 4-4"/>',
+    undo:'<path d="m8 4-5 5 5 5M3 9h11a6 6 0 0 1 0 12"/>',
+    sheet:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 11h18m-12 4h6"/>',
+    copy:'<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h4"/>',
+    book:'<path d="M3 4c3-1 6 0 9 2 3-2 6-3 9-2v14c-3-1-6 0-9 2-3-2-6-3-9-2V4Zm9 2v14"/>',
+    pin:'<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+    checklist:'<path d="m2 6 2 2 3-4m3 2h11M2 14l2 2 3-4m3 2h11"/>',
+    check:'<path d="m4 12 5 5L20 6"/>',play:'<path d="m7 4 13 8-13 8V4Z"/>', refresh:'<path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/>'
+  };
+  const icon = name => `<svg class="ico" aria-hidden="true" viewBox="0 0 24 24">${marks[name]}</svg>`;
+  const $ = id => document.getElementById(id);
+  const groups = ["全部","浏览导航","操作反馈","内容展开"];
+  const orderedCovers = ["forest","citrus","ink"];
+  const coverNames = ["Orbit","Fold","Echo"];
+  const detail = $("details");
+  let current = "stack", filter = "全部", cleanup, currentView, selectedRecipe = "reading";
+  document.querySelectorAll("[data-icon]").forEach(node => node.innerHTML=icon(node.dataset.icon));
+  function mountDeck() {
+    $("demo").innerHTML = `<div class="stack-demo"><div class="stack-deck">${orderedCovers.map((key,i)=>`<button type="button" class="book" data-index="${i}">${covers[key]}</button>`).join("")}</div><div class="stack-controls"><button type="button" aria-label="上一张封面">${icon("prev")}</button><span class="counter" aria-live="polite"></span><button type="button" aria-label="下一张封面">${icon("next")}</button></div></div>`;
+    const books = Array.from(document.querySelectorAll(".book"));
+    let front=0;
+    const set = index => {
+      front = (index + books.length) % books.length;
+      books.forEach((book,i) => {
+        const position = ["front","right","left"][(i-front+3)%3];
+        book.dataset.pos=position;
+        book.setAttribute("aria-label",position==="front" ? `${coverNames[i]}，切换下一张封面` : `查看封面 ${coverNames[i]}`);
+      });
+      document.querySelector(".counter").textContent=`0${front+1} / 03`;
+    };
+    books.forEach((book,i)=>book.onclick=()=>set(front===i ? i+1 : i));
+    const [prev,next]=document.querySelectorAll(".stack-controls button");
+    prev.onclick=()=>set(front-1); next.onclick=()=>set(front+1);
+    set(0);
+  }
+  function mountDemo() {
+    cleanup?.(); cleanup=undefined;
+    $("demo").replaceChildren();
+    if(current==="stack") mountDeck();
+    else cleanup=window.mountSmallDemo(current,$("demo"));
+  }
+  function feature() {
+    const p=patterns[current];
+    $("type-name").textContent=p.group;
+    $("type-name").previousElementSibling.innerHTML=icon(p.icon);
+    for(const [id,value] of Object.entries({"feature-title":p.name,english:p.en,desc:p.desc,duration:p.dur,trigger:p.trigger})) $(id).textContent=value;
+    mountDemo();
+    const prior=$("restart"); if(prior)prior.remove();
+    if(current!=="stack") {
+      const reset=document.createElement("button"); reset.id="restart"; reset.type="button"; reset.className="reset-demo"; reset.title="重置预览"; reset.setAttribute("aria-label","重置预览");reset.innerHTML=icon("refresh");reset.onclick=mountDemo;
+      $("stage").append(reset);
+    }
+  }
+  function art(id) {
+    const samples = {
+      stack:()=>["ink","citrus","forest"].map(key=>`<span class="mini-book">${covers[key]}</span>`).join(""),
+      favorite:()=>`<span class="mini-like"><i class="like-state">${icon("heart")}</i><i class="transition-mark"></i><i class="like-state end">${icon("heart")}</i></span>`,
+      tabs:()=>'<span class="mini-tabs"><span>今日</span><b>本周</b><span>本月</span></span>',
+      expand:()=>`<span class="mini-panel"><b>西湖西线 ${icon("expand")}</b><i class="mini-line"></i><i class="mini-line short"></i></span>`,
+      snackbar:()=>'<span class="mini-toast">任务已移除 <b>撤销</b></span>',
+      sheet:()=>'<span class="mini-sheet"><span><i class="handle"></i><i class="mini-line"></i><i class="mini-line short"></i></span></span>'
+    };
+    return samples[id]();
+  }
+  function gallery() {
+    $("filters").innerHTML=groups.map((g,i)=>`<button type="button" data-filter="${i}" aria-pressed="${g===filter}">${g}</button>`).join("");
+    $("tiles").innerHTML=Object.entries(patterns).filter(([,p])=>filter==="全部" || p.group===filter).map(([id,p])=>`<a class="tile" data-pattern="${id}" href="#library/${id}/${groups.indexOf(filter)}" ${id===current?'aria-current="true"':""} aria-label="预览${p.name}"><div class="tile-art art-${id}" aria-hidden="true">${art(id)}${id===current?`<span class="tile-current">${icon("check")}预览中</span>`:""}</div><div class="tile-foot"><strong>${p.name}</strong><small>${p.group}</small></div></a>`).join("");
+  }
+  function renderRecipes() {
+    const r=recipes[selectedRecipe];
+    $("recipe-content").innerHTML=`<div class="recipe-rail" aria-label="App 类型">${Object.entries(recipes).map(([id,x])=>`<button type="button" data-recipe="${id}" aria-pressed="${id===selectedRecipe}">${x.name}</button>`).join("")}</div><section class="recipe-board" style="--recipe-wash:${r.wash};--recipe-ink:${r.ink}"><div class="recipe-header"><span class="recipe-symbol">${icon(r.icon)}</span><div><h2>${r.title}</h2><p>${r.summary}</p></div></div><ol class="recipe-steps">${r.steps.map(([phase,id,reason])=>`<li><small>${phase}</small><h3>${patterns[id].name}</h3><p>${reason}</p><a href="#library/${id}/0">${icon("play")} 试用交互</a></li>`).join("")}</ol></section><div class="recipe-notes"><p class="advice"><strong>界面设计</strong>${r.design}</p><p class="advice"><strong>动效取舍</strong>${r.advice}</p></div>`;
+  }
+  // Hash routes also work when this file is opened directly from disk.
+  function route(first=false) {
+    const [view,id,cat]=location.hash.slice(1).split("/");
+    const isRecipes=view==="recipes";
+    const was=currentView;
+    currentView=isRecipes?"recipes":"library";
+    if(detail.open)detail.close();
+    $("library").hidden=isRecipes;$("recipes").hidden=!isRecipes;
+    for(const name of ["library","recipes"]) {
+      const link=$("nav-"+name);
+      if(currentView===name)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current");
+    }
+    if(isRecipes) {
+      cleanup?.();cleanup=undefined;
+      selectedRecipe=Object.hasOwn(recipes,id)?id:"reading"; renderRecipes();
+    } else {
+      current=Object.hasOwn(patterns,id)?id:"stack";
+      filter=groups[cat]??"全部";
+      feature();gallery();
+    }
+    if(!first){
+      if(isRecipes||was==="recipes"||!id)window.scrollTo(0,0);
+      else { $("feature-title").focus({preventScroll:true}); $("feature").scrollIntoView({block:"start"}); }
+    }
+  }
+  window.addEventListener("hashchange",()=>route());
+  $("filters").onclick=event=>{
+    const b=event.target.closest("button");if(!b)return;
+    const i=Number(b.dataset.filter);filter=groups[i];
+    history.replaceState(null,"",`#library/${current}/${i}`);
+    gallery();$("filters").querySelector(`[data-filter="${i}"]`).focus({preventScroll:true});
+  };
+  $("tiles").onclick=event=>{
+    const a=event.target.closest("a");
+    if(a && a.hash===location.hash){feature();$("feature").scrollIntoView({block:"start"});}
+  };
+  $("recipe-content").onclick=event=>{
+    const b=event.target.closest("button[data-recipe]");if(!b)return;
+    selectedRecipe=b.dataset.recipe;
+    history.replaceState(null,"","#recipes/"+selectedRecipe);
+    renderRecipes();$("recipe-content").querySelector(`[data-recipe="${selectedRecipe}"]`).focus({preventScroll:true});
+  };
+  function openDialog(title,body) {
+    $("dialog-title").textContent=title;$("dialog-body").innerHTML=body;detail.showModal();detail.scrollTop=0;
+  }
+  $("close").onclick=()=>detail.close();
+  detail.addEventListener("click",e=>{if(e.target===detail){const b=detail.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)detail.close();}});
+  $("method").onclick=()=>openDialog("预览是怎样实现的？",`<div class="method-list"><h3>当前图鉴使用 Web 复现</h3><p class="note">浏览器通过 HTML、CSS 和 JavaScript 演示输入、状态变化和动效节奏。旁边的 Kotlin 示例供 Android 项目接入，美术素材与平台默认动效可能有差异。</p><h3>需要同一份 UI 代码时</h3><p class="note">可把兼容的组件放入 Compose Multiplatform 的共享模块，再分别构建 Android 和 Web 版本。依赖 Android View、系统权限或原生返回手势的部分，需要在 Android 环境里验证。</p><a class="ref-link" href="https://kotlinlang.org/docs/multiplatform/compose-multiplatform-and-jetpack-compose.html" target="_blank" rel="noopener">阅读 Kotlin 官方说明</a></div>`);
+  $("code-btn").onclick=()=>{
+    const p=patterns[current],source=snippets[current];
+    openDialog(`${p.name} · Compose 代码`,`<p class="note">${p.note}</p><p class="note">在已启用 Jetpack Compose 与 Material 3 的 Android 项目中新建 Kotlin 文件，保留项目的 package 声明，粘贴代码后调用 <code>${p.fn}()</code>。</p><div class="code-tools"><span>${p.fn}.kt</span><button type="button" class="secondary" id="copy">${icon("copy")}<span>复制代码</span></button></div><pre tabindex="0" aria-label="Kotlin 示例代码"><code id="sample"></code></pre><a class="ref-link" href="${p.docs}" target="_blank" rel="noopener">${p.api} 官方文档</a>`);
+    $("sample").textContent=source;
+    const button=$("copy");
+    button.onclick=async()=>{
+      let copied=false;
+      if(navigator.clipboard?.writeText)try{await navigator.clipboard.writeText(source);copied=true;}catch{}
+      if(!copied){
+        const sel=window.getSelection(),range=document.createRange();
+        range.selectNodeContents($("sample"));sel.removeAllRanges();sel.addRange(range);
+        try{copied=document.execCommand("copy");}catch{}
+        if(copied)sel.removeAllRanges();
+      }
+      button.querySelector("span").textContent=copied?"已复制":"已选中，请手动复制";
+    };
+  };
+  route(true);
+})();
+</script>
+</body>
+</html>

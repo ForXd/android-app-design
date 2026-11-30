@@ -348,8 +348,42 @@
   }
   window.addEventListener('online',networkChanged);window.addEventListener('offline',networkChanged);
 
-  function render(focus=false,backward=false) {
+  let coverOrigin=null, coverTransition=null;
+  function coverFor(page) {
+    if(page==='details')return views.querySelector('.feature.detail > img');
+    if(!coverOrigin || page!==coverOrigin.page)return null;
+    return coverOrigin.hero ? views.querySelector('.feature > img') :
+      views.querySelector('.movie[data-film="'+coverOrigin.film+'"] img');
+  }
+  function render(focus=false,backward=false,withinTransition=false) {
     const next=currentPage(), previous=route;
+    if(!withinTransition && coverTransition){coverTransition.skipTransition();coverTransition=null;}
+    const movingCover=coverOrigin && ((previous===coverOrigin.page && next==='details') ||
+      (previous==='details' && next===coverOrigin.page));
+    if(!withinTransition && movingCover && document.startViewTransition &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches && !mini){
+      const source=coverFor(previous);
+      if(source){
+        const requestedHash=location.hash;
+        handledHash=requestedHash;
+        source.style.viewTransitionName='cinema-cover';
+        let destination;
+        const transition=document.startViewTransition(()=>{
+          if(location.hash!==requestedHash)return;
+          render(focus,backward,true);
+          destination=coverFor(next);
+          if(destination)destination.style.viewTransitionName='cinema-cover';
+        });
+        coverTransition=transition;
+        transition.finished.catch(()=>{}).then(()=>{
+          if(coverTransition!==transition)return;
+          source.style.removeProperty('view-transition-name');
+          destination?.style.removeProperty('view-transition-name');
+          coverTransition=null;
+        });
+        return;
+      }
+    }
     route=next;handledHash=location.hash;document.title='帧间 · '+pages[next];
     if(next!=='watch' && !mini && (previous==='watch' || !video.paused)){pause();exitTheater();fullscreenLabel();}
     if(next==='watch'){
@@ -421,7 +455,10 @@
     switch(key) {
       case 'category': filter=b.dataset.cat;filterMovies();break;
       case 'clear-search': query='';filter='全部';$('#search').value='';filterMovies();$('#search').focus();break;
-      case 'details': state.film=Object.hasOwn(films,b.dataset.film)?b.dataset.film:'tide';persist();navigate('details',b);break;
+      case 'details':
+        state.film=Object.hasOwn(films,b.dataset.film)?b.dataset.film:'tide';
+        coverOrigin=(route==='discover'||route==='library')?{page:route,film:state.film,hero:!!b.closest('.feature')}:null;
+        persist();navigate('details',b);break;
       case 'hero-play': switchEpisode(state.ep,b);break;
       case 'episode': switchEpisode(i,b);break;
       case 'favorite': {
