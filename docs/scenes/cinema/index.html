@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0d1718">
+  <title>帧间 · 发现</title>
+  <link rel="stylesheet" href="./cinema.css">
+  <script defer src="./cinema.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">跳到主要内容</a>
+  <header class="site-head"><div class="head-inner">
+    <a class="brand" href="#discover" aria-label="帧间首页"><span class="iris" aria-hidden="true"></span>帧间</a>
+    <nav aria-label="影院导航">
+      <a href="#discover">发现</a><a href="#library">片库</a><a href="#preferences">偏好</a><a href="#recovery">状态</a>
+    </nav>
+  </div></header>
+  <p class="offline-strip" id="offline-strip" hidden>当前处于离线状态，播放和模拟下载均已暂停。<a href="#recovery">连接设置</a></p>
+  <main id="content" tabindex="-1">
+    <div class="watch-heading" id="watch-heading" hidden>
+      <button type="button" class="back" data-action="back">返回</button>
+      <h1 tabindex="-1">潮汐之间</h1><p id="now-episode"></p>
+    </div>
+    <section id="player" class="player" aria-label="影片播放器" hidden>
+      <div class="screen" id="screen">
+        <video id="video" width="960" height="540" preload="none" playsinline poster="./media/film.jpg" aria-label="《潮汐之间》原创样片"></video>
+        <span id="buffer" class="buffer" role="status" hidden>正在缓冲…</span>
+        <div id="screen-overlay" class="screen-overlay" hidden><div><h2 id="overlay-title"></h2><p id="overlay-desc"></p><button type="button" class="primary" id="overlay-action"></button></div></div>
+        <button class="mini-restore icon" type="button" data-action="restore" aria-label="展开播放器" title="展开播放器">↗</button>
+      </div>
+      <div class="transport">
+        <div class="timeline"><output id="elapsed" for="seek">00:00</output><input type="range" id="seek" min="0" max="1" step=".1" value="0" aria-label="播放进度"><output id="duration" for="seek">--:--</output></div>
+        <div class="transport-main">
+          <button type="button" class="play" data-action="play"><span data-symbol="play"></span><span class="play-word">播放</span></button>
+          <button type="button" class="seek-btn" data-action="rewind" aria-label="后退 5 秒">−5 秒</button>
+          <button type="button" class="seek-btn" data-action="forward" aria-label="前进 5 秒">+5 秒</button>
+          <button type="button" class="chip skip-intro" data-action="intro">跳过片头</button>
+          <div class="tools">
+            <button type="button" class="icon" data-action="settings" aria-label="播放设置" title="播放设置"><span data-symbol="sliders"></span></button>
+            <button type="button" class="icon" data-action="wide" aria-label="宽屏模式" aria-pressed="false" title="宽屏模式"><span data-symbol="wide"></span></button>
+            <button type="button" class="icon" data-action="fullscreen" aria-label="全屏播放" title="全屏播放"><span data-symbol="full"></span></button>
+            <button type="button" class="icon" data-action="mini" aria-label="缩小到页内小窗" title="缩小到页内小窗"><span data-symbol="mini"></span></button>
+          </div>
+          <button type="button" class="mini-close icon" data-action="close-mini" aria-label="关闭小窗" title="关闭小窗"><span data-symbol="close"></span></button>
+        </div>
+      </div>
+    </section>
+    <div id="views"></div>
+  </main>
+  <dialog id="sheet" aria-labelledby="sheet-title" closedby="any">
+    <header><h2 id="sheet-title">播放设置</h2><button type="button" class="icon" data-action="close-sheet" aria-label="关闭设置"><span data-symbol="close"></span></button></header>
+    <div id="sheet-body"></div>
+  </dialog>
+  <div class="notice" role="status" id="notice"></div>
+  <noscript>请启用 JavaScript 体验放映、选集和续播。</noscript>
+</body>
+</html>

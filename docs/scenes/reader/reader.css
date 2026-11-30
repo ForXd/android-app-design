@@ -1,0 +1,17 @@
+:root{--ink:#302b26;--muted:#655f56;--paper:#f6f1e8;--card:#fffaf2;--line:#d4cbbd;--accent:#73492e;--active:#efdbbf}
+:root[data-theme="light"]{--ink:#252720;--muted:#5a6057;--paper:#fff;--card:#f6f8f4;--line:#cbd1c6;--accent:#37513a;--active:#dee8d9}
+:root[data-theme="night"]{color-scheme:dark;--ink:#eee8dc;--muted:#c2bbae;--paper:#252820;--card:#30342a;--line:#5d6156;--accent:#e7ce99;--accent-ink:#252820;--active:#52503d;--focus:#92bcff}
+.shelf{display:grid;grid-template-columns:minmax(96px,142px) minmax(0,1fr);align-items:center;gap:clamp(16px,4vw,30px);padding:18px 0 24px}
+.book-cover{width:100%;display:block;box-shadow:4px 6px 0 var(--line)}.shelf h1{font-family:Georgia,"Songti SC","Noto Serif CJK SC",serif}
+.shelf .primary{margin-top:8px}.shelf .meta{margin:0}.shelf p{margin:5px 0}
+.rail{height:4px;background:var(--line);overflow:hidden;border-radius:8px;margin:9px 0}.rail span{display:block;height:100%;background:var(--accent)}
+.reader-title{font-family:Georgia,"Songti SC","Noto Serif CJK SC",serif;margin:5px 0 15px;font-size:clamp(25px,6vw,38px)}
+.reader-text{font-size:var(--reading-size,19px);font-family:Georgia,"Songti SC","Noto Serif CJK SC",serif;line-height:1.95;max-width:37em;margin:0 auto;overflow-wrap:anywhere}
+.reader-text p{line-height:inherit;margin:0 0 .7em}.reader-text p+p{text-indent:2em}.reader-top{border-bottom:1px solid var(--line);padding-bottom:8px}
+.reading-area{padding:19px 0 6px}.reader-bottom{border-top:1px solid var(--line);padding-top:9px}
+.reader-bottom .toolbar{justify-content:center}.section-num{font:italic 27px Georgia,serif;color:var(--accent);width:38px}
+.reader-input{width:100%;padding:11px 12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px}
+.selected-result mark,mark{background:#f3c860;color:#352916}
+.setting{margin:17px 0}.setting>strong{display:block;margin-bottom:7px}
+.page-controls{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+@media(max-width:399px){.shelf{grid-template-columns:86px 1fr;gap:12px}.shelf .kicker{font-size:12px}.reader-top .pill{padding-inline:9px}}

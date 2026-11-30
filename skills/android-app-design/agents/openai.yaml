@@ -1,0 +1,4 @@
+interface:
+  display_name: "Android 场景设计"
+  short_description: "设计连贯的 Android 场景、动效和状态，并参考可验证的 Kotlin 案例"
+  default_prompt: "使用 $android-app-design 为我的 Android 应用设计并实现一套连贯的场景交互。"

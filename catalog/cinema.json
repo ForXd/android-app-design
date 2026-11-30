@@ -1,0 +1,459 @@
+{
+  "id": "cinema",
+  "name": "影视点播",
+  "tagline": "从发现一部片，到下一次从原处继续。",
+  "description": "以「帧间」的原创短片《潮汐之间》串起发现、选集、观看与离线恢复。三集共享样片，但各自记录进度。",
+  "design": "内容图像承担识别，片名、集名、进度承担决策。发现页允许探索，播放时只保留时序控制，偏好集中到二级面板。调节时不遮挡字幕，离开后记住集与时间。",
+  "groups": [
+    {
+      "id": "discover",
+      "title": "发现与搜索"
+    },
+    {
+      "id": "details",
+      "title": "影片详情"
+    },
+    {
+      "id": "watch",
+      "title": "播放现场"
+    },
+    {
+      "id": "preferences",
+      "title": "观看偏好"
+    },
+    {
+      "id": "library",
+      "title": "个人片库"
+    },
+    {
+      "id": "recovery",
+      "title": "中断与恢复"
+    }
+  ],
+  "sources": [
+    {
+      "label": "Plex · 移动端导航与继续观看",
+      "url": "https://support.plex.tv/articles/navigating-the-mobile-apps/"
+    },
+    {
+      "label": "Plex · 发现、搜索与访问来源",
+      "url": "https://support.plex.tv/articles/discover/"
+    },
+    {
+      "label": "Plex · 媒体库筛选与季集层级",
+      "url": "https://support.plex.tv/articles/200392126-using-the-library-view/"
+    },
+    {
+      "label": "Netflix · 我的片单",
+      "url": "https://help.netflix.com/en/node/10523"
+    },
+    {
+      "label": "Netflix · 自动播放下一集",
+      "url": "https://help.netflix.com/en/node/121518"
+    },
+    {
+      "label": "Netflix · 播放倍速",
+      "url": "https://help.netflix.com/en/node/116584"
+    },
+    {
+      "label": "Netflix · 离线观看",
+      "url": "https://help.netflix.com/en/node/54816"
+    },
+    {
+      "label": "YouTube · 画质设置",
+      "url": "https://support.google.com/youtube/answer/91449?hl=en"
+    },
+    {
+      "label": "YouTube · 字幕设置",
+      "url": "https://support.google.com/youtube/answer/100078?hl=en"
+    },
+    {
+      "label": "YouTube · 视频章节",
+      "url": "https://support.google.com/youtube/answer/9884579?hl=en"
+    },
+    {
+      "label": "Android · Media3 播放器 API",
+      "url": "https://developer.android.com/reference/androidx/media3/common/Player"
+    },
+    {
+      "label": "Android · 搭建 ExoPlayer",
+      "url": "https://developer.android.com/media/media3/exoplayer/hello-world"
+    },
+    {
+      "label": "Android · 播放事件与错误",
+      "url": "https://developer.android.com/media/media3/exoplayer/listening-to-player-events"
+    },
+    {
+      "label": "Android · 轨道选择",
+      "url": "https://developer.android.com/media/media3/exoplayer/track-selection"
+    },
+    {
+      "label": "Android · 系统画中画",
+      "url": "https://developer.android.com/develop/ui/views/picture-in-picture"
+    },
+    {
+      "label": "Android · 沉浸模式",
+      "url": "https://developer.android.com/develop/ui/views/layout/immersive"
+    },
+    {
+      "label": "Android · 下载媒体与离线播放",
+      "url": "https://developer.android.com/media/media3/exoplayer/downloading-media"
+    },
+    {
+      "label": "Android · 后台播放与 MediaSessionService",
+      "url": "https://developer.android.com/media/media3/session/background-playback"
+    }
+  ],
+  "cases": [
+    {
+      "id": "browse",
+      "group": "discover",
+      "title": "从发现页挑片",
+      "intent": "先知道有哪些片可看，再决定要不要进详情。",
+      "gesture": "点海报或片名进入对应影片。",
+      "motion": "只切换一次页面，保留列表位置。",
+      "android": "DiscoveryScreen 用稳定影片 ID 回调打开详情。",
+      "edge": "无正片的海报可查详情和收藏，播放入口应说明上线状态。",
+      "source": "https://support.plex.tv/articles/navigating-the-mobile-apps/",
+      "code": "skills/android-app-design/assets/cinema/Discovery.kt",
+      "entry": "discover",
+      "preview": "live"
+    },
+    {
+      "id": "search",
+      "group": "discover",
+      "title": "按片名搜索",
+      "intent": "记得几个字时也能找到作品。",
+      "gesture": "输入「潮」或清空输入。",
+      "motion": "在同一结果区更新，输入焦点留在搜索框。",
+      "android": "与网页一样按片名、题材和内容类型匹配。接远程搜索时用 flatMapLatest 丢弃过时结果。",
+      "edge": "忽略首尾空白。已选的题材继续生效。",
+      "source": "https://support.plex.tv/articles/discover/",
+      "code": "skills/android-app-design/assets/cinema/Discovery.kt",
+      "entry": "discover",
+      "preview": "live"
+    },
+    {
+      "id": "genre",
+      "group": "discover",
+      "title": "题材筛选",
+      "intent": "先缩小范围，再在这个范围里搜片。",
+      "gesture": "点题材标签，再切回全部。",
+      "motion": "选中态变化，结果紧接标签。",
+      "android": "FilterChip 组合关键词和题材条件。",
+      "edge": "切题材保留已输入的关键词。",
+      "source": "https://support.plex.tv/articles/200392126-using-the-library-view/",
+      "code": "skills/android-app-design/assets/cinema/Discovery.kt",
+      "entry": "discover",
+      "preview": "live"
+    },
+    {
+      "id": "empty-search",
+      "group": "discover",
+      "title": "空结果与重置",
+      "intent": "没有匹配项时可以撤回条件。",
+      "gesture": "输入无匹配片名，再点重置。",
+      "motion": "空态占用原有结果区，不弹错误框。",
+      "android": "清空搜索和题材后重新展示原目录。",
+      "edge": "网络请求失败应给重试；空结果表示成功查询后确实为零。",
+      "source": "https://support.plex.tv/articles/discover/",
+      "code": "skills/android-app-design/assets/cinema/Discovery.kt",
+      "entry": "discover",
+      "preview": "live"
+    },
+    {
+      "id": "availability",
+      "group": "details",
+      "title": "看懂影片是否可播",
+      "intent": "先分清正片、预告海报和已看进度。",
+      "gesture": "打开《潮汐之间》，再对比另两部作品。",
+      "motion": "简介和可用状态在首个动作之前出现。",
+      "android": "TitleDetails 根据剧集列表和保存进度生成主动作。",
+      "edge": "两张预告海报允许收藏；没有播放地址时隐藏播放动作。",
+      "source": "https://support.plex.tv/articles/discover/",
+      "code": "skills/android-app-design/assets/cinema/TitleDetails.kt",
+      "entry": "details",
+      "preview": "live"
+    },
+    {
+      "id": "episodes",
+      "group": "details",
+      "title": "选集并保持选中项",
+      "intent": "跳到自己关心的一集。",
+      "gesture": "选「回流」，再开始观看。",
+      "motion": "高亮当前集；进入播放后保留所选集。",
+      "android": "不同 episodeId 区分三集。AdaptiveCinema 在紧凑窗口处理选集与系统返回，宽窗口并排展示同一份选中状态和播放器。",
+      "edge": "切集时读取该集自己的历史位置。",
+      "source": "https://support.plex.tv/articles/200392126-using-the-library-view/",
+      "code": "skills/android-app-design/assets/cinema/AdaptiveCinema.kt",
+      "entry": "details",
+      "preview": "live"
+    },
+    {
+      "id": "save",
+      "group": "details",
+      "title": "加入或移出片单",
+      "intent": "计划以后看，立刻能确认是否保存成功。",
+      "gesture": "点加入片单，再点一次移除。",
+      "motion": "同一个按钮切换状态，布局位置不变。",
+      "android": "TitleDetails 写入 ProfileLibrary 的当前资料片单，重新进入时读取。",
+      "edge": "切换用户资料后应读取该资料自己的片单。",
+      "source": "https://help.netflix.com/en/node/10523",
+      "code": "skills/android-app-design/assets/cinema/TitleDetails.kt",
+      "entry": "details",
+      "preview": "live"
+    },
+    {
+      "id": "play-pause",
+      "group": "watch",
+      "title": "开始、暂停与重播",
+      "intent": "操作控制与真实播放状态保持一致。",
+      "gesture": "点播放、暂停；片尾选择重播。",
+      "motion": "反馈来自 player 回调，单独展示缓冲状态。",
+      "android": "PlayerSurface 绑定 Media3 PlayerView；WatchControls 读取 playWhenReady 与 STATE_ENDED。",
+      "edge": "音频焦点被抢占时不能把播放意图当作实际出声。",
+      "source": "https://developer.android.com/media/media3/exoplayer/hello-world",
+      "code": "skills/android-app-design/assets/cinema/Playback.kt",
+      "entry": "watch",
+      "preview": "live"
+    },
+    {
+      "id": "scrub",
+      "group": "watch",
+      "title": "拖动播放进度",
+      "intent": "细调位置时看得到将要跳到哪里。",
+      "gesture": "按住滑块，拖到目标秒数再松开。",
+      "motion": "拖动阶段跟手显示时间，松手后提交一次跳转。",
+      "android": "Slider 草稿位置与播放器进度独立，onValueChangeFinished 调用 seekTo。",
+      "edge": "时长未知和不可定位内容隐藏滑块。",
+      "source": "https://developer.android.com/reference/androidx/media3/common/Player",
+      "code": "skills/android-app-design/assets/cinema/Playback.kt",
+      "entry": "watch",
+      "preview": "live"
+    },
+    {
+      "id": "nudge",
+      "group": "watch",
+      "title": "前进或后退五秒",
+      "intent": "快速重看片段，并提供可读的替代按钮。",
+      "gesture": "点前进或后退五秒。",
+      "motion": "新时间立即写入进度。",
+      "android": "nudge 将目标夹在 0 和当前时长之间，再执行 seekTo。",
+      "edge": "靠近开头或结尾时停在有效边界。",
+      "source": "https://developer.android.com/reference/androidx/media3/common/Player",
+      "code": "skills/android-app-design/assets/cinema/Playback.kt",
+      "entry": "watch",
+      "preview": "live"
+    },
+    {
+      "id": "intro",
+      "group": "watch",
+      "title": "跳过片头",
+      "intent": "保留片头，同时给熟悉剧情的人一个快捷入口。",
+      "gesture": "在带片头标记的时间段点跳过。",
+      "motion": "入口只在有效区间出现，越过后移除。",
+      "android": "使用该集元数据的起止点，跳转到片头结束位置。",
+      "edge": "章节帮助说明时间标记的思路；具体片头边界由内容方提供。",
+      "source": "https://support.google.com/youtube/answer/9884579?hl=en",
+      "code": "skills/android-app-design/assets/cinema/Playback.kt",
+      "entry": "watch",
+      "preview": "live"
+    },
+    {
+      "id": "buffer",
+      "group": "watch",
+      "title": "首帧与中途缓冲",
+      "intent": "分清播放器在等待、暂停还是已经失败。",
+      "gesture": "关闭浏览器缓存后限制网速，再播放或跳转到尚未下载的时间段。",
+      "motion": "保留画面，短延迟后显示等待指示，恢复即撤下。",
+      "android": "监听 STATE_BUFFERING；仅有播放意图且持续 350ms 才显示提示。",
+      "edge": "网页从真实媒体等待事件生成缓冲提示。样片已缓存时通常观察不到，离线和模拟失败有各自入口。",
+      "source": "https://developer.android.com/media/media3/exoplayer/listening-to-player-events",
+      "code": "skills/android-app-design/assets/cinema/Playback.kt",
+      "entry": "watch",
+      "preview": "live"
+    },
+    {
+      "id": "next",
+      "group": "watch",
+      "title": "片尾接下一集",
+      "intent": "让追剧连续，同时保留停在片尾的选择。",
+      "gesture": "片尾点下一集，或在设置里打开自动连播。",
+      "motion": "切集后更新标题、片头标记与独立历史。",
+      "android": "单集 MediaItem 播放结束后按 autoNext 和下一集可用性调度。",
+      "edge": "最后一集只保留重播。后台、锁屏场景按产品策略决定是否续播。",
+      "source": "https://help.netflix.com/en/node/121518",
+      "code": "skills/android-app-design/assets/cinema/Playback.kt",
+      "entry": "watch",
+      "preview": "live"
+    },
+    {
+      "id": "speed",
+      "group": "preferences",
+      "title": "调整播放倍速",
+      "intent": "对话密集的内容允许放慢，熟悉的内容可以快听。",
+      "gesture": "打开播放设置，选择倍速。",
+      "motion": "保留当前时间，当前倍率可读。",
+      "android": "applySpeed 通过 player.setPlaybackSpeed 更新当前会话。",
+      "edge": "先确认命令受支持，投屏后的设备能力可能改变。",
+      "source": "https://help.netflix.com/en/node/116584",
+      "code": "skills/android-app-design/assets/cinema/Tracks.kt",
+      "entry": "preferences",
+      "preview": "live"
+    },
+    {
+      "id": "subtitles",
+      "group": "preferences",
+      "title": "字幕开启、关闭与选轨",
+      "intent": "选择实际存在的字幕语言。",
+      "gesture": "在设置中选简体中文或关闭。",
+      "motion": "轨道变化后标出实际选中的字幕。",
+      "android": "supportedTracks 读可解码轨道，selectTrack 与 turnOffSubtitles 更新参数。",
+      "edge": "网页用样片字幕。Android 缺字幕时显示不可用。",
+      "source": "https://support.google.com/youtube/answer/100078?hl=en",
+      "code": "skills/android-app-design/assets/cinema/Tracks.kt",
+      "entry": "preferences",
+      "preview": "live"
+    },
+    {
+      "id": "audio",
+      "group": "preferences",
+      "title": "原声、静音与音轨",
+      "intent": "分清静音与更换配音。",
+      "gesture": "预览切换原声/静音；多语言原片可再选音轨。",
+      "motion": "音量和音轨分别显示当前状态。",
+      "android": "setMuted 控制音量，selectTrack 接受实际 AUDIO track。",
+      "edge": "网页演示静音切换。多语言或音频描述要有对应资产。",
+      "source": "https://developer.android.com/media/media3/exoplayer/track-selection",
+      "code": "skills/android-app-design/assets/cinema/Tracks.kt",
+      "entry": "preferences",
+      "preview": "live"
+    },
+    {
+      "id": "quality",
+      "group": "preferences",
+      "title": "画质与自动适配",
+      "intent": "清楚自己选择了画质限制还是自动选择。",
+      "gesture": "查看当前源画质；多档流中选自动或上限。",
+      "motion": "原位置继续；切换实际生效后刷新状态。",
+      "android": "availableHeights 枚举可解码清晰度，applyHeightLimit 设置视频上限。",
+      "edge": "网页只有一个源档。Android 在单档时说明原片分辨率，多档自适应才开放画质上限。 真机使用多档 HLS/DASH 素材，观察实际轨道随网络变化。",
+      "source": "https://support.google.com/youtube/answer/91449?hl=en",
+      "code": "skills/android-app-design/assets/cinema/Tracks.kt",
+      "entry": "preferences",
+      "preview": "native"
+    },
+    {
+      "id": "fullscreen",
+      "group": "watch",
+      "title": "沉浸播放与退出",
+      "intent": "横竖屏切换后仍能找到控制和返回。",
+      "gesture": "进入全屏，再用返回或系统边缘手势退出。",
+      "motion": "视频画面连续，控制避开系统栏和刘海。",
+      "android": "setImmersive 配合 WindowInsetsControllerCompat 允许短暂唤出系统栏。",
+      "edge": "网页宽屏和浏览器全屏取决于浏览器；Android 主动恢复原系统栏状态。",
+      "source": "https://developer.android.com/develop/ui/views/layout/immersive",
+      "code": "skills/android-app-design/assets/cinema/PlayerWindow.kt",
+      "entry": "watch",
+      "preview": "live"
+    },
+    {
+      "id": "pip",
+      "group": "watch",
+      "title": "小窗继续观看",
+      "intent": "切换任务时保留正在播放的画面。",
+      "gesture": "预览进入页内小窗；Android 可进入系统画中画。",
+      "motion": "以原视频边界为过渡起点，只保留画面。",
+      "android": "updatePip 设置来源区域和比例；显式入窗前检查版本和系统功能。",
+      "edge": "网页小窗仅在站内有效。Android 专项需 Manifest 声明、实际设备及用户设置验证。 真机正在播放时回桌面，检查系统窗口和返回后的进度。",
+      "source": "https://developer.android.com/develop/ui/views/picture-in-picture",
+      "code": "skills/android-app-design/assets/cinema/PlayerWindow.kt",
+      "entry": "watch",
+      "preview": "native"
+    },
+    {
+      "id": "watchlist",
+      "group": "library",
+      "title": "从片库找到收藏",
+      "intent": "保存后能在片库找到同一部片。",
+      "gesture": "片单点海报回详情。",
+      "motion": "按保存时间排序；移除后清理对应列表项。",
+      "android": "ProfileLibrary.savedTitles 使用影片 ID 与当前内容目录关联。",
+      "edge": "作品下架时应保留用户意图并说明可用性，允许手动移除。",
+      "source": "https://help.netflix.com/en/node/10523",
+      "code": "skills/android-app-design/assets/cinema/Library.kt",
+      "entry": "library",
+      "preview": "live"
+    },
+    {
+      "id": "resume",
+      "group": "library",
+      "title": "按集续播历史",
+      "intent": "离开后从原来那一集、那个时刻继续。",
+      "gesture": "播放中离开，在历史中点继续。",
+      "motion": "显示集名和已看位置，完成后改为重播。",
+      "android": "ProfileLibrary 的进度带 profile/episode 身份；ProgressWriter 定期及在暂停、离开时保存。",
+      "edge": "只在媒体已确认结束时写入完成。源被替换时校验当前时长。",
+      "source": "https://support.plex.tv/articles/navigating-the-mobile-apps/",
+      "code": "skills/android-app-design/assets/cinema/Library.kt",
+      "entry": "library",
+      "preview": "live"
+    },
+    {
+      "id": "download-add",
+      "group": "library",
+      "title": "把一集加入下载",
+      "intent": "明确哪一集可以离线观看。",
+      "gesture": "点击该集的下载动作，查看队列。",
+      "motion": "队列按等待、下载中、完成、失败展示。",
+      "android": "OfflineVideo 通过 DownloadService 创建逐集 DownloadRequest，用 DownloadIndex 读取实际状态。",
+      "edge": "网页模拟下载。Android 示例面向有离线授权的单文件 MP4，不含 DRM 或自适应流选轨。",
+      "source": "https://developer.android.com/media/media3/exoplayer/downloading-media",
+      "code": "skills/android-app-design/assets/cinema/OfflineVideo.kt",
+      "entry": "library",
+      "preview": "simulation"
+    },
+    {
+      "id": "download-control",
+      "group": "library",
+      "title": "暂停、继续与删除下载",
+      "intent": "临时节约流量，并按需回收空间。",
+      "gesture": "暂停某集、继续、再移除文件。",
+      "motion": "保留百分比；等待网络与用户主动暂停分开展示。",
+      "android": "sendSetStopReason 只操作一个请求；sendRemoveDownload 删除离线副本。",
+      "edge": "网页操作作用于演练队列。删除下载保留片单与历史。",
+      "source": "https://developer.android.com/media/media3/exoplayer/downloading-media",
+      "code": "skills/android-app-design/assets/cinema/OfflineVideo.kt",
+      "entry": "library",
+      "preview": "simulation"
+    },
+    {
+      "id": "offline",
+      "group": "recovery",
+      "title": "断网后找可播副本",
+      "intent": "网络中断时，用户知道哪些片能继续看。",
+      "gesture": "进入断网演练，再选择已完成下载的一集。",
+      "motion": "先展示离线来源，恢复到该集原位置。",
+      "android": "offlineSource 仅为已完成记录构建只读缓存源；缓存不完整进入错误恢复。",
+      "edge": "网页模拟离线分支。Android 真离线依赖同一个下载缓存与未过期的授权。",
+      "source": "https://help.netflix.com/en/node/54816",
+      "code": "skills/android-app-design/assets/cinema/OfflineVideo.kt",
+      "entry": "recovery",
+      "preview": "simulation"
+    },
+    {
+      "id": "retry",
+      "group": "recovery",
+      "title": "错误解释与原位重试",
+      "intent": "中断以后能按原因做下一步。",
+      "gesture": "在失败演练中重试；已无权限时返回详情。",
+      "motion": "保留片名和位置，重试期间显示加载反馈。",
+      "android": "classifyFailure 区分网络、访问、解码；retryHere 重新 prepare 并保留位置与播放意图。",
+      "edge": "付费、地区、资源不存在或解码错误应给对应动作，避免无限重试。",
+      "source": "https://developer.android.com/media/media3/exoplayer/listening-to-player-events",
+      "code": "skills/android-app-design/assets/cinema/Recovery.kt",
+      "entry": "recovery",
+      "preview": "simulation"
+    }
+  ]
+}

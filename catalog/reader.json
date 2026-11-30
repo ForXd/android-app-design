@@ -1,0 +1,153 @@
+{
+  "id": "reader",
+  "name": "长文阅读",
+  "tagline": "记住读到哪里，也能找回读过的地方",
+  "description": "原创三章九节随笔，覆盖书架、节内阅读、跨章导航、书签、检索与阅读偏好。",
+  "design": "书架帮助辨认作品，正文把空间留给汉字。目录、搜索、位置跳转汇入同一内容锚点；字体和主题变化保留当前位置。",
+  "groups": [
+    {
+      "id": "entry",
+      "title": "书架与阅读"
+    },
+    {
+      "id": "navigation",
+      "title": "定位与恢复"
+    },
+    {
+      "id": "tools",
+      "title": "阅读工具"
+    }
+  ],
+  "sources": [
+    {
+      "label": "Apple Books · 阅读、书签与外观",
+      "url": "https://support.apple.com/guide/iphone/read-books-iphc1af7c57/27/ios/27"
+    },
+    {
+      "label": "Kobo · 网页阅读功能",
+      "url": "https://help.kobo.com/hc/en-us/articles/35996239522967-Kobo-Web-Reader-Navigation-Reading-Features"
+    },
+    {
+      "label": "Kobo · 目录与进度导航",
+      "url": "https://help.kobo.com/hc/en-us/articles/360017640153-Kobo-eReader-basics-Reading-eBooks"
+    },
+    {
+      "label": "Kobo · 字号与阅读偏好",
+      "url": "https://help.kobo.com/hc/en-us/articles/360017639913-Adjust-font-size-and-change-the-font-style-on-your-Kobo-eReader"
+    }
+  ],
+  "cases": [
+    {
+      "id": "shelf",
+      "entry": "shelf",
+      "group": "entry",
+      "title": "从书架打开与续读",
+      "intent": "一眼找到在读作品和上一次读到的小节。",
+      "gesture": "轻点打开书页或继续阅读。",
+      "motion": "封面和位置提示在进入前交代下一步。",
+      "android": "ReaderScene 从 SharedPreferences 读取书和小节的稳定锚点。",
+      "edge": "刷新或重新进入后保留位置；初读时呈现第一节。",
+      "source": "https://support.apple.com/guide/iphone/read-books-iphc1af7c57/27/ios/27",
+      "code": "skills/android-app-design/assets/reader/ReaderScene.kt",
+      "preview": "live"
+    },
+    {
+      "id": "read",
+      "entry": "read",
+      "group": "entry",
+      "title": "顺序翻节与收尾",
+      "intent": "保持阅读节奏，读完后自然回到书架。",
+      "gesture": "使用上一节、下一节，末节可回书架。",
+      "motion": "正文按小节替换，字号和底色保持。",
+      "android": "ReaderScene 以阅读顺序求前后相邻段落并滚动到节首。",
+      "edge": "首节禁用后退，末节不再显示不可用的下一节。",
+      "source": "https://support.apple.com/guide/iphone/read-books-iphc1af7c57/27/ios/27",
+      "code": "skills/android-app-design/assets/reader/ReaderScene.kt",
+      "preview": "live"
+    },
+    {
+      "id": "contents",
+      "entry": "contents",
+      "group": "navigation",
+      "title": "点目录跳章",
+      "intent": "在长文结构中选中目标章节。",
+      "gesture": "打开目录，点击章名与下方节名摘要。",
+      "motion": "关闭目录并定位到该章首节。",
+      "android": "ReadingTools 根据章节分组，向宿主返回首节 ID。",
+      "edge": "跨章跳转保留原位置，支持回跳转前。",
+      "source": "https://help.kobo.com/hc/en-us/articles/360017640153-Kobo-eReader-basics-Reading-eBooks",
+      "code": "skills/android-app-design/assets/reader/ReadingTools.kt",
+      "preview": "live"
+    },
+    {
+      "id": "progress",
+      "entry": "progress",
+      "group": "navigation",
+      "title": "预览并确认位置",
+      "intent": "快速翻找远处的小节，避免误触改变阅读进度。",
+      "gesture": "拖动范围条预览节名，确认后跳转。",
+      "motion": "移动滑块更新标签，确认才替换正文。",
+      "android": "ReadingTools 以局部 preview 状态预览，确认时只提交一次。",
+      "edge": "单节作品跳过滑动；取消时正文不动，跳转后可返回。",
+      "source": "https://help.kobo.com/hc/en-us/articles/360017640153-Kobo-eReader-basics-Reading-eBooks",
+      "code": "skills/android-app-design/assets/reader/ReadingTools.kt",
+      "preview": "live"
+    },
+    {
+      "id": "search",
+      "entry": "search",
+      "group": "navigation",
+      "title": "搜词跳回正文",
+      "intent": "读者忘了段落位置，但记得其中一个词。",
+      "gesture": "输入「窗台」或其他词语，点击匹配结果。",
+      "motion": "列表随输入更新，返回正文突出显示命中词。",
+      "android": "ReadingTools 从标题和正文同步查找，以稳定 ID 跳转。",
+      "edge": "空查询显示提示，无匹配时保留输入以便修改。",
+      "source": "https://help.kobo.com/hc/en-us/articles/35996239522967-Kobo-Web-Reader-Navigation-Reading-Features",
+      "code": "skills/android-app-design/assets/reader/ReadingTools.kt",
+      "preview": "live"
+    },
+    {
+      "id": "bookmark",
+      "entry": "bookmark",
+      "group": "tools",
+      "title": "在当前处夹书签",
+      "intent": "标记值得重读的地方，独立保存阅读进度。",
+      "gesture": "为当前节夹上书签，再点可以移除。",
+      "motion": "书签状态立即更新，当前位置保持。",
+      "android": "ReaderScene 采用稳定 ID 集合幂等保存书签。",
+      "edge": "同一节只留一个书签；关闭书本无需手动打书签。",
+      "source": "https://support.apple.com/guide/iphone/read-books-iphc1af7c57/27/ios/27",
+      "code": "skills/android-app-design/assets/reader/ReaderScene.kt",
+      "preview": "live"
+    },
+    {
+      "id": "marks",
+      "entry": "marks",
+      "group": "tools",
+      "title": "整理并回看书签",
+      "intent": "把以前标记的内容快速找出来。",
+      "gesture": "从书签列表点进小节，也可逐个移除。",
+      "motion": "列表按文章顺序显示，移除后保留其余条目。",
+      "android": "ReadingTools 以正文顺序过滤书签 ID 并导航。",
+      "edge": "移除最后一条时提供空状态；无效 ID 不在列表展示。",
+      "source": "https://support.apple.com/guide/iphone/read-books-iphc1af7c57/27/ios/27",
+      "code": "skills/android-app-design/assets/reader/ReadingTools.kt",
+      "preview": "live"
+    },
+    {
+      "id": "type",
+      "entry": "type",
+      "group": "tools",
+      "title": "阅读字号与夜读",
+      "intent": "在环境和视力需求发生变化时继续阅读。",
+      "gesture": "打开排版，大/小调整字号，选纸本或夜色。",
+      "motion": "字号样张和底色立即更新，内容锚点保持。",
+      "android": "ReadingTools 提交字号和夜色偏好，ReaderScene 统一应用并保存。",
+      "edge": "字号在边界禁用相应控制；阅读长度按稳定小节而非像素保存。",
+      "source": "https://help.kobo.com/hc/en-us/articles/360017639913-Adjust-font-size-and-change-the-font-style-on-your-Kobo-eReader",
+      "code": "skills/android-app-design/assets/reader/ReadingTools.kt",
+      "preview": "live"
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "id": "audio",
+  "name": "播客收听",
+  "tagline": "让一段声音自然接到下一段",
+  "description": "用三段原创合成声景，体验从挑选单集、控制播放到保存和续听的完整路线。",
+  "design": "封面帮助辨认单集；时间、播放状态和即将播放的内容要随手可见。倍速、章节和定时在二级面板打开，播放持续。",
+  "groups": [
+    {
+      "id": "library",
+      "title": "发现与恢复"
+    },
+    {
+      "id": "listening",
+      "title": "播放与定位"
+    },
+    {
+      "id": "manage",
+      "title": "收听管理"
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pocket Casts · 播放器与队列",
+      "url": "https://support.pocketcasts.com/knowledge-base/playing-episodes-and-managing-your-queue/"
+    },
+    {
+      "label": "Pocket Casts · 连播顺序",
+      "url": "https://support.pocketcasts.com/knowledge-base/up-next-continuous-playback/"
+    },
+    {
+      "label": "Pocket Casts · 播放速度",
+      "url": "https://support.pocketcasts.com/knowledge-base/playback-effects/"
+    },
+    {
+      "label": "Pocket Casts · 睡眠定时",
+      "url": "https://support.pocketcasts.com/knowledge-base/sleep-timer/"
+    },
+    {
+      "label": "Pocket Casts · 进度恢复",
+      "url": "https://support.pocketcasts.com/knowledge-base/pocket-casts-sync/"
+    },
+    {
+      "label": "Spotify · 播客与收藏",
+      "url": "https://support.spotify.com/am/article/podcasts-and-shows/"
+    }
+  ],
+  "cases": [
+    {
+      "id": "discover",
+      "entry": "discover",
+      "group": "library",
+      "title": "从节目单选一集",
+      "intent": "辨认正在听的节目，或试听另外一集。",
+      "gesture": "点选封面旁的试听，或单集行。",
+      "motion": "切换到全屏播放器时保留同一集封面和标题。",
+      "android": "PodcastScene 按稳定 ID 载入用户所选媒体。",
+      "edge": "轻点排队动作不会打断正在播放的单集。",
+      "source": "https://support.spotify.com/am/article/podcasts-and-shows/",
+      "code": "skills/android-app-design/assets/audio/PodcastScene.kt",
+      "preview": "live"
+    },
+    {
+      "id": "player",
+      "entry": "player",
+      "group": "listening",
+      "title": "播放与暂停",
+      "intent": "用一只手快速控制收听。",
+      "gesture": "轻点中央播放键，再点一次暂停。",
+      "motion": "进度线跟随真实媒体时钟，按钮文字随状态切换。",
+      "android": "PlaybackControls 调用 Media3 Player.play() 与 pause()。",
+      "edge": "准备中的状态来自播放器；退出演示再进入时等待用户主动播放。",
+      "source": "https://support.pocketcasts.com/knowledge-base/playing-episodes-and-managing-your-queue/",
+      "code": "skills/android-app-design/assets/audio/PlaybackControls.kt",
+      "preview": "live"
+    },
+    {
+      "id": "seek",
+      "entry": "seek",
+      "group": "listening",
+      "title": "微调与拖动进度",
+      "intent": "重听刚错过的短句或寻找感兴趣的段落。",
+      "gesture": "拖动进度条，或使用前进、后退五秒。",
+      "motion": "时间标签在用户操作时即时反馈。",
+      "android": "PlaybackControls 将范围限制在当前单集时长，松手时调用 seekTo。",
+      "edge": "没有有效时长时禁用定位；首尾回退/前进夹在单集边界。",
+      "source": "https://support.spotify.com/am/article/podcasts-and-shows/",
+      "code": "skills/android-app-design/assets/audio/PlaybackControls.kt",
+      "preview": "live"
+    },
+    {
+      "id": "chapters",
+      "entry": "chapters",
+      "group": "listening",
+      "title": "按章节定位",
+      "intent": "直接进入声景中的特定段落。",
+      "gesture": "在章节表中点选名称和起始时间。",
+      "motion": "关闭面板并让时间指示器落到选中的位置。",
+      "android": "AudioChapter 保存毫秒位置，PlaybackControls 复用 seekTo。",
+      "edge": "手动定位保留暂停或正在播放的状态。",
+      "source": "https://support.pocketcasts.com/knowledge-base/playing-episodes-and-managing-your-queue/",
+      "code": "skills/android-app-design/assets/audio/PlaybackControls.kt",
+      "preview": "live"
+    },
+    {
+      "id": "speed",
+      "entry": "speed",
+      "group": "listening",
+      "title": "调播放速度",
+      "intent": "按信息密度选一个舒适的节奏。",
+      "gesture": "点倍速，再选 0.75× 到 2×。",
+      "motion": "速度标签切换，媒体位置连续。",
+      "android": "PodcastScene 保存速度，Media3 setPlaybackSpeed 即时生效。",
+      "edge": "切换单集延用上一次选择；首次使用为 1×。",
+      "source": "https://support.pocketcasts.com/knowledge-base/playback-effects/",
+      "code": "skills/android-app-design/assets/audio/PlaybackControls.kt",
+      "preview": "live"
+    },
+    {
+      "id": "timer",
+      "entry": "timer",
+      "group": "manage",
+      "title": "限时与集末停止",
+      "intent": "在睡前限定收听时间，避免自动播到下一集。",
+      "gesture": "选择十秒体验、五分钟或本集结束，亦可取消。",
+      "motion": "选择后显示倒计时或集末停止状态。",
+      "android": "PodcastScene 维护单调时钟截止时间；本集结束优先于队列连播。",
+      "edge": "十秒体验用来快速观察到期；Android 示例为前台播放器，后台计时应移至服务。",
+      "source": "https://support.pocketcasts.com/knowledge-base/sleep-timer/",
+      "code": "skills/android-app-design/assets/audio/PodcastScene.kt",
+      "preview": "live"
+    },
+    {
+      "id": "queue",
+      "entry": "queue",
+      "group": "manage",
+      "title": "编排与连续播放",
+      "intent": "先选接下来想听的单集，再决定顺序。",
+      "gesture": "从单集列表排入两集，在队列提前、移除或立即收听。",
+      "motion": "队列行位置即时更新，当前播放项单独呈现。",
+      "android": "PodcastScene 按 ID 持久化有序队列，到结尾取出队首。",
+      "edge": "同一集去重；最后一集播完时停止；集末定时优先。",
+      "source": "https://support.pocketcasts.com/knowledge-base/up-next-continuous-playback/",
+      "code": "skills/android-app-design/assets/audio/PodcastScene.kt",
+      "preview": "live"
+    },
+    {
+      "id": "saved",
+      "entry": "saved",
+      "group": "manage",
+      "title": "收藏与取回单集",
+      "intent": "把值得回来的声音保留下来。",
+      "gesture": "收藏当前集，打开收藏播放或移除。",
+      "motion": "收藏状态和列表同步，空状态提供当前集快捷入口。",
+      "android": "PodcastScene 将收藏 ID 集合与有序队列独立保存。",
+      "edge": "取消收藏不影响播放位置和队列。",
+      "source": "https://support.spotify.com/am/article/podcasts-and-shows/",
+      "code": "skills/android-app-design/assets/audio/PodcastScene.kt",
+      "preview": "live"
+    },
+    {
+      "id": "resume",
+      "entry": "resume",
+      "group": "library",
+      "title": "从上次位置续听",
+      "intent": "中途离开后，回到同一集的准确时刻。",
+      "gesture": "听几秒后暂停；返回列表，点迷你播放器选择继续或重听。",
+      "motion": "显示集名与时间，明确从何处开始。",
+      "android": "PodcastScene 持久化当前 ID 与每集毫秒位置，载入时传入起点。",
+      "edge": "本示例保存在当前浏览器，播完回到零点；不在刷新后自动出声。",
+      "source": "https://support.pocketcasts.com/knowledge-base/pocket-casts-sync/",
+      "code": "skills/android-app-design/assets/audio/PodcastScene.kt",
+      "preview": "live"
+    }
+  ]
+}

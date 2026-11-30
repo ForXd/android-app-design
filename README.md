@@ -1,0 +1,40 @@
+# Motion Atlas · Android 场景设计手册
+
+为 coding agent 提供可安装的 **android-app-design** skill。它从完整的使用场景推导页面、状态、导航和动效，并提供可移植的 Jetpack Compose / Media3 示例。设计与开发者可以在静态文档站逐项操作，再查看设计理由、边界状态和 Kotlin 源码。
+
+**[打开在线文档站](https://forxd.github.io/android-app-design/) · [下载完整 Skill](https://forxd.github.io/android-app-design/android-app-design.zip) · [Skill 入口](skills/android-app-design/SKILL.md)**
+
+## 场景库
+
+| 场景 | 可以走通的路径 |
+| --- | --- |
+| [影视点播](skills/android-app-design/references/cinema.md) | 发现、搜索、详情、选集、收藏、播放控制、偏好、历史续播、下载管理和离线／失败恢复 |
+| [播客收听](skills/android-app-design/references/audio.md) | 节目发现、节目单集、实际音频播放、队列管理、倍速、章节、睡眠定时与续听 |
+| [长文阅读](skills/android-app-design/references/reader.md) | 书架、章节导航、阅读位置、排版主题、正文查找、书签与恢复 |
+| [基础动效](skills/android-app-design/references/foundations.md) | 层叠卡片、收藏、分段切换、就地展开、撤销、底部筛选 |
+
+文档站区分可操作预览、模拟流程与 Android 专项。影视样片为原创 AI 画面与合成环境音乐，节目音频与阅读文本也随站提供；研究来源链接用于解释交互决策。浏览器的下载队列演练不写入 Android 缓存，系统画中画、真实离线、音频焦点和设备级体验应在目标 App 中验收。
+
+## 给 agent 安装
+
+解压下载包，或从仓库复制整个 `skills/android-app-design/`。在支持项目技能的 Codex 项目中，目标路径为 `.agents/skills/android-app-design/SKILL.md`；其他兼容 agent 使用对应的 skills 目录。开启新的会话，示例指令如下。
+
+> 使用 $android-app-design 给现有 Android 影视 App 设计和实现选集、播放与地铁断网续播。沿用项目主题，说明生命周期、状态恢复以及小屏和平板的差异。
+
+skill 自带 `references/` 和 `assets/`，安装后可离线使用。Kotlin 文件按场景组织，可从具体参考文档进入；采用宿主已有的数据源、权限与状态所有者。
+
+## 本地维护与验证
+
+```sh
+python3 scripts/build_docs.py
+python3 -m http.server 8000 --directory docs
+```
+
+打开 `http://localhost:8000/`。网页不依赖构建框架或远程媒体。案例元数据位于 `catalog/`，可交互的场景位于 `docs/scenes/`。同一份 Kotlin 源文件用于安装包、网页代码查看器与编译检查。更新场景后重新运行生成脚本，并提交生成的 `docs/atlas-data.js` 与 `docs/android-app-design.zip`。
+
+```sh
+python3 scripts/build_docs.py --check
+gradle -p checks/android compileDebugKotlin
+```
+
+Android 编译工程使用 JDK 17、Gradle 8.11.1、Android SDK 35，依赖版本见 [build.gradle.kts](checks/android/build.gradle.kts)。[GitHub Actions](https://github.com/ForXd/android-app-design/actions/workflows/verify.yml) 在推送与 PR 时验证静态产物、引用和 Kotlin 编译。GitHub Pages 从 `main` 的 `/docs` 发布。
