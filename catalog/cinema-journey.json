@@ -1,0 +1,96 @@
+{
+  "title": "帧间 · 一次完整的观影",
+  "summary": "从找片、选集、控制画面，到离开后继续同一集。四款影视产品提供行为参照，下面的时序和 Android 验收是为帧间设计的。",
+  "steps": [
+    {
+      "id": "discover",
+      "title": "发现与继续观看",
+      "action": "初访先看本期主推与片架。回访时从继续观看直接进入上次那一集。打开海报才进入详情。",
+      "motion": "让海报承担下一步转场。返回时恢复列表和触发卡的位置，片架与底部导航保持稳定。",
+      "android": "片架按 filmId 提供稳定 key。目的地保存搜索词、筛选、滚动与触发项，逐集历史独立保存。",
+      "verify": "从第二张海报进入，再用系统返回。原卡片仍可见，焦点返回原卡；一个新资料进入时不会出现虚构的观看记录。"
+    },
+    {
+      "id": "search",
+      "title": "搜索、筛选与无结果",
+      "action": "在发现页输入片名，叠加题材。无匹配时保留原查询，提供清除或放宽条件的动作。",
+      "motion": "固定输入框和筛选位置，只更新结果区。快速删除或改字时以最后一次查询为准，读屏等结果稳定后再报数量。",
+      "android": "本地片库直接按词和题材求交。远程查询用可取消请求，给加载、空结果和请求失败不同的状态。",
+      "verify": "查「潮汐」，换不相符的题材，再撤销筛选。输入内容和键盘焦点应保留，断网时应能原条件重试。"
+    },
+    {
+      "id": "details",
+      "title": "从海报进入详情",
+      "action": "点海报后确认片名、简介与可用性。想留到以后就加入片单，尚未上线的作品仍可收藏。",
+      "motion": "共用同一张画面的主体与裁切焦点；可匹配时为海报做一次展开。原卡已离屏或减少动态已开启时，用静态切换。",
+      "android": "共享元素以 filmId 配对，详情主动作由真实授权与媒体能力决定。收藏按片 ID 更新，失败时恢复上一状态。",
+      "verify": "快速点海报再返回只弹一层。检查《群山来信》《夜航手记》的详情，预告海报旁不会出现可播正片按钮。"
+    },
+    {
+      "id": "episodes",
+      "title": "选中一集再开播",
+      "action": "辨认集号、标题与剧照，选择第 2 集「回流」。主按钮与该集的续播点保持一致。",
+      "motion": "让选中标记就近变化，剧集列表保持原位。进入播放后延用该集画面，首帧就绪才交出封面。",
+      "android": "用稳定 episodeId 连接剧照、MediaItem 和历史。切集先记旧集，取消旧请求，再加载新源和新集进度。",
+      "verify": "依次切到「潮起」「回流」「归岸」。可辨认灯塔、河口沙洲和夜港三个不同画面，上一集的时间不会传给新集。"
+    },
+    {
+      "id": "watch",
+      "title": "全屏播放与控制层",
+      "action": "进入播放，点画面显示或隐藏控制层。中央键控制播放与暂停，锁定后仍可解锁或退出。",
+      "motion": "控制层与上下渐暗遮罩同时淡入，视频尺寸不变。暂停、打开菜单、键盘操作或拖动时让控件保持可用。",
+      "android": "HUD 读取 Media3 实际状态；安全区避开挖孔与手势条。全屏和系统画中画由 Activity 接手，同一个播放器继续供帧。",
+      "verify": "横屏显示字幕时仍能找到播放、进度、设置与退出；用 TalkBack 和外接键盘操作，正在操作的控件不会突然消失。"
+    },
+    {
+      "id": "gesture",
+      "title": "找回刚错过的画面",
+      "action": "左右双击分别回看或前进 10 秒。横拖画面或进度条查看目标时间，松手后跳到该处。",
+      "motion": "拖动时目标时间跟手更新；每次拖动只提交一次 seek。单击等待双击判定，横拖越过阈值后取消待定的单击。",
+      "android": "读取系统触摸阈值，使用手势生成的目标时间并夹在时长内。提供有名称的跳时按钮、可调进度和键盘替代。",
+      "verify": "播放和暂停各拖一次；反向拖动、取消触摸、靠近首尾双击均检查一次。单次操作不能兼触发播放、隐藏 HUD 和跳时。"
+    },
+    {
+      "id": "loading",
+      "title": "短暂缓冲与可恢复错误",
+      "action": "等首帧时保留该集身份。真实缓冲持续约 350 毫秒才给等待提示；播放失败时从当前集、当前时刻重试。",
+      "motion": "一次只显示等待、错误、片尾三者之一。恢复出帧即清掉等待；切集或退出也应取消旧计时器。",
+      "android": "区分播放意图、STATE_BUFFERING、STATE_READY、首帧和 PlaybackException。重试时核对 mediaId，按原意图继续或保持暂停。",
+      "verify": "短等待不闪指示，长等待仅一处提示。断网、重试后马上切集，迟到的旧回调不能覆盖新画面。恢复页的故障按钮是演练。"
+    },
+    {
+      "id": "settings",
+      "title": "字幕、倍速与菜单返回",
+      "action": "从播放器打开设置，选择字幕或倍速，确认选中值后返回画面。浏览菜单时保留当前集与时间。",
+      "motion": "面板从控制层上方出现；始终只有最上层接收输入。关闭时把焦点交还打开面板的按钮，再恢复自动隐藏。",
+      "android": "列出媒体实际支持的轨道，选择后等播放器确认。把返回交给最上层菜单，平板可在同一播放会话旁放选项。",
+      "verify": "用键盘或读屏打开、选择、返回。首先关闭菜单，焦点回到设置；只有一个视频继续播放，字幕与控制层互不遮住。"
+    },
+    {
+      "id": "next",
+      "title": "片尾与下一集",
+      "action": "看完本集可选下一集；开启自动连播后由片尾事件交接。末集收束为重播或退出。",
+      "motion": "跳过片头只在有效区间出现；片尾只给一个主动作。任何等待中的自动切集都服从手动选择、退出与断网。",
+      "android": "以 STATE_ENDED 或媒体项自动切换事件提交完播，携带旧 mediaId 保存。对一次片尾采用单一切集入口。",
+      "verify": "关闭与开启自动连播各到片尾一次，再试最后一集。手动下一集与自动切集同时到来时只能前进一集。"
+    },
+    {
+      "id": "resume",
+      "title": "退出、保存与再次进入",
+      "action": "播放到可辨认的画面后退出，重新打开首页或媒体库的继续观看，回到原集原时刻。",
+      "motion": "退出先快照当前会话，再还原内容页。继续观看用剧照、集名与时间确认恢复；无须给保存成功再加一层弹窗。",
+      "android": "按资料与 episodeId 存真实毫秒、完播标记和更新时间。切集、暂停和离开立即写，前台播放中定期补写。",
+      "verify": "在「回流」00:17 暂停退出，刷新或重开后继续。换资料、播放「归岸」、旋转或从系统画中画返回，各自保持正确的集和位置。"
+    }
+  ],
+  "sources": [
+    {"app":"Plex","label":"Navigating the Mobile Apps","url":"https://support.plex.tv/articles/navigating-the-mobile-apps/","observation":"官方手机截图展示搜索、片单和资料入口。首页说明把继续观看放在推荐片架首位，可从断点回到节目。"},
+    {"app":"Apple TV","label":"Severance · 官方剧集详情","url":"https://tv.apple.com/us/show/severance/umc.cmc.1srk2goyh2q2zdxcx605w8vtx","observation":"公开作品页将主视觉、简介、季选择、每集标题和时长、预告分层展示。借用这套辨认顺序，帧间使用原创影片。"},
+    {"app":"Apple TV","label":"Start watching and control playback · iPhone 界面图","url":"https://support.apple.com/en-gb/guide/iphone/iphaec9fc22f/18.0/ios/18.0","observation":"iOS 18 官方手册展示首页、选集与播放三张界面图。播放时点画面后可见播放、跳时和字幕等操作。"},
+    {"app":"YouTube","label":"An updated look and feel for YouTube","url":"https://blog.youtube/news-and-events/an-updated-look-and-feel-for-youtube/","observation":"官方动图演示沿时间轴查找时的逐帧缩略图带。帧间采取轻量方案，显示目标时间，释放时才跳转。"},
+    {"app":"YouTube","label":"5 tips and tricks for watching your favorite videos","url":"https://blog.youtube/news-and-events/tips-and-tricks-watching-your-favorite-videos/","observation":"产品团队说明左右双击分别跳回或向前十秒，播放画面仍可用常规控件直接控制。"},
+    {"app":"Netflix","label":"New ways to find your next favorite · 移动界面演示","url":"https://about.netflix.com/en/news/introducing-exciting-new-ways-to-find-and-enjoy-your-next-favorite-on-mobile","observation":"产品团队的演示视频和界面图给出从 Clips 发现作品、加入片单或分享的路径。帧间借用发现后立即保存的决定。"},
+    {"app":"Netflix","label":"How to use subtitles, captions, or choose audio language","url":"https://help.netflix.com/en/node/372","observation":"移动端先点画面，再打开声音与字幕；显示的语言取决于作品与设备。帧间据此区分轨道能力和用户偏好。"},
+    {"app":"Netflix","label":"How to autoplay the next episode","url":"https://help.netflix.com/en/node/121518","observation":"官方说明将自动播放下一集做成资料偏好。帧间默认关闭连播，可在片尾前更改；网页偏好保存在本机。"}
+  ]
+}

@@ -1,0 +1,13 @@
+.basics-site{
+  --bg:var(--site-bg);--card:var(--site-panel);--text:var(--site-text);--sub:var(--site-muted);--muted:var(--site-muted);
+  --rule:var(--site-line);--strong:#707768;--blue:var(--site-key);--blue-dark:#e8ffae;--wash:var(--site-wash);
+  --stage:#22261f;--grid:#393f33;--screen:#161a15;--light:var(--site-text);--scrim:#070a08ba;--hint:var(--site-muted);
+}
+.foundation-nav{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:22px}
+.foundation-nav nav{display:flex;gap:6px}.foundation-nav nav a,.basics-site .method-btn{display:inline-flex;align-items:center;min-height:44px;font:550 14px var(--site-font)}
+.foundation-nav nav a{border-radius:99px;padding:7px 16px;color:var(--site-muted);border:1px solid var(--site-line)}.foundation-nav nav [aria-current]{background:var(--site-key);border-color:var(--site-key);color:var(--site-key-ink)}
+.basics-site .primary,.basics-site .filters [aria-pressed=true],.basics-site .recipe-rail [aria-pressed=true]{background:var(--site-key);color:var(--site-key-ink);border-radius:99px}
+.basics-site .secondary{border-radius:99px}.basics-site .recipe-header{background:var(--site-panel);color:var(--site-text)}.basics-site .recipe-symbol{background:var(--site-wash);color:var(--site-key)}
+.basics-site .recipe-steps li::before,.basics-site .recipe-steps li a{color:var(--site-key)}
+.basics-site dialog{color:var(--site-text);background:var(--site-panel);border-color:var(--site-line)}.basics-site dialog::backdrop{background:#070a08b8}
+.basics-site .intro h1,.handbook-site .intro h1{font-size:clamp(2.6rem,5.3vw,5.2rem);letter-spacing:-.065em}

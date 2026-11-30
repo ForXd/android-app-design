@@ -4,6 +4,7 @@
   const screen=$('#service');
   const routes={profiles:'观看资料',entitlement:'会员权益',cast:'投屏演练',ad:'片前广告',share:'分享放映进度'};
   const chapters=['潮起','回流','归岸'];
+  const lastSecond=ep=>ep===1?23:47;
   const clock=t=>'00:'+Math.floor(t).toString().padStart(2,'0');
   const btn=(id,text,className='secondary',extra='')=>'<button type="button" data-action="'+id+'" class="'+className+'" '+extra+'>'+text+'</button>';
   const lead=(title,text)=>'<h1 tabindex="-1">'+title+'</h1><p class="intro-line">'+text+'</p>';
@@ -16,13 +17,13 @@
   function progressFromCinema(){
     const data=read('motion-atlas.cinema.v1');
     const index=Number.isInteger(data.ep)&&data.ep>=0&&data.ep<3?data.ep:0;
-    const h=data.history?.[index], t=h&&!h.done&&Number.isFinite(h.t)?Math.min(23,Math.max(0,Math.floor(h.t))):0;
+    const h=data.history?.[index], t=h&&!h.done&&Number.isFinite(h.t)?Math.min(lastSecond(index+1),Math.max(0,Math.floor(h.t))):0;
     return {ep:index+1,t};
   }
   function filmLink(ep,t){
     const url=new URL('../index.html',location.href);
     url.searchParams.set('ep',String(ep));
-    url.searchParams.set('t',String(Math.min(23,Math.max(0,Math.floor(t)))));
+    url.searchParams.set('t',String(Math.min(lastSecond(ep),Math.max(0,Math.floor(t)))));
     url.hash='watch';
     return url.href;
   }
@@ -52,7 +53,7 @@
 
   const cast={phase:'idle',device:'',failedBefore:false,ep:1,t:0,since:0,timer:null};
   const devices={living:'客厅电视',study:'书房投影'};
-  function castPosition(){return Math.min(23,cast.t+(cast.phase==='connected'?(performance.now()-cast.since)/1000:0));}
+  function castPosition(){return Math.min(lastSecond(cast.ep),cast.t+(cast.phase==='connected'?(performance.now()-cast.since)/1000:0));}
   function castView(){
     const d=devices[cast.device]||'';
     let content='';
@@ -109,12 +110,14 @@
   function shareView(){
     return lead('分享放映进度','从某一集、某一秒邀请别人观看《潮汐之间》。复制或打开链接后，播放器将停在选定的位置。')+
       '<div class="svc-panel share-form"><div><label for="episode">选择剧集</label><select id="episode">'+chapters.map((c,i)=>'<option value="'+(i+1)+'"'+(share.ep===i+1?' selected':'')+'>第 '+(i+1)+' 集 · '+c+'</option>').join('')+'</select></div>'+
-      '<div><label for="time">起始时间 <output id="share-time" for="time" class="pos">'+clock(share.t)+'</output></label><input id="time" type="range" min="0" max="23" step="1" value="'+share.t+'"></div>'+
+      '<div><label for="time">起始时间 <output id="share-time" for="time" class="pos">'+clock(share.t)+'</output></label><input id="time" type="range" min="0" max="'+lastSecond(share.ep)+'" step="1" value="'+share.t+'"></div>'+
       '<div><label for="share-url">放映链接</label><input type="url" id="share-url" readonly value="'+escaped(filmLink(share.ep,share.t))+'"></div><div class="actions">'+
       '<button type="button" class="primary" command="--copy" commandfor="share-url" id="copy">复制链接</button><a id="open-share" class="secondary" href="'+escaped(filmLink(share.ep,share.t))+'">打开播放器</a></div></div>';
   }
   function syncShare(){
-    share={ep:Number($('#episode').value),t:Number($('#time').value)};
+    const ep=Number($('#episode').value);
+    $('#time').max=lastSecond(ep);
+    share={ep,t:Number($('#time').value)};
     $('#share-time').textContent=clock(share.t);
     $('#time').setAttribute('aria-valuetext',clock(share.t));
     $('#share-url').value=filmLink(share.ep,share.t);$('#open-share').href=$('#share-url').value;

@@ -4,51 +4,81 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#0d1718">
+  <meta name="theme-color" content="#121413">
   <title>帧间 · 发现</title>
+  <link rel="stylesheet" href="../../site.css">
   <link rel="stylesheet" href="./cinema.css">
   <link rel="stylesheet" href="./display-controls.css">
+  <link rel="stylesheet" href="./shell.css">
   <script defer src="./cinema.js"></script>
+  <script defer src="./shell.js"></script>
   <script defer src="./case-guide.js"></script>
   <script defer src="./display-controls.js"></script>
+  <script defer src="./journey-bridge.js"></script>
 </head>
 <body>
   <a class="skip" href="#content">跳到主要内容</a>
   <header class="site-head"><div class="head-inner">
-    <a class="brand" href="#discover" aria-label="帧间首页"><span class="iris" aria-hidden="true"></span>帧间</a>
-    <nav aria-label="影院导航">
-      <a href="#discover">发现</a><a href="#library">片库</a><a href="#preferences">偏好</a><a href="#recovery">状态</a><a href="./services/index.html#profiles" aria-label="扩展能力演练">扩展</a>
+    <a class="brand" href="#discover" aria-label="帧间首页">
+      <svg viewBox="0 0 36 30" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2 5.5 10 1v20l-8 4.5zm11 1L21 2v20l-8 4.5zm11-1L32 1v20l-8 4.5z"/></svg>
+      <span>帧间</span>
+    </a>
+    <nav class="cinema-nav" aria-label="影院导航">
+      <a href="#discover">发现</a><a href="#library">片库</a>
     </nav>
+    <div class="shell-menu">
+      <button type="button" id="shell-menu-trigger" aria-expanded="false" aria-controls="shell-menu-links" aria-label="更多选项"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+      <nav id="shell-menu-links" aria-label="更多选项" aria-hidden="true" inert>
+        <a href="#preferences">播放偏好</a>
+        <a href="#recovery">连接与恢复</a>
+        <button type="button" data-action="view-downloads">模拟下载</button>
+        <a href="./services/index.html#profiles">扩展能力演练</a>
+        <a href="../../handbook.html#journey" target="_top">返回设计图鉴</a>
+      </nav>
+    </div>
   </div></header>
   <p class="offline-strip" id="offline-strip" hidden>当前处于离线状态，播放和模拟下载均已暂停。<a href="#recovery">连接设置</a></p>
   <main id="content" tabindex="-1">
     <div class="watch-heading" id="watch-heading" hidden>
-      <button type="button" class="back" data-action="back">返回</button>
+      <button type="button" class="back" data-action="exit-watch">← 返回发现</button>
       <h1 tabindex="-1">潮汐之间</h1><p id="now-episode"></p>
     </div>
     <section id="player" class="player" aria-label="影片播放器" hidden>
       <div class="screen" id="screen">
-        <video id="video" width="960" height="540" preload="none" playsinline poster="./media/film.jpg" aria-label="《潮汐之间》原创样片"></video>
-        <span id="buffer" class="buffer" role="status" hidden>正在缓冲…</span>
+        <video id="video" width="960" height="540" preload="none" playsinline poster="./media/film.jpg" aria-label="潮汐之间"></video>
+        <div class="hud-top">
+          <button class="hud-exit" type="button" data-action="exit-watch" title="保存进度并退出播放" aria-label="保存进度并退出播放"><span data-symbol="back"></span></button>
+          <div class="hud-title"><small>帧间放映</small><strong id="hud-episode"></strong></div>
+          <button type="button" class="display-lock" aria-pressed="false" aria-label="锁定控件" title="锁定控件"><span data-symbol="lock"></span><span class="lock-word">锁定</span></button>
+        </div>
+        <div class="hud-center">
+          <button type="button" class="hud-nudge" data-action="rewind" aria-label="后退 10 秒" title="后退 10 秒"><span data-symbol="rewind10"></span></button>
+          <button type="button" class="play" data-action="play" aria-label="播放"><span data-symbol="play"></span><span class="play-word sr">播放</span></button>
+          <button type="button" class="hud-nudge" data-action="forward" aria-label="前进 10 秒" title="前进 10 秒"><span data-symbol="forward10"></span></button>
+        </div>
+        <span id="buffer" class="buffer" role="status" hidden>正在缓冲</span>
+        <div class="hud-feedback" id="hud-feedback" role="status" hidden></div>
         <div id="screen-overlay" class="screen-overlay" hidden><div><h2 id="overlay-title"></h2><p id="overlay-desc"></p><button type="button" class="primary" id="overlay-action"></button></div></div>
-        <button class="mini-restore icon" type="button" data-action="restore" aria-label="展开播放器" title="展开播放器">↗</button>
-      </div>
-      <div class="transport">
-        <div class="timeline"><output id="elapsed" for="seek">00:00</output><input type="range" id="seek" min="0" max="1" step=".1" value="0" aria-label="播放进度"><output id="duration" for="seek">--:--</output></div>
-        <div class="transport-main">
-          <button type="button" class="play" data-action="play"><span data-symbol="play"></span><span class="play-word">播放</span></button>
-          <button type="button" class="seek-btn" data-action="rewind" aria-label="后退 5 秒">−5 秒</button>
-          <button type="button" class="seek-btn" data-action="forward" aria-label="前进 5 秒">+5 秒</button>
-          <button type="button" class="chip skip-intro" data-action="intro">跳过片头</button>
-          <div class="tools">
-            <button type="button" class="icon" data-action="settings" aria-label="播放设置" title="播放设置"><span data-symbol="sliders"></span></button>
-            <button type="button" class="icon" data-action="wide" aria-label="宽屏模式" aria-pressed="false" title="宽屏模式"><span data-symbol="wide"></span></button>
-            <button type="button" class="icon" data-action="fullscreen" aria-label="全屏播放" title="全屏播放"><span data-symbol="full"></span></button>
-            <button type="button" class="icon" data-action="mini" aria-label="缩小到页内小窗" title="缩小到页内小窗"><span data-symbol="mini"></span></button>
+        <div class="transport">
+          <div class="timeline"><output id="elapsed" for="seek">00:00</output><input type="range" id="seek" min="0" max="1" step=".1" value="0" aria-label="播放进度"><output id="duration" for="seek">--:--</output></div>
+          <div class="transport-main">
+            <button type="button" class="skip-intro" data-action="intro"><span data-symbol="skip"></span>跳过片头</button>
+            <div class="tools">
+              <button type="button" class="hud-subs" data-action="captions" aria-pressed="false" aria-label="字幕" title="开启或关闭字幕"><span data-symbol="subs"></span></button>
+              <button type="button" class="hud-speed" data-action="settings" aria-label="播放设置与倍速" title="播放设置与倍速"><span id="hud-rate">1×</span><span data-symbol="sliders"></span></button>
+              <button type="button" class="icon" data-action="wide" aria-label="宽屏模式" aria-pressed="false" title="宽屏模式"><span data-symbol="wide"></span></button>
+              <button type="button" class="icon" data-action="mini" aria-label="缩小到页内小窗" title="缩小到页内小窗"><span data-symbol="mini"></span></button>
+              <button type="button" class="icon" data-action="fullscreen" aria-label="全屏播放" title="全屏播放"><span data-symbol="full"></span></button>
+            </div>
           </div>
-          <button type="button" class="mini-close icon" data-action="close-mini" aria-label="关闭小窗" title="关闭小窗"><span data-symbol="close"></span></button>
+        </div>
+        <div class="mini-actions">
+          <button class="icon" type="button" data-action="mini-toggle" aria-label="播放或暂停小窗"><span data-symbol="play"></span></button>
+          <button class="icon" type="button" data-action="restore" aria-label="展开播放器" title="展开播放器"><span data-symbol="full"></span></button>
+          <button class="icon" type="button" data-action="close-mini" aria-label="关闭小窗" title="关闭小窗"><span data-symbol="close"></span></button>
         </div>
       </div>
+      <div class="display-toolbar"><div class="display-modes" role="group" aria-label="画面比例"><span>画面比例</span><button type="button" data-fit="fit" aria-pressed="true">适应</button><button type="button" data-fit="fill" aria-pressed="false">填充</button></div><span class="gesture-note">轻点显示控件 · 横向拖动定位</span></div>
     </section>
     <div id="views"></div>
   </main>

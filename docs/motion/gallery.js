@@ -68,6 +68,7 @@
   function gallery(returning){
     view="gallery";current=null;document.title="动效观察室 · Motion Atlas";
     main.innerHTML='<section class="intro"><div><h1>动效观察室<sup aria-label="'+items.length+' 个作品">'+String(items.length).padStart(2,"0")+'</sup></h1></div><p>从 Things、Procreate 和 Arc 的交互原作出发。动手试，半速看，再带回 Compose。</p></section><section aria-label="动效作品"><div class="filterbar"><div class="filters" aria-label="按动作分类">'+Object.entries({all:"全部作品",...groupNames}).map(([k,v])=>'<button type="button" data-filter="'+k+'">'+v+'</button>').join("")+'</div><div class="filter-actions"><select id="app-type" aria-label="按 App 类型查看推荐搭配"><option value="">适用 App</option>'+Object.entries(recipes).map(([key,value])=>'<option value="'+key+'">'+value[0]+'</option>').join("")+'</select><label class="find">'+ic("search")+'<input type="search" aria-label="搜索作品或作者" placeholder="搜索作品或作者"></label><button type="button" id="motion-toggle" class="motion-toggle"></button></div></div><p id="recipe-tip" class="recipe-tip" hidden></p><span id="matches" class="sr" role="status"></span><div id="cards" class="grid"></div></section>';
+    main.querySelector(".intro").after(document.getElementById("cinema-feature").content.cloneNode(true));
     document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{filter=b.dataset.filter;drawGrid()});
     const picker=document.getElementById("app-type");picker.value=appType;picker.onchange=()=>{appType=picker.value;drawGrid()};
     const input=main.querySelector("input");input.value=query;input.oninput=()=>{query=input.value;drawGrid()};
@@ -97,7 +98,7 @@
     window.scrollTo({top:0,behavior:"instant"});if(!first)main.querySelector("h1").focus({preventScroll:true})
   }
   function route(){const hash=location.hash.slice(1);if(hash==="content"&&view)return;
-    if(/^(?:home|skill|scene)(?:\/|$)/.test(hash)){location.replace("handbook.html#"+hash);return}
+    if(/^(?:home|journey|skill|scene)(?:\/|$)/.test(hash)){location.replace("handbook.html#"+hash);return}
     stop();observer?.disconnect();const c=byId.get(hash.split("/")[1]);
     if(hash.startsWith("motion/")&&c)study(c);else gallery(view==="study")
   }

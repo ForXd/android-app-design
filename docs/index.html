@@ -4,11 +4,13 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#121413">
 <meta name="description" content="观看优秀产品和设计师的交互原作，亲手操作改编的 Web 演示，查看 Android Jetpack Compose 实现。">
 <title>动效观察室 · Motion Atlas</title>
-<script>if(/^#(?:home|skill|scene)(?:\/|$)/.test(location.hash))location.replace("handbook.html"+location.hash)</script>
+<script>if(/^#(?:home|journey|skill|scene)(?:\/|$)/.test(location.hash))location.replace("handbook.html"+location.hash)</script>
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="motion/gallery.css"><script defer src="motion/catalog.js"></script><script defer src="motion/gallery.js"></script>
-</head><body>
+<link rel="stylesheet" href="site.css"><script defer src="site-shell.js"></script>
+</head><body class="atlas-site gallery-site">
 <a href="#content" class="skip">跳到作品</a>
-<header class="mast"><div class="wrap mast-inner"><a class="wordmark" href="#" aria-label="Motion Atlas 首页"><svg viewBox="0 0 37 36" aria-hidden="true"><path d="M1 24 13 3h7L8 24zM9 29 22 6h7L16 29zM17 33l13-23h6L23 33z"/></svg>Motion Atlas</a><nav aria-label="主导航"><a href="#" aria-current="page">动效观察室</a><a href="handbook.html#home">场景手册</a><a href="handbook.html#skill">设计 Skill</a></nav><a class="github" href="https://github.com/ForXd/android-app-design">GitHub ↗</a></div></header>
+<header class="site-bar" data-site-header="gallery"><a href="index.html">Motion Atlas</a></header>
 <main class="wrap" id="content" tabindex="-1"><h1>动效观察室</h1><noscript>启用 JavaScript 后可操作演示及慢放。也可直接<a href="android-app-design.zip">下载 Android 设计 Skill</a>。</noscript></main>
-<footer class="wrap footer"><a href="#">Motion Atlas</a><div><a href="interactions/foundations.html#library">基础动效</a><a href="interactions/foundations.html#recipes">App 类型搭配</a><a href="handbook.html#skill">获取 Skill ↗</a></div></footer>
+<template id="cinema-feature"><article class="scene-feature" aria-labelledby="scene-feature-title"><a class="scene-still" href="handbook.html#journey" aria-label="打开帧间观影全流程"><img src="scenes/cinema/media/episode-2.jpg" width="1280" height="720" alt="潮水漫过金色沙洲，浅滩边停着一艘小舟"><span class="scene-caption">《潮汐之间》　第二集 · 回流</span></a><div class="scene-copy"><small>完整场景 · 影视播放</small><h2 id="scene-feature-title">帧间影院</h2><p>从片架进入详情，选一集全屏看，再退出回到刚才那一秒。</p><div><a class="scene-start" href="handbook.html#journey">边操作边看设计 ↗</a><a class="scene-direct" href="scenes/cinema/#discover">直接进影院 →</a></div></div></article></template>
+<footer class="site-foot" data-site-footer><a href="index.html">Motion Atlas</a></footer>
 </body></html>

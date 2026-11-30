@@ -99,7 +99,7 @@ fun WatchControls(
             })
         }
         Row {
-            TextButton(onClick = { nudge(player, -5000) }, enabled = duration > 0 && player.isCurrentMediaItemSeekable) { Text("后退 5 秒") }
+            TextButton(onClick = { nudge(player, -10000) }, enabled = duration > 0 && player.isCurrentMediaItemSeekable) { Text("后退 10 秒") }
             Button(onClick = {
                 when {
                     state == Player.STATE_ENDED -> { player.seekToDefaultPosition(); player.play() }
@@ -107,7 +107,7 @@ fun WatchControls(
                     else -> player.play()
                 }
             }) { Text(when { state == Player.STATE_ENDED -> "重播"; wantsPlay -> "暂停"; else -> "播放" }) }
-            TextButton(onClick = { nudge(player, 5000) }, enabled = duration > 0 && player.isCurrentMediaItemSeekable) { Text("前进 5 秒") }
+            TextButton(onClick = { nudge(player, 10000) }, enabled = duration > 0 && player.isCurrentMediaItemSeekable) { Text("前进 10 秒") }
         }
         if (introMs != null && !introMs.isEmpty() && position in introMs &&
             duration > introMs.last && player.isCurrentMediaItemSeekable) {

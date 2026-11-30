@@ -4,13 +4,13 @@
 
 ## 用一部剧走完整条路径
 
-「帧间」用原创《潮汐之间》的三集「潮起」「回流」「归岸」演练剧集产品。三集共用短样片，集 ID 各自独立。《群山来信》和《夜航手记》只有海报，适合验证即将上映时的详情和收藏。下面的秒数、动效时长以及分类方式是本案例的设计选择。
+「帧间」用原创《潮汐之间》演练剧集产品。「潮起」拍海岬灯塔，「回流」看河口沙洲，「归岸」跟随小船驶入夜港。三集分别读取自己的视频与观看进度。《群山来信》和《夜航手记》提供预告海报、详情与片单操作。要把这些入口串成同一套体验，先读[从找片到再次续播的十段搭配](cinema-journey.md)。
 
 | 入口 | 观众想做的事 | 默认动作与验收 |
 | --- | --- | --- |
 | 发现 | 想看片但没有目标，或者记得片名的一部分 | 海报、片名都进详情。输入「潮」并改变题材，检查两个条件同时生效。零结果提供重置；返回时保留查询和滚动位置。 |
 | 详情 | 判断值不值得看，选对集数 | 显示简介、可播放状态、集列表和片单开关。有观看记录的集显示继续；完整看完显示重播；预告海报可收藏。 |
-| 观看 | 直接控制时间和注意力 | 按下滑块只预览时间，松手提交一次定位。提供可聚焦的前后五秒按钮。在有片头标记的区间内提供跳过。片尾可手动下一集，也可取消自动连播。 |
+| 观看 | 直接控制时间和注意力 | 按下滑块只预览时间，松手提交一次定位。提供与左右双击等价的可聚焦跳时操作。在有片头标记的区间内提供跳过。片尾可手动下一集，也可取消自动连播。 |
 | 偏好 | 调节观看体验后回到原时间 | 当前倍率、字幕语言、音轨、画质限制分开。单档源只展示实际清晰度。切集后从新素材重新读取支持的轨道。 |
 | 片库 | 取回收藏、观看位置或离线副本 | 片单按作品保存，历史与下载按集保存。移除一份下载仍可在历史中找到该集。 |
 | 恢复 | 保住进度，判断能否继续 | 给出一项可执行的首要动作。超时可重试；已过期授权回详情；设备有完整且有效的副本时从原位置切到本机来源。 |
@@ -18,7 +18,7 @@
 ## 借鉴哪些产品决定
 
 - **Plex 的发现与媒体库。** 看剧和找剧共用目录，但筛选条件要有明确作用范围。这里让题材标签与搜索取交集，把「没有匹配」和「查询失败」放在不同分支。片名能搜到但本站不可播放时，详情仍有价值。[发现与播放来源](https://support.plex.tv/articles/discover/) · [片库筛选与季集层级](https://support.plex.tv/articles/200392126-using-the-library-view/)
-- **Netflix 的观看意图和连播偏好。** 「我的片单」表达将来想看，继续观看表达已经看到哪。两者使用独立记录。自动播放下一集可由资料偏好控制；本例把手动下一集一直留在片尾，自动连播留出取消时间。[我的片单](https://help.netflix.com/en/node/10523) · [下一集自动播放](https://help.netflix.com/en/node/121518)
+- **Netflix 的观看意图和连播偏好。** 「我的片单」表达将来想看，继续观看表达已经看到哪。两者使用独立记录。自动播放下一集可由资料偏好控制；本例默认关闭连播，片尾给出手动下一集。开启后在片尾直接切集，可在结束前关闭该偏好。[我的片单](https://help.netflix.com/en/node/10523) · [下一集自动播放](https://help.netflix.com/en/node/121518)
 - **YouTube 的内容能力。** 视频的可选清晰度受原片和设备影响，字幕有对应资产才可选，章节需要时间信息。本例从源文件和轨道清单生成控制项，逐集提供经标注的片头区间。可选菜单避免承诺素材无法兑现的功能。[画质选择](https://support.google.com/youtube/answer/91449?hl=en) · [字幕](https://support.google.com/youtube/answer/100078?hl=en) · [章节](https://support.google.com/youtube/answer/9884579?hl=en)
 - **Netflix 的离线入口。** 可以在符合条件的设备上下载可用内容并离线观看。本例把下载资格、文件是否完整和授权有效期分别检查，在出行前把「已排队」与「可离线观看」区别清楚。[离线观看](https://help.netflix.com/en/node/54816)
 
@@ -41,6 +41,8 @@
 5. 对有权缓存的单文件渐进式视频，通过 `OfflineVideo.get(context).add(downloadId, uri)` 派发下载。每次下载使用作用域内唯一 ID，例如资料 ID 加集 ID；访问宿主再次核验账号和离线授权。应用 Manifest 需声明 `INTERNET`、`FOREGROUND_SERVICE`、`FOREGROUND_SERVICE_DATA_SYNC`，注册非导出的 `studio.frame.cinema.CinemaDownloadService`，指定 `android:foregroundServiceType="dataSync"`。示例由前台点击发命令，活动队列显示时结合 DownloadManager 事件和进度刷新。进程被回收后再次打开能读取持久化队列；需要系统在网络恢复时主动唤醒，可按官方文档增加 Scheduler、相应权限和 RESTART 过滤器。[OfflineVideo.kt](../assets/cinema/OfflineVideo.kt) · [Media3 下载服务配置](https://developer.android.com/media/media3/exoplayer/downloading-media)
 6. 已完成且有播放资格时，`offlineSource(downloadId, episodeId)` 构建只读缓存源；返回空时说明本机没有完整副本。将返回值交给 `exoPlayer.setMediaSource(source, resumeMs)`，再 prepare/play。取消下载暂停只清除该项的 stop reason。删除下载不动资料片单或历史。流媒体清单、离线字幕/音轨、DRM 离线许可证分别需要选轨、下载资源及授权续期实现。[OfflineVideo.kt](../assets/cinema/OfflineVideo.kt) · [Media3 下载模型](https://developer.android.com/media/media3/exoplayer/downloading-media)
 7. 在 `onPlayerError` 捕获集 ID、位置和播放意图，用 `classifyFailure` 选恢复动作。已经换集时丢弃旧错误的重试。当前错误允许重试时由 `retryHere` 仅执行一次 prepare，并恢复原意图；连续失败时提供返回详情或下载入口。[Recovery.kt](../assets/cinema/Recovery.kt) · [Media3 播放错误](https://developer.android.com/media/media3/exoplayer/listening-to-player-events)
+
+播放器目的地也可以接上 [JourneyNavigator.kt](../assets/cinema/JourneyNavigator.kt)。使用 `rememberJourneyNavigator()` 保存菜单层级，系统返回交给 `CinemaJourneyBack`。明确退出调用 `leavePlayer` 并传 `CinemaExit.DISCOVER`；系统返回使用 `PREVIOUS`，交给宿主弹回原入口。宿主接到焦点标记后，在控件重新挂载时恢复焦点。随包的 CinemaPlaybackHud 已有系统返回处理，采用它时只需将 onExit 接宿主存档与导航。播放期间的定时保存和切集记录仍由 `ProgressWriter` 负责。
 
 ## 在手机和平板复用同一播放会话
 
@@ -70,7 +72,7 @@
 | 片前广告 | 演练段长 8 秒，可暂停继续，第 3 秒后允许跳过；也可看完后进入正片。广告计时与正片历史分开。 | `AdBreakUi` 按广告段 ID 处理 SDK 发布的开始、暂停、可跳过和返回正片事件。把 `AdControls` 接到广告适配器；收到允许跳过并完成回调后再切换内容。真实插入、跟踪和可用广告由 IMA 等供应商实现。 |
 | 带位置分享 | 接收者得到当前集、当前时刻的公开播放链接。试第 2 集第 7 秒，检查收件端是否到「回流」00:07。 | `CinemaShareLinks` 封装公开地址与白名单校验；用 `shareCinemaMoment` 打开系统分享面板。冷启动与热启动均解析 ACTION_VIEW；检查观看权后调用 `prepareSharedMoment`。跳转位置夹在合法时长内，媒体源由接收 App 的目录决定。 |
 
-业务状态由 [ServiceFlows.kt](../assets/cinema/ServiceFlows.kt) 提供，公开链接与系统分享见 [WatchLinks.kt](../assets/cinema/WatchLinks.kt)。分享格式为 `index.html?ep=2&t=7#watch`；`ep` 从 1 开始、`t` 以秒计，当前三集均使用同一短样片。更换成自己的 HTTPS 播放页时，同时设置 Manifest 的 BROWSABLE/VIEW/autoVerify、限定域名与路径，并部署对应签名的 `.well-known/assetlinks.json`。
+业务状态由 [ServiceFlows.kt](../assets/cinema/ServiceFlows.kt) 提供，公开链接与系统分享见 [WatchLinks.kt](../assets/cinema/WatchLinks.kt)。分享格式为 `index.html?ep=2&t=7#watch`；`ep` 从 1 开始、`t` 以秒计，接收端按该集真实媒体时长限制跳转位置。更换成自己的 HTTPS 播放页时，同时设置 Manifest 的 BROWSABLE/VIEW/autoVerify、限定域名与路径，并部署对应签名的 `.well-known/assetlinks.json`。
 
 外部产品与平台资料支持各自的设计分支。Netflix 说明不同资料有独立的成熟度限制和观看活动，Google Play 要求先核验购买再授予权益，Cast 提供带位置的接收端加载，Media3 支持广告插入及 SDK 事件，Android 支持通过系统分享面板发送链接。[Netflix 资料](https://help.netflix.com/en/node/10421) · [Google Play 权益验证](https://developer.android.com/google/play/billing/security) · [Google Cast 发送端](https://developers.google.com/cast/docs/android_sender/integrate) · [Media3 广告](https://developer.android.com/media/media3/exoplayer/ad-insertion) · [Android 分享面板](https://developer.android.com/develop/ui/compose/sharing/send) · [Android App Links](https://developer.android.com/training/app-links/add-applinks)
 

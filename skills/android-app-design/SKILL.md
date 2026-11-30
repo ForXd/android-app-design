@@ -11,7 +11,8 @@ description: 为 Android / Jetpack Compose 应用设计或评审完整的场景�
 
 | 任务 | 按需读取 |
 | --- | --- |
-| 智能推荐、搜索、选片、剧集、长视频与继续观看 | [影视点播](references/cinema.md) |
+| 把发现、选集、全屏手势、设置返回与退出续播设计成完整的影视体验 | [影视全流程搭配、时序与验收](references/cinema-journey.md) |
+| 接入或排查影视片库、媒体会话、单／双栏、离线恢复及业务模块 | [影视点播实现索引](references/cinema.md) |
 | 发现节目、收听、排队、后台与续听 | [播客收听](references/audio.md) |
 | 书架、章节、排版、标记与恢复位置 | [长文阅读](references/reader.md) |
 | 定义跨页的视觉规则、动作语义和 Android 返回行为 | [统一交互约定](references/system.md) |

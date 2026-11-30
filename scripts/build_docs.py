@@ -47,7 +47,15 @@ def site_payload():
         for link in re.findall(r"\[[^\]]*\]\(([^)\s]+)\)", md.read_text()):
             if not link.startswith(("#", "https://", "http://")):
                 assert (md.parent / link.split("#")[0]).is_file(), (md, link)
-    data = json.dumps({"scenes": scenes, "code": code}, ensure_ascii=False, separators=(",", ":"))
+    journey = json.loads((ROOT / "catalog/cinema-journey.json").read_text())
+    steps = journey["steps"]
+    assert len({s["id"] for s in steps}) == len(steps)
+    assert {"discover","search","details","episodes","watch","gesture","loading","settings","next","resume"} <= {s["id"] for s in steps}
+    assert all(all(s.get(k) for k in ("title","action","motion","android","verify")) for s in steps)
+    assert len(journey["sources"]) >= 3 and all(s["url"].startswith("https://") for s in journey["sources"])
+    for path in sorted((SKILL / "assets/cinema").glob("*.kt")):
+        code[path.relative_to(ROOT).as_posix()] = path.read_text()
+    data = json.dumps({"scenes": scenes, "code": code, "cinemaJourney": journey}, ensure_ascii=False, separators=(",", ":"))
     return ("window.atlas = " + data + ";\n").encode()
 
 

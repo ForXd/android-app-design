@@ -10,6 +10,12 @@
 
 从 [Things 的拖放插入改编](https://forxd.github.io/android-app-design/#motion/drop-insert)、[立体切片转场](https://forxd.github.io/android-app-design/#motion/prism-shutter) 或 [声音波形](https://forxd.github.io/android-app-design/#motion/signal-bloom) 开始。给 agent 选择动作时可查阅[场景搭配与原作索引](skills/android-app-design/references/motion-studies.md)。
 
+## 帧间影院 · 完整观看路径
+
+[边操作边看设计规则](https://forxd.github.io/android-app-design/handbook.html#journey) 或[从发现页进入影院](https://forxd.github.io/android-app-design/scenes/cinema/#discover)。三个章节各有真实可播放的视频，分别是海岬灯塔、潮汐河口与夜港。画面由原创 AI 剧照剪辑，配原创合成环境声。可以选第二集《回流》、进入全屏、双击跳转或横拖预览时间，调整倍速，再保存退出并从首页继续。讲解随影院状态切换，切换手机或宽屏会保留同一个播放器。
+
+给 agent 实施时从 [整套影视交互的搭配规则](skills/android-app-design/references/cinema-journey.md) 开始。站点主导航、按钮、弹层及选中态共享 `docs/site.css` 中的主题变量。
+
 ## 场景库
 
 | 场景 | 可以走通的路径 |
