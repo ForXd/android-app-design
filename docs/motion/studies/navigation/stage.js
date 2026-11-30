@@ -48,7 +48,9 @@
     if(state!=='peek')return Promise.resolve();
     transition++;const start=guide.getBoundingClientRect();modal.close();
     letter.hidden=true;full.hidden=false;full.append(guide);label(true);state='full';
-    if(!auto && history.state?.motionAtlasPeek!=='full')history.pushState({motionAtlasPeek:'full'},'',location.href);
+    if(!auto && history.state?.motionAtlasPeek!=='full'){
+      try{history.pushState({motionAtlasPeek:'full'},'',location.href);}catch{}
+    }
     const dest=guide.getBoundingClientRect();focus(back,auto);
     const sx=start.width/dest.width,sy=start.height/dest.height;
     return animate(guide,[{transformOrigin:'0 0',transform:'translate('+(start.left-dest.left)+'px,'+(start.top-dest.top)+'px) scale('+sx+','+sy+')',borderRadius:'9px'},
@@ -76,10 +78,11 @@
   window.addEventListener('popstate',()=>{
     session++;
     if(history.state?.motionAtlasPeek==='full'){if(state==='letter'){peek(true);promotePage(true);}}
-    else if(state!=='letter')returnLetter(true);
+    else if(state!=='letter'){returnLetter(true);link.focus({preventScroll:true});}
   });
   window.demoPlay=async()=>{
     const token=++session;reset();
+    if(history.state?.motionAtlasPeek==='full')history.replaceState(null,'',location.href);
     if(reduced.matches){peek(true);return;}
     await wait(200);if(token!==session)return;
     await peek(true);if(token!==session)return;

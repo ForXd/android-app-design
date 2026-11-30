@@ -86,6 +86,7 @@
   }
   function correct(on){
     if(!fit)return;
+    visible=raw.length;
     goal=on;const from=amount,to=on?1:0;
     describe(on?'套准中':'还原中',on?'保留笔触，只整理轮廓':'返回原来的笔迹');
     if(reduce.matches){cancel();amount=to;settle();return;}

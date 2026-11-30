@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 
 /**
- * Inline three-state navigation. Supply a place name and an embeddable article body.
+ * Inline three-state navigation. Supply a place name, description and full-page paragraph.
  * The source stays composed, preserving its own text/scroll state while the reader peeks.
  */
 @Composable
@@ -57,6 +57,7 @@ fun PeekWindow(
             2 -> pageFocus.requestFocus()
             else -> if (visited) linkFocus.requestFocus()
         }
+        Unit
     }
     val ink = Color(0xFF2A3D43)
     val paper = Color(0xFFFFF5DD)

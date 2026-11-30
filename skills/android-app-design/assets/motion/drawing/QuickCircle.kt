@@ -23,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -31,6 +32,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import kotlin.coroutines.coroutineContext
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -94,9 +96,12 @@ fun QuickCircle(modifier: Modifier = Modifier) {
     LaunchedEffect(example) {
         if(example>0) {
             val seed=roundSpecimen()
-            for(n in 3 until seed.size step 3) { raw=seed.take(n);delay(24) }
-            raw=seed
-            delay(440)
+            val durationScale=coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
+            if(durationScale>0f) {
+                for(n in 3 until seed.size step 3) { raw=seed.take(n);delay((24*durationScale).toLong()) }
+                raw=seed
+                delay(440)
+            } else raw=seed
             fitted=fitNearCircle(raw);snapped=fitted!=null
         }
     }
