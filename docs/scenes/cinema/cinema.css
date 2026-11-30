@@ -16,3 +16,5 @@ dialog{width:min(440px,calc(100% - 24px));max-height:82vh;overflow:auto;border:1
 @media(prefers-reduced-motion:no-preference){button,a{transition:background-color 140ms,color 140ms,border-color 140ms}button:not(:disabled):active{transform:translateY(1px)}.view{animation:frame-enter 190ms ease-out}.movie img{transition:filter 160ms}.movie:hover img{filter:brightness(1.07)}.notice:not(:empty),dialog[open]{animation:frame-enter 160ms ease-out}.player.mini{animation:frame-mini 190ms ease-out}@keyframes frame-enter{from{opacity:.7;translate:0 4px}to{opacity:1;translate:0 0}}@keyframes frame-mini{from{opacity:.7;scale:.96}to{opacity:1;scale:1}}}
 
 .buffer{position:absolute;top:12px;left:12px;background:var(--dark);padding:4px 10px;border-radius:5px;font-size:.8rem;color:var(--ink)}
+
+.atlas-example-target{outline:2px solid #f2d284;outline-offset:2px}

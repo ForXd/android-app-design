@@ -28,6 +28,10 @@
     {
       "id": "recovery",
       "title": "中断与恢复"
+    },
+    {
+      "id": "services",
+      "title": "资料、服务与分享"
     }
   ],
   "sources": [
@@ -102,6 +106,34 @@
     {
       "label": "Android · 后台播放与 MediaSessionService",
       "url": "https://developer.android.com/media/media3/session/background-playback"
+    },
+    {
+      "label": "Netflix · 各资料的限制与观看记录",
+      "url": "https://help.netflix.com/en/node/10421"
+    },
+    {
+      "label": "Google Play · 授权前的购买验证",
+      "url": "https://developer.android.com/google/play/billing/security"
+    },
+    {
+      "label": "Google Cast · Android 发送端会话与交接",
+      "url": "https://developers.google.com/cast/docs/android_sender/integrate"
+    },
+    {
+      "label": "Android · Media3 广告插入和 AdsLoader",
+      "url": "https://developer.android.com/media/media3/exoplayer/ad-insertion"
+    },
+    {
+      "label": "Android · 系统分享面板",
+      "url": "https://developer.android.com/develop/ui/compose/sharing/send"
+    },
+    {
+      "label": "Netflix · 移动端锁定屏幕",
+      "url": "https://help.netflix.com/en/node/115018"
+    },
+    {
+      "label": "Android Developers · 跨尺寸视频显示",
+      "url": "https://developer.android.com/media/media3/ui/compose-scaling"
     }
   ],
   "cases": [
@@ -117,7 +149,8 @@
       "source": "https://support.plex.tv/articles/navigating-the-mobile-apps/",
       "code": "skills/android-app-design/assets/cinema/Discovery.kt",
       "entry": "discover",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "fun DiscoveryScreen"
     },
     {
       "id": "search",
@@ -131,7 +164,8 @@
       "source": "https://support.plex.tv/articles/discover/",
       "code": "skills/android-app-design/assets/cinema/Discovery.kt",
       "entry": "discover",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "text.contains(query.trim()"
     },
     {
       "id": "genre",
@@ -145,7 +179,8 @@
       "source": "https://support.plex.tv/articles/200392126-using-the-library-view/",
       "code": "skills/android-app-design/assets/cinema/Discovery.kt",
       "entry": "discover",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "FilterChip(selected = genre"
     },
     {
       "id": "empty-search",
@@ -159,7 +194,8 @@
       "source": "https://support.plex.tv/articles/discover/",
       "code": "skills/android-app-design/assets/cinema/Discovery.kt",
       "entry": "discover",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "重置搜索和筛选"
     },
     {
       "id": "availability",
@@ -173,7 +209,8 @@
       "source": "https://support.plex.tv/articles/discover/",
       "code": "skills/android-app-design/assets/cinema/TitleDetails.kt",
       "entry": "details",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "if (episode == null)"
     },
     {
       "id": "episodes",
@@ -187,7 +224,8 @@
       "source": "https://support.plex.tv/articles/200392126-using-the-library-view/",
       "code": "skills/android-app-design/assets/cinema/AdaptiveCinema.kt",
       "entry": "details",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "fun AdaptiveCinema"
     },
     {
       "id": "save",
@@ -201,7 +239,8 @@
       "source": "https://help.netflix.com/en/node/10523",
       "code": "skills/android-app-design/assets/cinema/TitleDetails.kt",
       "entry": "details",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "library.setSaved(film.id"
     },
     {
       "id": "play-pause",
@@ -215,7 +254,8 @@
       "source": "https://developer.android.com/media/media3/exoplayer/hello-world",
       "code": "skills/android-app-design/assets/cinema/Playback.kt",
       "entry": "watch",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "state == Player.STATE_ENDED ->"
     },
     {
       "id": "scrub",
@@ -229,7 +269,8 @@
       "source": "https://developer.android.com/reference/androidx/media3/common/Player",
       "code": "skills/android-app-design/assets/cinema/Playback.kt",
       "entry": "watch",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "Slider(value = shown"
     },
     {
       "id": "nudge",
@@ -243,7 +284,8 @@
       "source": "https://developer.android.com/reference/androidx/media3/common/Player",
       "code": "skills/android-app-design/assets/cinema/Playback.kt",
       "entry": "watch",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "fun nudge"
     },
     {
       "id": "intro",
@@ -257,7 +299,8 @@
       "source": "https://support.google.com/youtube/answer/9884579?hl=en",
       "code": "skills/android-app-design/assets/cinema/Playback.kt",
       "entry": "watch",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "if (introMs != null"
     },
     {
       "id": "buffer",
@@ -271,7 +314,8 @@
       "source": "https://developer.android.com/media/media3/exoplayer/listening-to-player-events",
       "code": "skills/android-app-design/assets/cinema/Playback.kt",
       "entry": "watch",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "delay(350)"
     },
     {
       "id": "next",
@@ -284,6 +328,37 @@
       "edge": "最后一集只保留重播。后台、锁屏场景按产品策略决定是否续播。",
       "source": "https://help.netflix.com/en/node/121518",
       "code": "skills/android-app-design/assets/cinema/Playback.kt",
+      "entry": "watch",
+      "preview": "live",
+      "anchor": "nextAction?.invoke"
+    },
+    {
+      "id": "control-lock",
+      "group": "watch",
+      "title": "锁定控件防误触",
+      "intent": "握住手机继续观看时，避免误按暂停、跳集或拖动进度。",
+      "gesture": "点「锁定控件」，试点画面，再点常驻的「解锁控件」。页面返回与全屏退出始终能用。",
+      "motion": "收起可误触的操作，保留解锁入口；视频继续使用同一播放实例。",
+      "android": "BackHandler 优先解除临时锁定；播放控件从组合树移除，退出按钮留在锁定区域外。",
+      "edge": "离开放映页、退出全屏或转入小窗时清除临时锁定；键盘也不能绕过进度保护。",
+      "source": "https://help.netflix.com/en/node/115018",
+      "code": "skills/android-app-design/assets/cinema/DisplayControls.kt",
+      "anchor": "BackHandler(enabled = locked)",
+      "entry": "watch",
+      "preview": "live"
+    },
+    {
+      "id": "picture-fit",
+      "group": "watch",
+      "title": "适应或填充画面",
+      "intent": "优先看到完整构图，需要铺满屏幕时再主动选择裁切。",
+      "gesture": "在播放器底部切换「适应」与「填充」。开启字幕后再切换，比较画面边缘与文字位置。",
+      "motion": "原位调整视频缩放，播放时间和静音状态连续；选项同步标示当前模式。",
+      "android": "PlayerView 使用 RESIZE_MODE_FIT / RESIZE_MODE_ZOOM，SubtitleView 单独贴合可见视口。",
+      "edge": "默认适应保留全部画面。填充裁切源图像边缘，独立字幕保持可见；烧录字幕属于画面，需切回适应。",
+      "source": "https://developer.android.com/media/media3/ui/compose-scaling",
+      "code": "skills/android-app-design/assets/cinema/DisplayControls.kt",
+      "anchor": "view.resizeMode = if (fill)",
       "entry": "watch",
       "preview": "live"
     },
@@ -299,7 +374,8 @@
       "source": "https://help.netflix.com/en/node/116584",
       "code": "skills/android-app-design/assets/cinema/Tracks.kt",
       "entry": "preferences",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "fun applySpeed"
     },
     {
       "id": "subtitles",
@@ -313,7 +389,8 @@
       "source": "https://support.google.com/youtube/answer/100078?hl=en",
       "code": "skills/android-app-design/assets/cinema/Tracks.kt",
       "entry": "preferences",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "fun turnOffSubtitles"
     },
     {
       "id": "audio",
@@ -327,7 +404,8 @@
       "source": "https://developer.android.com/media/media3/exoplayer/track-selection",
       "code": "skills/android-app-design/assets/cinema/Tracks.kt",
       "entry": "preferences",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "fun setMuted"
     },
     {
       "id": "quality",
@@ -341,7 +419,8 @@
       "source": "https://support.google.com/youtube/answer/91449?hl=en",
       "code": "skills/android-app-design/assets/cinema/Tracks.kt",
       "entry": "preferences",
-      "preview": "native"
+      "preview": "native",
+      "anchor": "fun applyHeightLimit"
     },
     {
       "id": "fullscreen",
@@ -355,7 +434,8 @@
       "source": "https://developer.android.com/develop/ui/views/layout/immersive",
       "code": "skills/android-app-design/assets/cinema/PlayerWindow.kt",
       "entry": "watch",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "fun setImmersive"
     },
     {
       "id": "pip",
@@ -369,63 +449,68 @@
       "source": "https://developer.android.com/develop/ui/views/picture-in-picture",
       "code": "skills/android-app-design/assets/cinema/PlayerWindow.kt",
       "entry": "watch",
-      "preview": "native"
+      "preview": "native",
+      "anchor": "fun enterPip"
     },
     {
       "id": "watchlist",
       "group": "library",
       "title": "从片库找到收藏",
       "intent": "保存后能在片库找到同一部片。",
-      "gesture": "片单点海报回详情。",
+      "gesture": "在片单打开已收藏影片。若片单为空，先在发现页进入影片详情并点「加入片单」。",
       "motion": "按保存时间排序；移除后清理对应列表项。",
       "android": "ProfileLibrary.savedTitles 使用影片 ID 与当前内容目录关联。",
       "edge": "作品下架时应保留用户意图并说明可用性，允许手动移除。",
       "source": "https://help.netflix.com/en/node/10523",
       "code": "skills/android-app-design/assets/cinema/Library.kt",
       "entry": "library",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "fun savedTitles"
     },
     {
       "id": "resume",
       "group": "library",
       "title": "按集续播历史",
       "intent": "离开后从原来那一集、那个时刻继续。",
-      "gesture": "播放中离开，在历史中点继续。",
+      "gesture": "在观看历史点「继续观看」。首次体验可先进入放映，播放几秒后返回片库。",
       "motion": "显示集名和已看位置，完成后改为重播。",
       "android": "ProfileLibrary 的进度带 profile/episode 身份；ProgressWriter 定期及在暂停、离开时保存。",
       "edge": "只在媒体已确认结束时写入完成。源被替换时校验当前时长。",
       "source": "https://support.plex.tv/articles/navigating-the-mobile-apps/",
       "code": "skills/android-app-design/assets/cinema/Library.kt",
       "entry": "library",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "fun ProgressWriter"
     },
     {
       "id": "download-add",
       "group": "library",
       "title": "把一集加入下载",
       "intent": "明确哪一集可以离线观看。",
-      "gesture": "点击该集的下载动作，查看队列。",
+      "gesture": "在播放器的「本集操作」中点「模拟下载本集」，再前往队列查看。",
       "motion": "队列按等待、下载中、完成、失败展示。",
       "android": "OfflineVideo 通过 DownloadService 创建逐集 DownloadRequest，用 DownloadIndex 读取实际状态。",
       "edge": "网页模拟下载。Android 示例面向有离线授权的单文件 MP4，不含 DRM 或自适应流选轨。",
       "source": "https://developer.android.com/media/media3/exoplayer/downloading-media",
       "code": "skills/android-app-design/assets/cinema/OfflineVideo.kt",
-      "entry": "library",
-      "preview": "simulation"
+      "entry": "watch",
+      "preview": "simulation",
+      "anchor": "fun add("
     },
     {
       "id": "download-control",
       "group": "library",
       "title": "暂停、继续与删除下载",
       "intent": "临时节约流量，并按需回收空间。",
-      "gesture": "暂停某集、继续、再移除文件。",
+      "gesture": "在模拟下载页暂停、继续或删除任务。首次体验可点「前往放映」，从播放器下方添加本集。",
       "motion": "保留百分比；等待网络与用户主动暂停分开展示。",
       "android": "sendSetStopReason 只操作一个请求；sendRemoveDownload 删除离线副本。",
       "edge": "网页操作作用于演练队列。删除下载保留片单与历史。",
       "source": "https://developer.android.com/media/media3/exoplayer/downloading-media",
       "code": "skills/android-app-design/assets/cinema/OfflineVideo.kt",
       "entry": "library",
-      "preview": "simulation"
+      "preview": "simulation",
+      "anchor": "fun pause("
     },
     {
       "id": "offline",
@@ -439,7 +524,8 @@
       "source": "https://help.netflix.com/en/node/54816",
       "code": "skills/android-app-design/assets/cinema/OfflineVideo.kt",
       "entry": "recovery",
-      "preview": "simulation"
+      "preview": "simulation",
+      "anchor": "fun offlineSource"
     },
     {
       "id": "retry",
@@ -453,7 +539,88 @@
       "source": "https://developer.android.com/media/media3/exoplayer/listening-to-player-events",
       "code": "skills/android-app-design/assets/cinema/Recovery.kt",
       "entry": "recovery",
-      "preview": "simulation"
+      "preview": "simulation",
+      "anchor": "fun classifyFailure"
+    },
+    {
+      "id": "profiles",
+      "group": "services",
+      "title": "切换成人与少儿资料",
+      "intent": "同一设备给家庭成员不同片架和观看记录。",
+      "gesture": "从成人切到少儿，观察《夜航手记》隐藏，再切回成人。",
+      "motion": "切资料时一次性更新身份、目录和可访问内容。",
+      "android": "ProfileSwitcher 保存旧资料进度、暂停并清空旧媒体，再切换 ProfileLibrary。可见片目来自资料服务。",
+      "edge": "预览使用本地模拟资料。真正的家长控制、PIN 与资源读取权限由宿主服务执行。",
+      "source": "https://help.netflix.com/en/node/10421",
+      "code": "skills/android-app-design/assets/cinema/ServiceFlows.kt",
+      "entry": "profiles",
+      "surface": "services",
+      "preview": "simulation",
+      "anchor": "fun switchTo("
+    },
+    {
+      "id": "entitlement",
+      "group": "services",
+      "title": "会员权益的开通、撤销与恢复",
+      "intent": "明确幕后内容何时可以阅读，以及过期后怎样恢复。",
+      "gesture": "模拟开通后查看《幕后札记》，取消本次体验，再恢复。",
+      "motion": "检查中、锁定、可用和查询失败各有独立状态。",
+      "android": "EntitlementGate 在资料变化时作废旧请求，按后端复核结果重绘。实际购买回调触发复核。",
+      "edge": "演练无交易。真实续订取消的生效日由订阅到期时间决定，待确认订单和查询失败都不能直接发放权益。",
+      "source": "https://developer.android.com/google/play/billing/security",
+      "code": "skills/android-app-design/assets/cinema/ServiceFlows.kt",
+      "entry": "entitlement",
+      "surface": "services",
+      "preview": "simulation",
+      "anchor": "suspend fun refresh("
+    },
+    {
+      "id": "cast",
+      "group": "services",
+      "title": "交接到电视并返回手机",
+      "intent": "切屏幕后保持同集、同一时刻与播放意图。",
+      "gesture": "搜索模拟接收端，试连书房投影并重试，或选客厅电视，再停止投屏。",
+      "motion": "搜索、连接中、接收端确认、停止或失败分别反馈。",
+      "android": "CastHandoff 通过 CastSessionPort 传集 ID、毫秒位置与播放意图，远端确认后暂停本地；停止时读回最后位置。",
+      "edge": "两个接收端均为模拟。真实 SDK 接收端需能访问并被授权播放相应媒体，连接失败可继续本机观看。",
+      "source": "https://developers.google.com/cast/docs/android_sender/integrate",
+      "code": "skills/android-app-design/assets/cinema/ServiceFlows.kt",
+      "entry": "cast",
+      "surface": "services",
+      "preview": "simulation",
+      "anchor": "suspend fun connect("
+    },
+    {
+      "id": "ad",
+      "group": "services",
+      "title": "片前广告的跳过与回到正片",
+      "intent": "能区分广告时钟、可跳过时刻和正片位置。",
+      "gesture": "播放 8 秒演练，暂停再继续；达到第 3 秒后试跳过，或等到自然结束。",
+      "motion": "跳过资格随广告状态更新，回正片只发生一次。",
+      "android": "AdBreakUi 接受指定广告段的 SDK 事件，暂停、继续和跳过经 AdControls 发出；由内容恢复回调清理广告状态。",
+      "edge": "此处为原创广告段演练，无广告投放与计费。真实跳过时机、完成事件、播放跟踪由接入的广告 SDK 决定。",
+      "source": "https://developer.android.com/media/media3/exoplayer/ad-insertion",
+      "code": "skills/android-app-design/assets/cinema/ServiceFlows.kt",
+      "entry": "ad",
+      "surface": "services",
+      "preview": "simulation",
+      "anchor": "fun onSkipAvailability("
+    },
+    {
+      "id": "share",
+      "group": "services",
+      "title": "分享精确到秒的观看位置",
+      "intent": "收件人直接进入指定剧集和片段。",
+      "gesture": "选择「回流」和第 7 秒，复制链接并在新窗口打开，检查播放器显示的集数和时间。",
+      "motion": "先定位并保留可播放的首帧，用户决定何时开始。",
+      "android": "CinemaShareLinks 生成并校验同源 HTTPS 页面的集号与秒数；shareCinemaMoment 使用系统 Sharesheet，prepareSharedMoment 以毫秒定位。",
+      "edge": "网页可真实复制和打开链接。Android App Links 还需自有域名、域名验证与 ACTION_VIEW 入口；接收方单独检查观看资格。",
+      "source": "https://developer.android.com/develop/ui/compose/sharing/send",
+      "code": "skills/android-app-design/assets/cinema/WatchLinks.kt",
+      "entry": "share",
+      "surface": "services",
+      "preview": "live",
+      "anchor": "fun create(episodeNumber:"
     }
   ]
 }

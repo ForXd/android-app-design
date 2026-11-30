@@ -58,12 +58,24 @@
 | 宽屏、全屏和小窗 | 布局切换、受浏览器支持的全屏、页内迷你窗 | 从播放 Activity 回桌面进入系统 PiP、旋转、展开返回、系统拒绝入口 |
 | 下载、离线与异常 | 模拟队列、暂停/继续/删除、无网络及失败分支 | 实际下载字节、低存储、部分缓存、飞行模式冷启动、授权到期、断点重试 |
 
-## 哪些扩展值得做
+## 资料、权益、投屏、广告和分享
 
-**会员和租赁。** 若权利因地区、账号或租期而异，详情主动作先读授权结果，再提供播放、登录、订阅或租赁。切换资料和从离线回到在线都要重新评估。自有免费片库可省去购买层；示例不含账单、区域或 DRM 服务。Plex 的统一详情会根据片源可用性给出观看去处，可借鉴信息层级。[Plex 观看来源](https://support.plex.tv/articles/discover/)
+这些模块可单独嵌入已有点播产品。浏览器里的业务演练入口与主片库分开。四项外部服务通过模拟状态展示分支，分享生成可直接打开的网页链接。
 
-**广告。** 有广告库存才在会话中增加广告段、可跳过点和主体时间映射。约束来自合法广告播放器或服务端标记，章节与跳片头逻辑只作用于正片时间。测试弱网和广告加载失败后能否回到原集。本文样例为无广告点播。
+| 业务 | 页面决策 | Android 对接与验证 |
+| --- | --- | --- |
+| 资料切换 | 成人片架展示三部作品，少儿片架收起《夜航手记》。资料变化时同时更新正在看的内容、片单及历史。 | `ProfileSwitcher` 接收服务端给当前资料的片目集合。切换前保存旧集/旧进度，再清空旧媒体并绑定新资料库。多账号产品应把账号 ID 纳入资料键，家长锁及实际片源访问也由业务层执行。 |
+| 会员权益 | 《幕后札记》在未开通时显示入口，模拟开通、取消本次体验与恢复都能观察正文的可见性。 | `EntitlementGate` 注入 `EntitlementBackend`。真实购买、恢复购买、撤销通知后，重新查询服务端授权；异常时提供重试。用户取消续订通常与有效期届满是两次不同事件，按业务给定的到期时间收回内容。 |
+| 投屏交接 | 搜索后提供客厅电视和书房投影两个模拟接收端。后者可演练首次失败与重试，停止后回到本机。 | `CastHandoff` 注入 `CastSessionPort`。适配器用 Cast SDK 发现、建立或恢复会话并观察远端状态；接收端确认加载后才暂停本机。停止时携带同集、位置和播放意图返回手机。真机验收断开、收回和不支持的设备能力。 |
+| 片前广告 | 演练段长 8 秒，可暂停继续，第 3 秒后允许跳过；也可看完后进入正片。广告计时与正片历史分开。 | `AdBreakUi` 按广告段 ID 处理 SDK 发布的开始、暂停、可跳过和返回正片事件。把 `AdControls` 接到广告适配器；收到允许跳过并完成回调后再切换内容。真实插入、跟踪和可用广告由 IMA 等供应商实现。 |
+| 带位置分享 | 接收者得到当前集、当前时刻的公开播放链接。试第 2 集第 7 秒，检查收件端是否到「回流」00:07。 | `CinemaShareLinks` 封装公开地址与白名单校验；用 `shareCinemaMoment` 打开系统分享面板。冷启动与热启动均解析 ACTION_VIEW；检查观看权后调用 `prepareSharedMoment`。跳转位置夹在合法时长内，媒体源由接收 App 的目录决定。 |
 
-**投屏。** 支持的接收端、授权和传输能力决定是否显示入口。交接时发送集 ID、时间与当前播放意图；接收端回报能力后重新生成倍速和选轨菜单。要分别验收找不到设备、连接中断与切回手机。网页页内迷你窗与系统画中画都不会创建投屏会话。Netflix 的倍速帮助说明，投屏场景的能力可能与手机本地不同。[Netflix 播放倍速](https://help.netflix.com/en/node/116584)
+业务状态由 [ServiceFlows.kt](../assets/cinema/ServiceFlows.kt) 提供，公开链接与系统分享见 [WatchLinks.kt](../assets/cinema/WatchLinks.kt)。分享格式为 `index.html?ep=2&t=7#watch`；`ep` 从 1 开始、`t` 以秒计，当前三集均使用同一短样片。更换成自己的 HTTPS 播放页时，同时设置 Manifest 的 BROWSABLE/VIEW/autoVerify、限定域名与路径，并部署对应签名的 `.well-known/assetlinks.json`。
+
+外部产品与平台资料支持各自的设计分支。Netflix 说明不同资料有独立的成熟度限制和观看活动，Google Play 要求先核验购买再授予权益，Cast 提供带位置的接收端加载，Media3 支持广告插入及 SDK 事件，Android 支持通过系统分享面板发送链接。[Netflix 资料](https://help.netflix.com/en/node/10421) · [Google Play 权益验证](https://developer.android.com/google/play/billing/security) · [Google Cast 发送端](https://developers.google.com/cast/docs/android_sender/integrate) · [Media3 广告](https://developer.android.com/media/media3/exoplayer/ad-insertion) · [Android 分享面板](https://developer.android.com/develop/ui/compose/sharing/send) · [Android App Links](https://developer.android.com/training/app-links/add-applinks)
 
 **影视以外的内容。** 直播需要直播边缘、时移窗口和重新跳到直播；体育需要事件或比赛时间轴；儿童模式需要独立资料和内容控制。只有产品范围覆盖这些类型时才扩展状态模型。三集点播样片足以验证本例的决策链。
+
+### 移动放映中的画幅与防误触
+
+默认完整展示画面；只有用户选择「填充」才裁切。将独立字幕约束在可视画框，片源自带烧录字幕时需要特别检查裁切。锁定后屏蔽播放、跳转和进度输入，显示解锁入口；离开播放表面时清掉临时锁。Android 接入可参照 [DisplayControls.kt](../assets/cinema/DisplayControls.kt)。在实体机用系统返回、TalkBack 和全屏退出重复验证。

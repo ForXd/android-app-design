@@ -49,7 +49,7 @@
   function persist() { try {localStorage.setItem(storageKey,JSON.stringify(state));} catch {} }
 
   const video=$('#video'), player=$('#player'), views=$('#views'), seek=$('#seek'), sheet=$('#sheet');
-  let route, mini=false, loadedEp=null, pendingSeek=0, wantPlay=false, requestId=0;
+  let route, mini=false, loadedEp=null, pendingSeek=0, initialPosition=null, wantPlay=false, requestId=0;
   let blobURL='', blobPromise=null, converting=false, conversion=0, bufferTimer;
   let problem='', fakeOffline=false, libTab='favorites', filter='全部', query='';
   let toastTimer, lastWrite=-1, sheetOpener=null, sheetBackPending=false, handledHash='', focusOrigin=new Map();
@@ -165,7 +165,7 @@
     if (old!==i || !video.getAttribute('src') || reset || video.error) {
       // Reuse the video element so the mini-player keeps its track and transport.
       const before = reset && old===i && !video.ended ? Math.max(video.currentTime||0,savedAt(i)) : savedAt(i);
-      conversion++;converting=false;restoring=true;loadedEp=i;pendingSeek=before;wantPlay=playNow;lastWrite=-1;requestId++;
+      conversion++;converting=false;restoring=true;loadedEp=i;pendingSeek=initialPosition??before;initialPosition=null;wantPlay=playNow;lastWrite=-1;requestId++;
       video.pause();
       video.src=blobURL||'./media/film.mp4';
       video.preload='metadata';
@@ -497,5 +497,15 @@
   document.querySelectorAll('[data-symbol]').forEach(el=>el.innerHTML=svg(el.dataset.symbol));
   $('[data-action=back]').innerHTML=svg('back')+'返回';
   if(!history.state?.cinemaDepth || history.state?.cinemaSheet)history.replaceState({cinemaDepth:Number(history.state?.cinemaDepth)||0},'',location.href);
+  // Share links are one-time entry positions. Reloads subsequently use normal resume history.
+  const entry=new URL(location.href);
+  if(entry.hash==='#watch' && (entry.searchParams.has('ep') || entry.searchParams.has('t'))){
+    const e=entry.searchParams.get('ep')??'', t=entry.searchParams.get('t')??'';
+    if(/^[1-3]$/.test(e) && /^([0-9]|1[0-9]|2[0-3])$/.test(t)){
+      state.film='tide';state.ep=Number(e)-1;initialPosition=Number(t);persist();
+    }
+    entry.searchParams.delete('ep');entry.searchParams.delete('t');
+    history.replaceState(history.state,'',entry.href);
+  }
   applyPrefs();render();
 })();

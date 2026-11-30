@@ -49,7 +49,8 @@
       "edge": "刷新或重新进入后保留位置；初读时呈现第一节。",
       "source": "https://support.apple.com/guide/iphone/read-books-iphc1af7c57/27/ios/27",
       "code": "skills/android-app-design/assets/reader/ReaderScene.kt",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "if (!reading)"
     },
     {
       "id": "read",
@@ -63,7 +64,8 @@
       "edge": "首节禁用后退，末节不再显示不可用的下一节。",
       "source": "https://support.apple.com/guide/iphone/read-books-iphc1af7c57/27/ios/27",
       "code": "skills/android-app-design/assets/reader/ReaderScene.kt",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "fun enter("
     },
     {
       "id": "contents",
@@ -77,7 +79,8 @@
       "edge": "跨章跳转保留原位置，支持回跳转前。",
       "source": "https://help.kobo.com/hc/en-us/articles/360017640153-Kobo-eReader-basics-Reading-eBooks",
       "code": "skills/android-app-design/assets/reader/ReadingTools.kt",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "\"目录\" ->"
     },
     {
       "id": "progress",
@@ -91,7 +94,8 @@
       "edge": "单节作品跳过滑动；取消时正文不动，跳转后可返回。",
       "source": "https://help.kobo.com/hc/en-us/articles/360017640153-Kobo-eReader-basics-Reading-eBooks",
       "code": "skills/android-app-design/assets/reader/ReadingTools.kt",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "\"进度\" ->"
     },
     {
       "id": "search",
@@ -105,7 +109,8 @@
       "edge": "空查询显示提示，无匹配时保留输入以便修改。",
       "source": "https://help.kobo.com/hc/en-us/articles/35996239522967-Kobo-Web-Reader-Navigation-Reading-Features",
       "code": "skills/android-app-design/assets/reader/ReadingTools.kt",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "\"查找\" ->"
     },
     {
       "id": "bookmark",
@@ -119,7 +124,8 @@
       "edge": "同一节只留一个书签；关闭书本无需手动打书签。",
       "source": "https://support.apple.com/guide/iphone/read-books-iphc1af7c57/27/ios/27",
       "code": "skills/android-app-design/assets/reader/ReaderScene.kt",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "fun toggleMark"
     },
     {
       "id": "marks",
@@ -133,7 +139,8 @@
       "edge": "移除最后一条时提供空状态；无效 ID 不在列表展示。",
       "source": "https://support.apple.com/guide/iphone/read-books-iphc1af7c57/27/ios/27",
       "code": "skills/android-app-design/assets/reader/ReadingTools.kt",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "\"书签\" ->"
     },
     {
       "id": "type",
@@ -147,7 +154,8 @@
       "edge": "字号在边界禁用相应控制；阅读长度按稳定小节而非像素保存。",
       "source": "https://help.kobo.com/hc/en-us/articles/360017639913-Adjust-font-size-and-change-the-font-style-on-your-Kobo-eReader",
       "code": "skills/android-app-design/assets/reader/ReadingTools.kt",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "\"排版\" ->"
     }
   ]
 }

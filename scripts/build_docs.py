@@ -33,6 +33,11 @@ def site_payload():
             path = (ROOT / case["code"]).resolve()
             assert SKILL / "assets" / scene_id in path.parents and path.suffix == ".kt", path
             code[case["code"]] = path.read_text()
+            if case.get("anchor"):
+                assert case["anchor"] in code[case["code"]], ("Code anchor", case["id"])
+            if case.get("surface"):
+                assert re.fullmatch(r"[a-z0-9-]+", case["surface"])
+                assert (DOCS / "scenes" / scene_id / case["surface"] / "index.html").is_file()
         assert len(seen) >= 6 and all(any(c["group"] == g for c in scene["cases"]) for g in groups)
         assert scene["sources"] and all(s["url"].startswith("https://") for s in scene["sources"])
         scenes.append(scene)

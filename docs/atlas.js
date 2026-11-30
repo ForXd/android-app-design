@@ -9,14 +9,14 @@ const icons={search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>
 const ico=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${icons[k]}</svg>`;
 const total=scenes.reduce((n,s)=>n+s.cases.length,0);
 const path=(s,c)=>`#scene/${s.id}/${c.id}`;
-const demo=(s,c)=>`scenes/${s.id}/#${c.entry}`;
+const demo=(s,c)=>`scenes/${s.id}/${c.surface ? c.surface + "/" : ""}#${c.entry}`;
 const types={live:"可操作预览",simulation:"模拟流程",native:"Android 专项"};
 function showHome(){
   sceneId="";caseId="";
   const cinema=byId.get("cinema");
   root.innerHTML=`<section class="intro"><div><h1>Android 场景设计手册</h1><p>从一套可操作的 App 场景，找到交互设计和 Kotlin 实现。</p></div><label class="search">${ico("search")}<input type="search" aria-label="搜索全部交互案例" placeholder="搜索交互，如「续播」" id="query" autocomplete="off"></label></section>
   <div id="home-suites"><section class="hero" aria-labelledby="cinema-name"><img src="scenes/cinema/media/film.jpg" alt="" width="1280" height="720" fetchpriority="high"><span class="meta">${cinema.cases.length} 个交互案例</span><h2 id="cinema-name">影视点播</h2><p>从找片、选集，到离线与续播。跟随《潮汐之间》，走完一次观看。</p><div class="row"><a class="btn white" href="${path(cinema,cinema.cases[0])}">${ico("panel")} 打开设计手册</a><a class="btn ghost" href="scenes/cinema/#watch">${ico("play")} 体验播放器</a></div></section>
-  <section class="block"><div class="section-head"><h2>更多场景</h2><span class="meta">${scenes.length} 套场景 / ${total} 个场景案例</span></div><div class="pair">${["audio","reader"].map(id=>{const s=byId.get(id);return `<a class="suite" href="${path(s,s.cases[0])}"><div class="art ${id}-art" aria-hidden="true">${id==="audio"?'<span class="record"></span><span class="sleeve">声场<br>录音</span>':'<span class="paperbook">沿河手记</span>'}</div><div class="copy"><h3>${escape(s.name)}</h3><p>${escape(s.tagline)}</p><span class="meta">${s.cases.length} 个交互案例</span></div></a>`;}).join("")}</div></section>
+  <section class="block"><div class="section-head"><h2>更多场景</h2><span class="meta">${scenes.length} 套场景 / ${total} 个场景案例</span></div><div class="pair">${["audio","reader"].map(id=>{const s=byId.get(id);return `<a class="suite" href="${path(s,s.cases[0])}"><div class="art ${id}-art" aria-hidden="true">${id==="audio"?'<span class="record"></span><span class="sleeve">声间<br>录音</span>':'<span class="paperbook">城市边角</span>'}</div><div class="copy"><h3>${escape(s.name)}</h3><p>${escape(s.tagline)}</p><span class="meta">${s.cases.length} 个交互案例</span></div></a>`;}).join("")}</div></section>
   <section class="strip"><span class="mark" aria-hidden="true">{ }</span><div><h3>把这套设计方法交给你的 agent</h3><p>安装场景设计 skill，一起使用场景说明、交互约定与 Kotlin 示例。</p></div><a class="btn outline" href="#skill">使用 Skill</a></section></div>
   <section id="hits" class="search-results" aria-label="案例搜索结果" hidden></section>`;
   const input=document.getElementById("query");input.addEventListener("input",()=>search(input.value));
@@ -39,7 +39,7 @@ function showSkill(){
   <div class="skill-grid"><article><h2>安装到项目</h2><ol><li>下载并解压 skill 包，保留整个 <code>android-app-design</code> 文件夹。</li><li>对支持项目级 Agent Skills 的 Codex，将文件夹放入项目的 <code>.agents/skills/</code>。其他 agent 使用其支持的 skills 目录。</li><li>开启新的 agent 会话，输入下面的调用示例。</li></ol><div class="row"><a class="btn" href="android-app-design.zip" download>${ico("down")} 下载 Skill</a><a class="text" href="${base}/tree/main/skills/android-app-design">查看目录</a></div></article>
   <article><h2>试一次真实任务</h2><pre id="prompt">使用 $android-app-design 为我的影视 App 实现选集、播放和断网后续播。沿用现有 Compose 主题，说明小屏和平板如何共享播放状态。</pre><button type="button" class="btn outline small" id="copy-prompt">复制调用示例</button></article>
   <article><h2>随包提供的内容</h2><ul><li><code>SKILL.md</code> 定义如何从产品任务找到适用场景。</li><li><code>references/</code> 包含视觉角色、动作语义、状态归属、系统边界与验收路径。</li><li><code>assets/</code> 提供按场景整理的 Kotlin 源文件，基础动效可单独接入。</li></ul></article>
-  <article><h2>预览与 Android 验收</h2><p>文档站以 Web 实现交互。影视和播客使用真实媒体；模拟流程与 Android 专项分别标注。系统画中画、后台音频、真实下载和进程恢复需要 Android 环境验收。</p><div class="row"><a class="text" href="${base}/actions/workflows/verify.yml">查看 Android 示例编译记录</a></div></article></div>`;
+  <article><h2>预览与 Android 验收</h2><p>文档站以 Web 实现交互。影视和播客使用真实媒体；模拟下载、会员与投屏等流程均有标注。系统画中画、后台音频、真实下载和进程恢复需要 Android 环境验收。</p><div class="row"><a class="text" href="${base}/actions/workflows/verify.yml">查看 Android 示例编译记录</a></div></article></div>`;
  document.querySelector("#copy-prompt").onclick=e=>copy(document.querySelector("#prompt"),e.currentTarget);
 }
 function shell(s){
@@ -50,6 +50,15 @@ function shell(s){
   <div id="spec"></div><details class="source-group"><summary>本场景的设计取舍与参考资料</summary><p>${escape(s.design)}</p><ul>${s.sources.map(ref=>`<li><a href="${escape(ref.url)}" target="_blank" rel="noopener">${escape(ref.label)}</a></li>`).join("")}</ul></details></div></div>`;
   document.querySelector("#mobile-select").onchange=e=>location.hash=path(s,{id:e.target.value});
 }
+function locatePreview() {
+  const frame=document.getElementById("stage"),c=byId.get(sceneId)?.cases.find(x=>x.id===caseId);
+  if(frame && c && sceneId==="cinema" && !c.surface && location.origin!=="null")
+    frame.contentWindow.postMessage({type:"atlas-locate",id:c.id,entry:c.entry},location.origin);
+}
+window.addEventListener("message",e=>{
+  if(e.origin===location.origin && e.source===document.getElementById("stage")?.contentWindow &&
+    e.data?.type==="atlas-preview-ready")locatePreview();
+});
 function showCase(s,c){
   const same=sceneId===s.id && document.getElementById("stage");
   if(!same)shell(s);
@@ -59,16 +68,24 @@ function showCase(s,c){
   document.getElementById("mobile-select").value=c.id;
   document.getElementById("case-info").innerHTML=`<section class="case-body" aria-labelledby="case-title"><span class="meta">${escape(phase.title)}</span><h2 id="case-title">${escape(c.title)}</h2><p>${escape(c.intent)}</p><p class="how"><strong>${c.preview==="native"?"验证方式":"试一试"}</strong>${escape(c.gesture)}</p></section>`;
   document.getElementById("preview-type").textContent=badge+(c.preview==="native"?" · 网页展示关联入口":c.preview==="simulation"?" · 使用演示状态":" · Web");
-  document.getElementById("spec").innerHTML=`<section class="readbox"><dl><dt>动效</dt><dd>${escape(c.motion)}</dd><dt>Android</dt><dd>${escape(c.android)}</dd><dt>边界状态</dt><dd>${escape(c.edge)}</dd></dl><div class="row"><button class="btn" type="button" id="see-code">${ico("code")} 查看 Kotlin 示例</button><a class="text" href="${escape(c.source)}" target="_blank" rel="noopener">查看设计参考</a></div></section>`;
+  document.getElementById("spec").innerHTML=`<section class="readbox"><dl><dt>动效</dt><dd>${escape(c.motion)}</dd><dt>Android</dt><dd>${escape(c.android)}</dd><dt>边界状态</dt><dd>${escape(c.edge)}</dd></dl><div class="row"><button class="btn" type="button" id="see-code">${ico("code")} 查看 Kotlin 示例</button><a class="text" href="${escape(c.source)}" target="_blank" rel="noopener">${escape(s.sources.find(x=>x.url===c.source)?.label || "设计参考")} ${ico("open")}</a></div></section>`;
   const frame=document.getElementById("stage"),href=demo(s,c);document.getElementById("open-demo").href=href;
   const url=new URL(href,location.href).href;
+  if(same && document.getElementById("case-info").getBoundingClientRect().bottom<0)document.getElementById("case-info").scrollIntoView({block:"start"});
   let current="";try{current=frame.contentWindow.location.href;}catch{}
-  if(current!==url)frame.src=href;
+  if(current!==url)frame.src=href;else locatePreview();
+  if(s.id==="cinema" && !c.surface)document.getElementById("open-demo").href=href.replace("#","?example="+encodeURIComponent(c.id)+"#");
   document.getElementById("see-code").onclick=()=>openCode(c);
 }
 function openCode(c){
  source=code[c.code];document.getElementById("code-title").textContent=c.code.split("/").pop();
- document.getElementById("source-file").href=base+"/blob/main/"+c.code;document.getElementById("code-content").textContent=source;document.getElementById("copy-code").textContent="复制文件";dialog.showModal();
+ const lines=source.split("\n"),at=c.anchor?lines.findIndex(line=>line.includes(c.anchor)):-1;
+ const el=document.getElementById("code-content");
+ el.innerHTML=lines.map((line,i)=>i===at?"<mark>"+escape(line)+"</mark>":escape(line)).join("\n");
+ document.getElementById("source-file").href=base+"/blob/main/"+c.code+(at>=0?"#L"+(at+1):"");
+ document.getElementById("copy-code").textContent="复制文件";dialog.showModal();dialog.scrollTop=0;
+ const pre=el.parentElement,row=el.querySelector("mark");
+ pre.scrollTop=row?row.getBoundingClientRect().top-pre.getBoundingClientRect().top+pre.scrollTop-60:0;
 }
 async function copy(el,button){
  let ok=false;try{await navigator.clipboard.writeText(el.textContent);ok=true;}catch{}

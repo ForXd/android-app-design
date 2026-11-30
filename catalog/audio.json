@@ -57,7 +57,8 @@
       "edge": "轻点排队动作不会打断正在播放的单集。",
       "source": "https://support.spotify.com/am/article/podcasts-and-shows/",
       "code": "skills/android-app-design/assets/audio/PodcastScene.kt",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "fun load("
     },
     {
       "id": "player",
@@ -71,7 +72,8 @@
       "edge": "准备中的状态来自播放器；退出演示再进入时等待用户主动播放。",
       "source": "https://support.pocketcasts.com/knowledge-base/playing-episodes-and-managing-your-queue/",
       "code": "skills/android-app-design/assets/audio/PlaybackControls.kt",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "player.playbackState == Player.STATE_ENDED"
     },
     {
       "id": "seek",
@@ -85,7 +87,8 @@
       "edge": "没有有效时长时禁用定位；首尾回退/前进夹在单集边界。",
       "source": "https://support.spotify.com/am/article/podcasts-and-shows/",
       "code": "skills/android-app-design/assets/audio/PlaybackControls.kt",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "onValueChangeFinished ="
     },
     {
       "id": "chapters",
@@ -99,7 +102,8 @@
       "edge": "手动定位保留暂停或正在播放的状态。",
       "source": "https://support.pocketcasts.com/knowledge-base/playing-episodes-and-managing-your-queue/",
       "code": "skills/android-app-design/assets/audio/PlaybackControls.kt",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "episode.chapters.forEach"
     },
     {
       "id": "speed",
@@ -113,7 +117,8 @@
       "edge": "切换单集延用上一次选择；首次使用为 1×。",
       "source": "https://support.pocketcasts.com/knowledge-base/playback-effects/",
       "code": "skills/android-app-design/assets/audio/PlaybackControls.kt",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "sheet = \"倍速\""
     },
     {
       "id": "timer",
@@ -127,7 +132,8 @@
       "edge": "十秒体验用来快速观察到期；Android 示例为前台播放器，后台计时应移至服务。",
       "source": "https://support.pocketcasts.com/knowledge-base/sleep-timer/",
       "code": "skills/android-app-design/assets/audio/PodcastScene.kt",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "if (timer == -1L"
     },
     {
       "id": "queue",
@@ -141,7 +147,8 @@
       "edge": "同一集去重；最后一集播完时停止；集末定时优先。",
       "source": "https://support.pocketcasts.com/knowledge-base/up-next-continuous-playback/",
       "code": "skills/android-app-design/assets/audio/PodcastScene.kt",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "queue.forEachIndexed"
     },
     {
       "id": "saved",
@@ -155,7 +162,8 @@
       "edge": "取消收藏不影响播放位置和队列。",
       "source": "https://support.spotify.com/am/article/podcasts-and-shows/",
       "code": "skills/android-app-design/assets/audio/PodcastScene.kt",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "fun toggle("
     },
     {
       "id": "resume",
@@ -169,7 +177,8 @@
       "edge": "本示例保存在当前浏览器，播完回到零点；不在刷新后自动出声。",
       "source": "https://support.pocketcasts.com/knowledge-base/pocket-casts-sync/",
       "code": "skills/android-app-design/assets/audio/PodcastScene.kt",
-      "preview": "live"
+      "preview": "live",
+      "anchor": "if (resumeOpen)"
     }
   ]
 }
