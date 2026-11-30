@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>停笔整圆</title><link rel="stylesheet" href="stage.css"><script defer src="stage.js"></script></head><body data-study="quick-circle">
+<main><svg id="pad" viewBox="0 0 480 250" preserveAspectRatio="xMidYMid meet" aria-label="近圆草图画布，可用手指、鼠标或笔绘制；下方有等价按钮" role="img">
+<defs><pattern id="paper" width="5" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".38" fill="#c6baa1"/></pattern><pattern id="screen-tone" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(23)"><path d="M0 0v4" stroke="#b53728" stroke-width="1.1"/></pattern></defs>
+<rect width="480" height="250" fill="#f3ebd5"/><rect width="480" height="250" fill="url(#paper)"/>
+<g fill="#242c35"><circle cx="26" cy="23" r="8" fill="none" stroke="#242c35" stroke-width="2"/><path d="M26 15a8 8 0 0 1 0 16Z"/><text x="43" y="28" font-size="15" font-weight="700">套准画室</text>
+<text x="451" y="26" font-family="monospace" text-anchor="end" font-size="11">ROUND BRUSH</text></g>
+<path d="M20 40H460" stroke="#585449" stroke-width=".8"/>
+<g fill="none" stroke="#a9a38c" stroke-width=".75" stroke-dasharray="3 5"><path d="M239 48v192M66 145h350"/></g>
+<g stroke="#7d786b" fill="none" stroke-width="1"><path d="M111 61v-7h7m236 7v-7h-7M112 225v8h7m236-8v8h-7"/></g>
+<g id="ink-layer" stroke-linejoin="round"><path id="offset-ink" transform="translate(2.4 2)" fill="#d45336"/><path id="main-ink" fill="#19365a"/></g>
+<g id="nib" fill="#bd3924" stroke="#f5eed9" stroke-width="1.2"><circle r="4"/></g>
+<g transform="translate(439 77)"><rect x="-5" width="10" height="48" fill="url(#screen-tone)"/><rect x="-5" y="51" width="10" height="21" fill="#19365a"/><rect x="-5" y="75" width="10" height="12" fill="#d45336"/></g>
+<text id="measure" x="22" y="227" font-family="monospace" font-size="11" fill="#696c65">Ø —</text>
+</svg><footer><div class="legend"><strong id="mode">手绘稿</strong><span id="hint">画个近圆，按住收笔处</span></div><div class="actions"><button type="button" id="demo">示范一笔</button><button type="button" id="snap">套准</button></div></footer><output id="status" aria-live="polite"></output></main>
+</body></html>

@@ -11,6 +11,8 @@
 | 阅读 · 查找正文 | 手绘标注（ink-trace）只描出当前命中 | 翻到下一处后保持阅读位置，静态底色同时指示当前命中。 |
 | 编辑工具 · 改变模式或调参 | 图标变形（glyph-forge）或刻度拖动（field-dial） | 用定点变形表示模式，用刻度表示连续值。数值和当前工具应始终可读。 |
 | 效率清单 · 就地插入 | 拖入空隙（drop-insert） | 候选落点与实际写入分开。松手才提交，按键和点击也能完成。 |
+| 绘画 · 校正笔触 | 停笔整圆（quick-circle） | 给停笔留出时间。保留原始笔迹，允许撤回，未闭合的线段保留手绘形状。 |
+| 资讯 · 预览外链 | 链接先窥（peek-window） | 原页位置和焦点留下可返回的锚点，展开才进入完整目标页。 |
 | 运动与统计 · 数值更新 | 数字滚轮（digit-drift） | 锚定单位与图表；频繁更新时合并到可读节奏，减少动画时直接替换。 |
 
 ## 选择与验证
@@ -143,7 +145,7 @@ Sonner 连续生成通知时旧消息压在前景消息后方；悬停过渡到�
 
 [Emil Kowalski · Sonner · Toast stack / Expand](https://sonner.emilkowal.ski/) · [在线操作](https://forxd.github.io/android-app-design/#motion/notice-fan) · [Compose 示例](../assets/motion/expressive/NoticeFan.kt)
 
-## 产品交互
+## 产品交互 · 清单
 
 ### 拖到哪，插到哪 · Drop to insert
 
@@ -152,3 +154,23 @@ Things 的 Magic Plus 离开原位后由手指直接控制。列表先让出一�
 加号 1∶1 跟手，相邻行用 230 ms 减速让位。落位后强调新条目，减少动态效果时立即排好。
 
 [Cultured Code · Things 3 · Magic Plus](https://culturedcode.com/things/support/articles/2803582/) · [在线操作](https://forxd.github.io/android-app-design/#motion/drop-insert) · [Compose 示例](../assets/motion/product/DropInsert.kt)
+
+## 产品交互 · 绘画
+
+### 停笔整圆 · Quick Circle
+
+Procreate 的官方演示中，笔尖在轮廓末端保持接触，手绘路径随即贴合几何边线。其手册另说明，椭圆可用第二指约束为正圆。 将这套手势缩成一个近圆练习：停笔校正，保存原始笔迹及压力。未闭合、偏离圆形或尺寸太小的笔迹原样保留；按钮提供等价操作。
+
+笔迹跟随指尖，静止约 440 毫秒后，把每个采样点沿半径移向拟合圆，约 330 毫秒落定。还原沿相同点列返回。
+
+[Procreate · Procreate Handbook · QuickShape（含官方示范视频）](https://help.procreate.com/procreate/handbook/guides/quickshape) · [在线操作](https://forxd.github.io/android-app-design/#motion/quick-circle) · [Compose 示例](../assets/motion/drawing/QuickCircle.kt)
+
+## 产品交互 · 导航
+
+### 链接先窥 · Link peek
+
+Arc 官方演示从原来的固定标签打开链接，目标内容以浮层出现，原页的边缘依然可见。关闭浮层就回到原处；需要长读时，展开可把内容转成独立标签。 把这个决策点移到 Android 阅读页的地点链接上。正文在预览期间保留，关闭后焦点回到原链接；展开时让同一份内容扩展到整页，再用返回键退出。
+
+360 ms 打开 · 210 ms 关闭 · 480 ms 提升
+
+[The Browser Company / Arc · Arc Browser | Introducing Peek, with Ben](https://www.youtube.com/watch?v=OOKMLMTroMo) · [在线操作](https://forxd.github.io/android-app-design/#motion/peek-window) · [Compose 示例](../assets/motion/navigation/PeekWindow.kt)

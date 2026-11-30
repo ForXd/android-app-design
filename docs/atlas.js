@@ -38,7 +38,7 @@ function showSkill(){
   root.innerHTML=`<div class="crumb"><a href="#home">场景手册</a> / 使用 Skill</div><section class="intro"><div><h1>使用 Android 设计 Skill</h1><p>把场景说明、Kotlin 示例和同一套交互约定装进 agent 的工作环境。</p></div></section>
   <div class="skill-grid"><article><h2>安装到项目</h2><ol><li>下载并解压 skill 包，保留整个 <code>android-app-design</code> 文件夹。</li><li>对支持项目级 Agent Skills 的 Codex，将文件夹放入项目的 <code>.agents/skills/</code>。其他 agent 使用其支持的 skills 目录。</li><li>开启新的 agent 会话，输入下面的调用示例。</li></ol><div class="row"><a class="btn" href="android-app-design.zip" download>${ico("down")} 下载 Skill</a><a class="text" href="${base}/tree/main/skills/android-app-design">查看目录</a></div></article>
   <article><h2>试一次真实任务</h2><pre id="prompt">使用 $android-app-design 为我的影视 App 实现选集、播放和断网后续播。沿用现有 Compose 主题，说明小屏和平板如何共享播放状态。</pre><button type="button" class="btn outline small" id="copy-prompt">复制调用示例</button></article>
-  <article><h2>随包提供的内容</h2><ul><li><code>SKILL.md</code> 定义如何从产品任务找到适用场景。</li><li><code>references/</code> 包含视觉角色、动作语义、状态归属、系统边界与验收路径。</li><li><code>assets/</code> 提供按场景整理的 Kotlin 源文件，基础动效可单独接入。</li></ul></article>
+  <article><h2>随包提供的内容</h2><p><a class="text" href="./">动效观察室 ↗</a> 收录产品和设计师原作、可操作改编、逐项源码与按 App 类型推荐的搭配。</p><ul><li><code>SKILL.md</code> 定义如何从产品任务找到适用场景。</li><li><code>references/</code> 包含视觉角色、动作语义、状态归属、系统边界与验收路径。</li><li><code>assets/</code> 提供按场景整理的 Kotlin 源文件，基础动效可单独接入。</li></ul></article>
   <article><h2>预览与 Android 验收</h2><p>文档站以 Web 实现交互。影视和播客使用真实媒体；模拟下载、会员与投屏等流程均有标注。系统画中画、后台音频、真实下载和进程恢复需要 Android 环境验收。</p><div class="row"><a class="text" href="${base}/actions/workflows/verify.yml">查看 Android 示例编译记录</a></div></article></div>`;
  document.querySelector("#copy-prompt").onclick=e=>copy(document.querySelector("#prompt"),e.currentTarget);
 }

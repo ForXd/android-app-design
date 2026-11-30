@@ -6,7 +6,7 @@
 
 ## 动效观察室
 
-首页展示 16 个可操作的改编作品。悬停或键盘聚焦可播放预览，打开作品后可直接操作，或选择半速录像观察运动过程。每项收录原作者、原作链接、运动观察、Android 场景取舍和 Compose 源码。录像取自本站实现。
+首页展示 18 个可操作的改编作品。悬停或键盘聚焦可播放预览，打开作品后可直接操作，或选择半速录像观察运动过程。可按影视、音乐播客、阅读、协作清单、绘画编辑、户外通勤查找可配合的动作。每项收录原作者、原作链接、运动观察、Android 场景取舍和 Compose 源码。录像取自本站实现。
 
 从 [Things 的拖放插入改编](https://forxd.github.io/android-app-design/#motion/drop-insert)、[立体切片转场](https://forxd.github.io/android-app-design/#motion/prism-shutter) 或 [声音波形](https://forxd.github.io/android-app-design/#motion/signal-bloom) 开始。给 agent 选择动作时可查阅[场景搭配与原作索引](skills/android-app-design/references/motion-studies.md)。
 

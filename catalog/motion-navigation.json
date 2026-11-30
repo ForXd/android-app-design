@@ -1,0 +1,17 @@
+[
+  {
+    "id": "peek-window",
+    "title": "链接先窥",
+    "en": "Link peek",
+    "group": "navigation",
+    "instruction": "点来信中的「北岸灯塔」查看地点。点外侧或关闭回到原文，也可以点展开，将预览提升为完整页面。",
+    "observation": "Arc 官方演示从原来的固定标签打开链接，目标内容以浮层出现，原页的边缘依然可见。关闭浮层就回到原处；需要长读时，展开可把内容转成独立标签。",
+    "adaptation": "把这个决策点移到 Android 阅读页的地点链接上。正文在预览期间保留，关闭后焦点回到原链接；展开时让同一份内容扩展到整页，再用返回键退出。",
+    "motion": "360 ms 打开 · 210 ms 关闭 · 480 ms 提升",
+    "sourceTitle": "Arc Browser | Introducing Peek, with Ben",
+    "author": "The Browser Company / Arc",
+    "sourceUrl": "https://www.youtube.com/watch?v=OOKMLMTroMo",
+    "code": "skills/android-app-design/assets/motion/navigation/PeekWindow.kt",
+    "anchor": "val cardWidth = lerp(maxWidth * .78f, maxWidth, expansion)"
+  }
+]

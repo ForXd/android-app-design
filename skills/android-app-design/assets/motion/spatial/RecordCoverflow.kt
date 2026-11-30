@@ -49,6 +49,7 @@ fun RecordCoverflow(
     val palette = listOf(Color(0xFFAE5336), Color(0xFFE8C763), Color(0xFF2B6267))
     BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(1.5f).clipToBounds().background(Color(0xFF242137))) {
         val spacing = maxWidth * .31f
+        val sleeveSize = maxWidth * .36f
         val spacingPx = with(LocalDensity.current) { spacing.toPx() }
         val drag = rememberDraggableState { delta ->
             position = (position - delta / spacingPx.coerceAtLeast(1f)).coerceIn(0f, last)
@@ -61,7 +62,7 @@ fun RecordCoverflow(
                 val distance = i - position
                 Box(
                     Modifier.zIndex(-abs(distance)).offset(x = spacing * distance)
-                        .size(maxWidth * .36f).graphicsLayer {
+                        .size(sleeveSize).graphicsLayer {
                             cameraDistance = 11f * density
                             rotationY = -distance * 40f
                             scaleX = (1f - abs(distance) * .075f).coerceAtLeast(.6f)

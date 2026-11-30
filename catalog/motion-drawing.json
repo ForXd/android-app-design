@@ -1,0 +1,17 @@
+[
+  {
+    "id":"quick-circle",
+    "title":"停笔整圆",
+    "en":"Quick Circle",
+    "group":"drawing",
+    "instruction":"画一个接近闭合的圆，保持按下约半秒。用「还原手稿」找回笔迹，也可用「示范一笔」体验。",
+    "observation":"Procreate 的官方演示中，笔尖在轮廓末端保持接触，手绘路径随即贴合几何边线。其手册另说明，椭圆可用第二指约束为正圆。",
+    "adaptation":"将这套手势缩成一个近圆练习：停笔校正，保存原始笔迹及压力。未闭合、偏离圆形或尺寸太小的笔迹原样保留；按钮提供等价操作。",
+    "motion":"笔迹跟随指尖，静止约 440 毫秒后，把每个采样点沿半径移向拟合圆，约 330 毫秒落定。还原沿相同点列返回。",
+    "sourceTitle":"Procreate Handbook · QuickShape（含官方示范视频）",
+    "author":"Procreate",
+    "sourceUrl":"https://help.procreate.com/procreate/handbook/guides/quickshape",
+    "code":"skills/android-app-design/assets/motion/drawing/QuickCircle.kt",
+    "anchor":"val q=aligned?.getOrNull(i)?.point ?: s.point"
+  }
+]
