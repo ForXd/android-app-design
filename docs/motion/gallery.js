@@ -62,13 +62,22 @@
     const grid=document.getElementById("cards");grid.classList.toggle("featured",filter==="all"&&!appType&&!query);
     grid.innerHTML=filtered.length?filtered.map(card).join(""):'<p class="empty">没有找到匹配的动效。换个关键词，或切换到全部作品。</p>';
     document.getElementById("matches").textContent=filtered.length+" 个作品";
+    const componentSearch=document.getElementById("component-search");
+    componentSearch.hidden=!query.trim();
+    componentSearch.href="components/?q="+encodeURIComponent(query.trim());
+    componentSearch.textContent="在组件图鉴中查找「"+query.trim()+"」 →";
     document.querySelectorAll("[data-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.filter===filter)));
     bindCards(auto)
   }
   function gallery(returning){
     view="gallery";current=null;document.title="动效观察室 · Motion Atlas";
-    main.innerHTML='<section class="intro"><div><h1>动效观察室<sup aria-label="'+items.length+' 个作品">'+String(items.length).padStart(2,"0")+'</sup></h1></div><p>从 Things、Procreate 和 Arc 的交互原作出发。动手试，半速看，再带回 Compose。</p></section><section aria-label="动效作品"><div class="filterbar"><div class="filters" aria-label="按动作分类">'+Object.entries({all:"全部作品",...groupNames}).map(([k,v])=>'<button type="button" data-filter="'+k+'">'+v+'</button>').join("")+'</div><div class="filter-actions"><select id="app-type" aria-label="按 App 类型查看推荐搭配"><option value="">适用 App</option>'+Object.entries(recipes).map(([key,value])=>'<option value="'+key+'">'+value[0]+'</option>').join("")+'</select><label class="find">'+ic("search")+'<input type="search" aria-label="搜索作品或作者" placeholder="搜索作品或作者"></label><button type="button" id="motion-toggle" class="motion-toggle"></button></div></div><p id="recipe-tip" class="recipe-tip" hidden></p><span id="matches" class="sr" role="status"></span><div id="cards" class="grid"></div></section>';
+    main.innerHTML='<section class="intro"><div><h1>动效观察室<sup aria-label="'+items.length+' 个作品">'+String(items.length).padStart(2,"0")+'</sup></h1></div><p>从 Things、Procreate 和 Arc 的交互原作出发。<br><a class="gallery-components" href="components/">按组件找导航、输入、加载与布局 →</a></p></section><section aria-label="动效作品"><div class="filterbar"><div class="filters" aria-label="按动作分类">'+Object.entries({all:"全部作品",...groupNames}).map(([k,v])=>'<button type="button" data-filter="'+k+'">'+v+'</button>').join("")+'</div><div class="filter-actions"><select id="app-type" aria-label="按 App 类型查看推荐搭配"><option value="">适用 App</option>'+Object.entries(recipes).map(([key,value])=>'<option value="'+key+'">'+value[0]+'</option>').join("")+'</select><label class="find">'+ic("search")+'<input type="search" aria-label="搜索作品或作者" placeholder="搜索作品或作者"></label><button type="button" id="motion-toggle" class="motion-toggle"></button></div></div><p id="recipe-tip" class="recipe-tip" hidden></p><span id="matches" class="sr" role="status"></span><div id="cards" class="grid"></div></section>';
     main.querySelector(".intro").after(document.getElementById("cinema-feature").content.cloneNode(true));
+    main.querySelector(".scene-feature").after(document.getElementById("component-door").content.cloneNode(true));
+    const componentSearch=document.createElement("a");
+    componentSearch.id="component-search";
+    componentSearch.className="gallery-components";
+    document.getElementById("cards").before(componentSearch);
     document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{filter=b.dataset.filter;drawGrid()});
     const picker=document.getElementById("app-type");picker.value=appType;picker.onchange=()=>{appType=picker.value;drawGrid()};
     const input=main.querySelector("input");input.value=query;input.oninput=()=>{query=input.value;drawGrid()};

@@ -6,6 +6,8 @@
 
 ## 动效观察室
 
+需要按控件找方案时，打开[组件图鉴](https://forxd.github.io/android-app-design/components/)。同一页可切换[导航与路由](https://forxd.github.io/android-app-design/components/#navigation)、[按钮、输入与浮层](https://forxd.github.io/android-app-design/components/#controls)、[加载与反馈](https://forxd.github.io/android-app-design/components/#feedback)及[内容与布局](https://forxd.github.io/android-app-design/components/#content)。每例可以操作、重置和打开对应的 Kotlin 函数，并提供真实产品的参考链接。给 agent 挑选变体时，先读[组件选型与跨组件搭配](skills/android-app-design/references/components.md)。
+
 首页展示 18 个可操作的改编作品。悬停或键盘聚焦可播放预览，打开作品后可直接操作，或选择半速录像观察运动过程。可按影视、音乐播客、阅读、协作清单、绘画编辑、户外通勤查找可配合的动作。每项收录原作者、原作链接、运动观察、Android 场景取舍和 Compose 源码。录像取自本站实现。
 
 从 [Things 的拖放插入改编](https://forxd.github.io/android-app-design/#motion/drop-insert)、[立体切片转场](https://forxd.github.io/android-app-design/#motion/prism-shutter) 或 [声音波形](https://forxd.github.io/android-app-design/#motion/signal-bloom) 开始。给 agent 选择动作时可查阅[场景搭配与原作索引](skills/android-app-design/references/motion-studies.md)。

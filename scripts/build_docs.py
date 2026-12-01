@@ -8,6 +8,7 @@ import zipfile
 from pathlib import Path
 
 from motion_catalog import build as build_motion
+from components_catalog import build as build_components
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills/android-app-design"
@@ -83,6 +84,10 @@ def main():
         print(f"{path.relative_to(ROOT)}: {len(content):,} bytes")
 
     library, reference = build_motion(ROOT)
+    components, guides = build_components(ROOT)
+    emit(DOCS / "components/catalog.js", components)
+    for group, guide in guides.items():
+        emit(SKILL / "references" / f"components-{group}.md", guide)
     emit(SKILL / "references/motion-studies.md", reference)
     emit(DOCS / "motion/catalog.js", library)
     emit(DOCS / "atlas-data.js", site_payload())

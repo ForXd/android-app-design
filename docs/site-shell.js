@@ -5,6 +5,7 @@
   const url = path => new URL(path, root).href;
   const sections = [
     ["gallery", "动效观察室", "index.html"],
+    ["components", "组件图鉴", "components/"],
     ["journey", "影视全流程", "handbook.html#journey"],
     ["home", "场景手册", "handbook.html#home"],
     ["skill", "设计 Skill", "handbook.html#skill"]
@@ -15,7 +16,8 @@
   function select() {
     const route = location.hash.slice(1).split("/")[0];
     const section = shell.dataset.siteHeader === "handbook" ?
-      (["skill","journey"].includes(route) ? route : "home") : "gallery";
+      (["skill","journey"].includes(route) ? route : "home") :
+      shell.dataset.siteHeader === "components" ? "components" : "gallery";
     shell.querySelectorAll("[data-section]").forEach(a=>{
       if(a.dataset.section === section) a.setAttribute("aria-current","page");
       else a.removeAttribute("aria-current");

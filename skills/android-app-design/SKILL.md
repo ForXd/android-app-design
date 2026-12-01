@@ -1,6 +1,6 @@
 ---
 name: android-app-design
-description: 为 Android / Jetpack Compose 应用设计或评审完整的场景交互。把用户任务、导航、视觉角色、运动和系统行为串成一致的体验，可从影视点播、播客收听、长文阅读三个场景、交互动效原作与可复用 Kotlin 案例起步。
+description: 为 Android / Jetpack Compose 应用设计或评审完整的场景交互。把用户任务、导航、视觉角色、运动和系统行为串成一致的体验，可从影视点播、播客收听、长文阅读三个场景、组件变体、交互动效原作与可复用 Kotlin 案例起步。
 ---
 
 # Android 场景设计
@@ -17,6 +17,7 @@ description: 为 Android / Jetpack Compose 应用设计或评审完整的场景�
 | 书架、章节、排版、标记与恢复位置 | [长文阅读](references/reader.md) |
 | 定义跨页的视觉规则、动作语义和 Android 返回行为 | [统一交互约定](references/system.md) |
 | 从优秀产品和设计师原作选取转场、手势响应、状态反馈，落地为 Compose | [动效原作、场景搭配与 Android 改编](references/motion-studies.md) |
+| 为一套 App 挑选不同类型的导航、按钮、菜单、加载反馈和内容布局，比较可组合的变体 | [组件选型与搭配](references/components.md) |
 | 挑选一个局部交互或组合两个已有模式 | [基础动效与 Kotlin 组件](references/foundations.md) |
 
 这些案例是原型与设计参考。接入现有 App 时，先查它的状态持有者、路由、媒体会话或存储接口；保留业务约束并移植交互契约。可通过文件名或函数名在随包的 `assets/` 查到具体实现。
