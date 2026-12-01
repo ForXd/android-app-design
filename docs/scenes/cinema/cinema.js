@@ -283,6 +283,10 @@
       video.pause();
       clearBuffer();
       video.poster='./media/'+episodeMedia[i].file+'.jpg';
+      const storyboard='./media/'+episodeMedia[i].file+'-scrub.jpg';
+      $('#seek-card').hidden=true;
+      $('#seek-card i').style.backgroundImage='url("'+storyboard+'")';
+      new Image().src=storyboard;
       setSource(mediaCopies.get(i)?.url || './media/'+episodeMedia[i].file+'.mp4');
       player.dispatchEvent(new Event('cinemaepisode'));
     } else {
@@ -350,12 +354,17 @@
     updatePlayer();
   }
   function previewSeek(t) {
-    if(!Number.isFinite(t) || !Number.isFinite(video.duration)) return;
+    if(!Number.isFinite(t) || !Number.isFinite(video.duration) || video.duration<=0) return;
     scrubbing=true;
     seek.value=Math.max(0,Math.min(video.duration,t));
     $('#elapsed').textContent=time(Number(seek.value));
     seek.setAttribute('aria-valuetext',time(Number(seek.value))+'，共 '+time(video.duration));
     seek.style.setProperty('--played',(100*Number(seek.value)/video.duration)+'%');
+    const card=$('#seek-card');
+    const index=Math.min(11,Math.floor(12*Number(seek.value)/video.duration));
+    card.querySelector('i').style.backgroundPosition=(index%4)*100/3+'% '+Math.floor(index/4)*50+'%';
+    card.querySelector('span').textContent=time(Number(seek.value));
+    card.hidden=false;
   }
   function updatePlayer() {
     const duration=video.duration, t=video.currentTime||0, blocked=offline()||!!problem;
@@ -423,13 +432,16 @@
     }
   });
   seek.addEventListener('input',()=>previewSeek(Number(seek.value)));
-  seek.addEventListener('change',()=>{scrubbing=false;jump(Number(seek.value));});
-  function cancelScrub(){scrubbing=false;updatePlayer();}
+  function finishScrub(target){
+    scrubbing=false;$('#seek-card').hidden=true;jump(target);
+  }
+  seek.addEventListener('change',()=>finishScrub(Number(seek.value)));
+  function cancelScrub(){scrubbing=false;$('#seek-card').hidden=true;updatePlayer();}
   seek.addEventListener('pointercancel',cancelScrub);
   seek.addEventListener('blur',()=>{if(scrubbing)cancelScrub();});
   player.addEventListener('cinemapreview',e=>previewSeek(e.detail));
   player.addEventListener('cinemacancel',cancelScrub);
-  player.addEventListener('cinemaseek',e=>{scrubbing=false;jump(e.detail);});
+  player.addEventListener('cinemaseek',e=>finishScrub(e.detail));
   function exitWatch(){
     pause();exitTheater(true);mini=false;
     navigate('discover');
@@ -451,19 +463,26 @@
   }
   async function fullscreen() {
     if(exitTheater())return;
-    try {
-      if(!player.requestFullscreen)throw Error('unavailable');
-      await player.requestFullscreen();
-    } catch {
-      fallbackTheater=true;player.classList.add('theater');
-      if(!history.state?.cinemaTheater)history.pushState({...history.state,cinemaTheater:true},'',location.href);
-      announce('已进入页面全屏，按 Esc 或再次点击全屏按钮退出。');
+    if(!document.documentElement.hasAttribute('data-in-device') && player.requestFullscreen){
+      try {
+        await player.requestFullscreen();
+        fullscreenLabel();
+        return;
+      } catch {
+        // Some embedding contexts decline the browser request. Use the player viewport.
+      }
     }
+    fallbackTheater=true;player.classList.add('theater');
+    if(!history.state?.cinemaTheater)history.pushState({...history.state,cinemaTheater:true},'',location.href);
+    announce('已进入全屏播放，按 Esc 或再次点击全屏按钮退出。');
     fullscreenLabel();
   }
   function fullscreenLabel() {
     const on=document.fullscreenElement===player||fallbackTheater;
     player.setAttribute('data-immersive',String(on));
+    if(document.documentElement.hasAttribute('data-in-device')) {
+      parent.postMessage({type:'atlas-device-immersive',active:on},location.origin);
+    }
     const b=$('[data-action=fullscreen]');b.setAttribute('aria-label',on?'退出全屏':'全屏播放');b.title=on?'退出全屏':'全屏播放';
   }
   document.addEventListener('fullscreenchange',fullscreenLabel);

@@ -18,3 +18,4 @@ dialog{color:var(--ink);background:var(--paper);border:1px solid var(--line);bor
 @media(max-width:690px){.mobile-case{margin-bottom:10px}}
 
 .handbook-site .intro h1{font-size:clamp(2.6rem,5.3vw,5.2rem);letter-spacing:-.065em}.handbook-site .btn{min-height:46px}.handbook-site .hero .btn.ghost{border:1px solid #e8eddb90;background:#171d17b5}.handbook-site .preview-bar a{display:inline-flex;align-items:center;min-height:44px}
+.preview-bar{flex-wrap:wrap;gap:10px}.preview-bar .device-rotate{margin-left:auto}.device-screen iframe.preview-frame{max-height:none;height:100%;border-radius:0}

@@ -6,7 +6,7 @@
 
 ## 动效观察室
 
-需要按控件找方案时，打开[组件图鉴](https://forxd.github.io/android-app-design/components/)。同一页可切换[导航与路由](https://forxd.github.io/android-app-design/components/#navigation)、[按钮、输入与浮层](https://forxd.github.io/android-app-design/components/#controls)、[加载与反馈](https://forxd.github.io/android-app-design/components/#feedback)及[内容与布局](https://forxd.github.io/android-app-design/components/#content)。每例可以操作、重置和打开对应的 Kotlin 函数，并提供真实产品的参考链接。给 agent 挑选变体时，先读[组件选型与跨组件搭配](skills/android-app-design/references/components.md)。
+需要按控件找方案时，打开[组件图鉴](https://forxd.github.io/android-app-design/components/)。同一页可切换[导航与路由](https://forxd.github.io/android-app-design/components/#navigation)、[按钮、输入与浮层](https://forxd.github.io/android-app-design/components/#controls)、[加载与反馈](https://forxd.github.io/android-app-design/components/#feedback)及[内容与布局](https://forxd.github.io/android-app-design/components/#content)。每例在模拟 Android 手机中操作，可切换横竖屏、重置并打开对应的 Kotlin 函数，并提供真实产品的参考链接。给 agent 挑选变体时，先读[组件选型与跨组件搭配](skills/android-app-design/references/components.md)。
 
 首页展示 18 个可操作的改编作品。悬停或键盘聚焦可播放预览，打开作品后可直接操作，或选择半速录像观察运动过程。可按影视、音乐播客、阅读、协作清单、绘画编辑、户外通勤查找可配合的动作。每项收录原作者、原作链接、运动观察、Android 场景取舍和 Compose 源码。录像取自本站实现。
 
@@ -14,7 +14,7 @@
 
 ## 帧间影院 · 完整观看路径
 
-[边操作边看设计规则](https://forxd.github.io/android-app-design/handbook.html#journey) 或[从发现页进入影院](https://forxd.github.io/android-app-design/scenes/cinema/#discover)。三个章节各有真实可播放的视频，分别是海岬灯塔、潮汐河口与夜港。画面由原创 AI 剧照剪辑，配原创合成环境声。可以选第二集《回流》、进入全屏、双击跳转或横拖预览时间，调整倍速，再保存退出并从首页继续。讲解随影院状态切换，切换手机或宽屏会保留同一个播放器。
+[边操作边看设计规则](https://forxd.github.io/android-app-design/handbook.html#journey) 或[从发现页进入影院](https://forxd.github.io/android-app-design/scenes/cinema/#discover)。三个章节各有真实可播放的视频，分别是海岬灯塔、潮汐河口与夜港。画面由原创 AI 剧照剪辑，配原创合成环境声。可以选第二集《回流》、进入全屏、双击跳转或横拖查看本集对应画面，按住临时加速至 2×，调整倍速，再保存退出并从首页继续。讲解随影院状态切换，机内全屏转为横屏，退出时恢复先前方向和同一个播放器。
 
 给 agent 实施时从 [整套影视交互的搭配规则](skills/android-app-design/references/cinema-journey.md) 开始。站点主导航、按钮、弹层及选中态共享 `docs/site.css` 中的主题变量。
 

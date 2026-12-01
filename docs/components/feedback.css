@@ -15,3 +15,74 @@
 [data-demo-group="feedback"] .cf-work{max-width:none}
 [data-demo-group="feedback"] .cf-content{width:100%;max-width:680px;margin-inline:auto}
 [data-demo-group="feedback"] .cf-bar{padding-inline:max(16px,calc((100% - 636px)/2))}
+
+/* Fixed app chrome with one scroll owner; tall forms reach the bottom actions in landscape. */
+.cf-work{display:flex;flex-direction:column;height:100%;width:100%;max-width:none;min-height:0;margin:0;border:0;border-radius:0;position:relative}
+[data-demo-group=feedback] .cf-bar{flex:none;padding:11px clamp(15px,5cqw,24px);min-height:46px}
+[data-demo-group=feedback] .cf-content{display:flex;flex:1;min-height:0;max-width:none;flex-direction:column;gap:15px;padding:clamp(15px,5cqw,25px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.cf-content>*{flex-shrink:0}.cf-heading{padding-block:3px 6px}
+.cf-work .cf-heading h3{font:680 clamp(25px,8cqw,32px)/1.18 "STIX Two Text","Songti SC",serif;letter-spacing:-.035em}
+.cf-work .cf-button,.cf-work .cf-tab,.cf-work .cf-upload button,.cf-pull{min-height:48px}
+.cf-work :is(input,textarea){font-size:16px;min-height:48px}
+.cf-actions{margin-top:auto;padding-top:9px}
+.cf-actions .cf-button:first-child{flex-grow:1}
+.cf-actions .cf-meta{font-size:12px}
+.cf-grid{gap:16px 10px}.cf-frame img,.cf-skeleton i{height:clamp(120px,41cqw,190px)}
+.cf-frame{grid-template-rows:auto 22px 20px}.cf-frame strong{font-size:15px;align-self:end}
+.cf-frame small,.cf-row small,.cf-cloud-file small{font-size:12px}
+.cf-work .cf-flag{padding:10px 12px;font-size:13px}
+.cf-body .cf-progress,.cf-work .cf-progress{height:9px}
+.cf-export>div,.cf-collection>div,.cf-hero>div{min-height:clamp(177px,60cqw,262px);padding:16px 18px;align-content:end}
+.cf-export strong,.cf-collection strong,.cf-hero strong{font-size:clamp(26px,8cqw,34px)}
+.cf-notes,.cf-list{max-height:none;overflow:visible}
+.cf-note{padding:13px 0;align-items:flex-start;gap:11px}.cf-note i{width:38px;height:38px;flex:none}
+.cf-note strong,.cf-row strong{font-size:16px}.cf-note small{font-size:13px}
+.cf-row{padding:10px 0;min-height:72px}.cf-row img{width:82px;height:52px}
+.cf-call{align-items:flex-start;flex-direction:column;gap:12px}
+.cf-call img{width:100%;height:clamp(140px,52cqw,212px)}.cf-callrow{min-height:34px}
+.cf-work .cf-call strong{font-size:38px}
+.cf-empty{flex:1 0 auto;min-height:190px;gap:8px}
+.cf-empty .cf-icon{width:64px;height:58px}
+.cf-form{flex:1 0 auto;display:flex;flex-direction:column}
+.cf-editor textarea{min-height:145px;max-height:none}
+.cf-letter{gap:13px;padding:20px 15px;min-height:190px;background:linear-gradient(150deg,#fffbed 55%,#e7e9d9)}
+.cf-letter strong{font:700 21px/1.35 "STIX Two Text","Songti SC",serif}
+.cf-letter p{font-size:15px;line-height:1.65}
+.cf-snack{position:sticky;bottom:0;margin-top:auto;box-shadow:0 5px 14px #17302a33}
+.cf-snack .cf-button.cf-link{font-size:13px;min-width:48px}
+.cf-cloud-file{gap:14px;align-items:flex-start;flex-wrap:wrap}
+.cf-cloud-file img{width:100%;height:clamp(135px,45cqw,214px)}
+.cf-work .cf-steps{margin-top:6px;gap:3px}
+.cf-work .cf-picks{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.cf-pick img{height:clamp(98px,32cqw,140px)}.cf-pick span{padding:5px 2px;font-size:14px}
+.cf-upload{padding:14px 0;gap:9px}.cf-upload img{width:62px;height:53px}
+.cf-upload small{font-size:12px}
+@container(min-width:530px){
+  [data-demo-group=feedback] .cf-content{gap:9px;padding:12px 18px}
+  .cf-export>div,.cf-collection>div,.cf-hero>div{min-height:118px}
+  .cf-cloud-file img,.cf-call img{width:35%;height:85px}
+  .cf-call,.cf-cloud-file{flex-direction:row;align-items:center}
+  .cf-frame img,.cf-skeleton i{height:100px}
+  .cf-work .cf-picks{grid-template-columns:repeat(3,minmax(0,1fr))}.cf-pick img{height:70px}
+}
+.cf-work .cf-bundle{border:1px solid #a1ad95;border-radius:13px;position:relative;isolation:isolate;min-height:100px;display:flex;align-items:center;gap:9px;width:calc(100% - 6px);margin:10px 3px 12px;text-align:left;padding:13px 9px;background:#faf9ea;color:var(--cf-ink);cursor:pointer;box-shadow:0 5px 0 -1px #d7dbc9,0 6px 0 0 #9fae9a,0 11px 0 -2px #dbe1d1,0 12px 0 -1px #a3b19c}
+.cf-bundle img{width:47px;height:59px;border-radius:8px}
+.cf-bundle span{flex:1;min-width:0}.cf-bundle small,.cf-bundle strong{display:block}.cf-bundle small{color:#526955;font-size:12px}.cf-bundle strong{font-size:14px;line-height:1.45;margin-top:3px}
+.cf-bundle em{align-self:flex-start;background:#2a5b45;color:#f2facd;font-style:normal;font-size:10px;padding:4px 6px;border-radius:15px;white-space:nowrap}
+.cf-bundle[aria-expanded=true]{box-shadow:none}
+.cf-bundle-list{display:flex;flex-direction:column}
+.cf-bundle-row{display:flex;align-items:center;gap:8px;min-height:69px;padding:8px 0;border-bottom:1px solid var(--cf-line)}
+.cf-bundle-row i{flex:none;display:grid;place-items:center;width:33px;height:33px;border-radius:50%;background:#ddc6a4;color:#583e29;font:650 15px serif}
+.cf-bundle-row:nth-child(2n) i{background:#c7d0b2;color:#405139}.cf-bundle-row>div{flex:1}
+.cf-bundle-row p{color:var(--cf-sub);font-size:12px}.cf-bundle-row .cf-button,.cf-bundle-row>small{font-size:11px;padding-inline:7px}
+.cf-conflict-cover{height:clamp(123px,34cqw,180px);position:relative;isolation:isolate;overflow:hidden;background:#31453e}
+.cf-conflict-cover img{height:100%;width:100%;object-position:center 57%}.cf-conflict-cover span{position:absolute;bottom:8px;left:9px;background:#213a31d9;color:#fff5d9;font:600 10px monospace;padding:4px 6px}
+.cf-version-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:10px}
+.cf-version{position:relative;background:#f9ecd5;border-top:3px solid #9f6749;border-radius:3px;padding:12px;display:grid;gap:5px;color:#553a2c}
+.cf-version:nth-child(2){background:#e4eddc;border-color:#52816a;color:#324e40}
+.cf-version small,.cf-merge-option small{font-size:11px}.cf-version strong{font:650 21px/1.2 ui-monospace,monospace}.cf-version span{font-size:13px}
+.cf-merge{display:grid;gap:18px}.cf-merge fieldset{margin:0;border:0;padding:0}.cf-merge legend{padding:0 0 8px;font-size:14px;font-weight:700}
+.cf-merge fieldset>div{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cf-work .cf-merge-option{border:1px solid #a8b2a0;background:#fff9e9;padding:12px 9px;text-align:left;border-radius:7px;color:#354a38;cursor:pointer;display:grid;gap:3px}
+.cf-work .cf-merge-option[aria-pressed=true]{box-shadow:inset 0 0 0 1px #37644a;border-color:#37644a;background:#dfead6}
+@media(prefers-reduced-motion:no-preference){.cf-bundle{transition:box-shadow .18s ease}.cf-bundle-row{animation:cf-appear .16s ease}}

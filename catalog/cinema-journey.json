@@ -45,10 +45,10 @@
     {
       "id": "gesture",
       "title": "找回刚错过的画面",
-      "action": "左右双击分别回看或前进 10 秒。横拖画面或进度条查看目标时间，松手后跳到该处。",
-      "motion": "拖动时目标时间跟手更新；每次拖动只提交一次 seek。单击等待双击判定，横拖越过阈值后取消待定的单击。",
+      "action": "双击两侧跳过 10 秒。横拖画面或时间轴看本集的对应画面，松手定位。播放中按住画面临时以 2× 播放，松开即恢复原倍速。",
+      "motion": "拖动时缩略图与时间一起跟手，松手只提交一次跳转。在原地按住 420 毫秒进入临时倍速，滑动、松手或失焦会结束相应手势。",
       "android": "读取系统触摸阈值，使用手势生成的目标时间并夹在时长内。提供有名称的跳时按钮、可调进度和键盘替代。",
-      "verify": "播放和暂停各拖一次；反向拖动、取消触摸、靠近首尾双击均检查一次。单次操作不能兼触发播放、隐藏 HUD 和跳时。"
+      "verify": "暂停后拖动，松手前核对当前时间不变；取消拖动保持原位置。从 1.25× 开始按住再松开，确认恢复 1.25×。"
     },
     {
       "id": "loading",
@@ -91,6 +91,7 @@
     {"app":"YouTube","label":"5 tips and tricks for watching your favorite videos","url":"https://blog.youtube/news-and-events/tips-and-tricks-watching-your-favorite-videos/","observation":"产品团队说明左右双击分别跳回或向前十秒，播放画面仍可用常规控件直接控制。"},
     {"app":"Netflix","label":"New ways to find your next favorite · 移动界面演示","url":"https://about.netflix.com/en/news/introducing-exciting-new-ways-to-find-and-enjoy-your-next-favorite-on-mobile","observation":"产品团队的演示视频和界面图给出从 Clips 发现作品、加入片单或分享的路径。帧间借用发现后立即保存的决定。"},
     {"app":"Netflix","label":"How to use subtitles, captions, or choose audio language","url":"https://help.netflix.com/en/node/372","observation":"移动端先点画面，再打开声音与字幕；显示的语言取决于作品与设备。帧间据此区分轨道能力和用户偏好。"},
-    {"app":"Netflix","label":"How to autoplay the next episode","url":"https://help.netflix.com/en/node/121518","observation":"官方说明将自动播放下一集做成资料偏好。帧间默认关闭连播，可在片尾前更改；网页偏好保存在本机。"}
+    {"app":"Netflix","label":"How to autoplay the next episode","url":"https://help.netflix.com/en/node/121518","observation":"官方说明将自动播放下一集做成资料偏好。帧间默认关闭连播，可在片尾前更改；网页偏好保存在本机。"},
+    {"app": "YouTube", "label": "按住加速与定位缩略图", "url": "https://blog.youtube/news-and-events/youtube-new-features-2023/", "observation": "YouTube 允许按住播放器临时以两倍速观看，并在定位时显示缩略图。帧间按每集的实际视频生成十二帧，用户松手才跳到目标时间。"}
   ]
 }

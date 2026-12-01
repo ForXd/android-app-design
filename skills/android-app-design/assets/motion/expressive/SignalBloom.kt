@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -31,18 +32,25 @@ import kotlin.math.sin
 /** Synthetic signal for an interaction preview; this component never reads the microphone. */
 @Composable
 fun SignalBloom(modifier: Modifier = Modifier) {
-    val phase = remember { Animatable(0f) }
+    var angleCycles by remember { mutableFloatStateOf(0f) }
+    var amplitude by remember { mutableFloatStateOf(0f) }
     var strike by remember { mutableIntStateOf(0) }
     val colors = remember { listOf(0xff477b86,0xff5bd8a0,0xff84e0c5,0xffc6ed8f,0xfff7cd8c,0xffff947d,0xffed7a9a,0xffb688cf,0xff8576a7).map { Color(it) } }
     LaunchedEffect(strike) {
-        if(strike>0) { phase.snapTo(0f); phase.animateTo(1f,tween(1610,easing=LinearEasing)) }
+        if (strike == 0) return@LaunchedEffect
+        val startAngle = angleCycles
+        val startAmplitude = amplitude
+        Animatable(0f).animateTo(1f, tween(1610, easing = LinearEasing)) {
+            val pulse = sin(value * PI).coerceAtLeast(0.0).pow(1.15).toFloat()
+            angleCycles = startAngle + 2f * value
+            amplitude = startAmplitude * (1f-value) + (1f-startAmplitude) * pulse
+        }
     }
     Column(modifier.fillMaxWidth().background(Color(0xff071515)).clickable(role=Role.Button, onClickLabel="触发合成脉冲"){strike++}.padding(16.dp)) {
         Text("声谱实验室 / 合成信号", color=Color(0xffc3e9ce))
         Canvas(Modifier.fillMaxWidth().height(158.dp)) {
-            val t=phase.value.toDouble()
-            val angle=t*4*PI
-            val energy=.35+.65*sin(t*PI).coerceAtLeast(0.0).pow(1.15)
+            val angle=angleCycles*2*PI
+            val energy=.35+.65*amplitude
             colors.forEachIndexed { i, color ->
                 val spread=(i-4)/4.0
                 val trace=Path()

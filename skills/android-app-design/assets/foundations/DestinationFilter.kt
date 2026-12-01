@@ -19,7 +19,7 @@ fun DestinationFilter() {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
 
-    val places = listOf("上海街区漫游" to "城市", "莫干山森林步道" to "自然")
+    val places = listOf("夜港沿岸漫游" to "城市", "北岭高山步道" to "自然")
     val closeSheet: () -> Unit = {
         scope.launch {
             sheetState.hide()

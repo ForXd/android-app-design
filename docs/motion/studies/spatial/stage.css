@@ -9,3 +9,20 @@ body[data-id="depth-window"]{background:#123344;color:#f2dfaf}.depth-scene{posit
 .shutter-window{position:absolute;left:0;right:0;top:64px;height:205px;overflow:hidden}
 .shutter-window .shutter{top:10px}
 @media(max-width:380px){.footline,.depth-foot,.shelf-top,.record-head small,.archive-head small,.contact-label{font-size:12px}.prism-index{font-size:11px}}
+.phone-notes{display:none}
+@media(max-aspect-ratio:4/5){
+  #replay{bottom:8px;right:8px;width:44px;height:44px}#replay svg{width:21px;height:21px}
+  #art .footline,#art .depth-foot{left:23px;bottom:26px;max-width:385px;font-size:17px}
+  .archive-head{top:23px}.archive-head b,.shelf-top b{font-size:19px}.archive-head small,.shelf-top span{font-size:13px}
+  .archive-word{top:57px;font-size:49px}.archive-sub{top:113px;font-size:17px}.contact-label{font-size:16px}.hero-label{bottom:52px}.hero-label small{font-size:19px}.hero-label strong{font-size:55px}
+  .prism-name{top:26px;font-size:67px}.prism-index{top:35px;font-size:14px}
+  .shutter-window{top:15%;height:52%}.shutter-window .shutter{top:0;height:100%;width:440px}
+  .rib{height:100%;container-type:size}.rib-face{background-size:440px 100%}.rib-face.front{transform:translateZ(50cqh)}.rib-face.next{transform:rotateX(90deg) translateZ(50cqh)}
+  .prism-caption{top:69%;align-items:center}.prism-caption b{font-size:25px}.prism-caption small{font-size:13px}
+  .phone-notes{position:absolute;left:23px;right:23px;bottom:10.5%;display:grid;margin:0;border-top:1px solid currentColor;font-size:17px}
+  .phone-notes div{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid color-mix(in srgb,currentColor 33%,transparent);min-height:38px}
+  .phone-notes dt{opacity:.82}.phone-notes dd{margin:0}
+  .shelf-top{top:26px}.shelf-line{top:60px}.bookrig{top:22%;width:194px;height:292px}.cover-front{padding:23px}.cover-front strong{font-size:49px}.cover-front>span,.cover-front small,.inside small{font-size:14px}.cover-front svg{height:143px}.inside{padding:24px 17px}.inside strong{font-size:32px}.plant{height:158px}
+  .record-head{top:27px;align-items:start;flex-direction:column;gap:7px}.record-head strong{font-size:48px}.record-head small{font-size:15px}.record-stage{inset:25% 0 auto;height:245px}.lp{height:246px;width:246px;margin-left:-123px}.jacket>small{font-size:13px}.jacket>strong{font-size:39px}.record-label{top:61%;font-size:17px}.record-label b{font-size:25px}
+  .depth-label{top:29px}.depth-label small{font-size:16px}.depth-label strong{font-size:57px}.depth-foot{padding:7px 10px;background:#112d3acd}
+}

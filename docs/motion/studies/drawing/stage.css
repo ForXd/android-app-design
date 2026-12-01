@@ -6,3 +6,4 @@ footer{border-top:1px solid #69665a;display:flex;gap:8px;align-items:center;just
 button{font-family:inherit;font-size:clamp(12px,2.65vw,14px);font-weight:600;min-height:42px;border:1px solid #6d6c5d;border-radius:4px;background:transparent;color:#263142;cursor:pointer;padding:4px clamp(8px,2vw,14px)}
 #snap{background:#20374b;color:#faf1cf;border-color:#20374b;min-width:53px}button:focus-visible{outline:3px solid #ad3525;outline-offset:2px}button:disabled{opacity:.42;cursor:default}
 #status{position:absolute;width:1px;height:1px;inset:0 auto auto 0;clip-path:inset(50%);overflow:hidden}
+@media(max-aspect-ratio:4/5){footer{gap:12px;padding:13px 16px 16px;display:grid;min-height:132px}.legend strong{font-size:19px}.legend span{font-size:13px}.actions{display:flex;gap:9px}.actions button{flex:1;min-height:44px}#pad>g:first-of-type text{font-size:19px}#measure{font-size:16px}}

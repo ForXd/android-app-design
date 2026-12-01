@@ -74,9 +74,9 @@ fun SwipeTools(photo: DeskPhoto, starred: Boolean, onStarChanged: (Boolean) -> U
 @Composable
 fun LocationIndex(modifier: Modifier = Modifier) {
     val sections = remember { listOf(
-        "北岸" to listOf("海雾哨所", "北坡灯站", "旧盐田", "礁石湾"),
-        "河口" to listOf("金色浅滩", "候潮渡口", "回流航道", "滩尾堤坝"),
-        "南港" to listOf("夜港平台", "渔船棚", "转运栈桥", "港务灯楼")
+        "北岸" to listOf("海雾哨所", "北坡灯站", "旧盐田", "礁石湾", "云梯台阶", "西侧礁台"),
+        "河口" to listOf("金色浅滩", "候潮渡口", "回流航道", "滩尾堤坝", "海草湿地", "滩头船屋"),
+        "南港" to listOf("夜港平台", "渔船棚", "转运栈桥", "港务灯楼", "泊船石阶", "旧防波堤")
     ) }
     val starts = remember(sections) { sections.runningFold(0) { sum, group -> sum + group.second.size + 1 }.dropLast(1) }
     val state = rememberLazyListState()

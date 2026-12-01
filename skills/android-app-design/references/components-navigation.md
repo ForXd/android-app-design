@@ -111,3 +111,25 @@
 - Android：rememberSaveable 分别存储查询、筛选和目的地 ID；LazyListState 在搜索与详情的条件分支外保存。BackHandler 只退出当前详情。
 
 [查看预览](https://forxd.github.io/android-app-design/components/#nav-global-search) · [Slack · 在同一个搜索框定位多种对象](https://slack.com/help/articles/360058495714-Find-information-you-need) · [FestivalSearchRoute](../assets/components/navigation/FestivalSearchRoute.kt)
+
+## 迷你播放器上下展开
+
+观看短片时需要临时浏览目录。YouTube 在播放时下滑或返回可收至迷你播放器，仍保留播放上下文。
+
+- 操作：点底部「播放」，握住横条向上拖；轻拖会归位。展开后向下拖或按 Esc，观察视频时间继续前进。点横条也能切换。
+- 动效：演示把同一 video 保留在同一节点，手指纵向行程超过可用距离的 22% 时换挡。取消回到手势起点。
+- 搭配：适合影音、播客和语音课。播放、暂停与展开手势使用独立热区。切换展示大小时让播放器实例继续工作。
+- Android：ExoPlayer 与 PlayerView 独立于面板大小；手势和键盘按钮修改相同的展开状态，BackHandler 优先收起详情。
+
+[查看预览](https://forxd.github.io/android-app-design/components/#nav-mini-player) · [YouTube Android · 迷你播放器](https://support.google.com/youtube/answer/9162927?co=GENIE.Platform%3DAndroid&hl=en) · [FestivalMiniPlayer](../assets/components/navigation/FestivalMiniPlayer.kt)
+
+## 地图点位与场馆卡联动
+
+访客在地图上辨认场馆，再核实该地点的放映安排。Google Maps 先在地图上选取标记，再从屏幕底部打开地点名称或地址。
+
+- 操作：点地图图钉或下方「下一站」，打开「场次」。拖动地图，或聚焦地图后用方向键平移；点 ◎ 将所选场馆移回中央。
+- 动效：点位和地点卡共享一个选中 ID。此处使用原创影展示意地图，在边界内平移；拖动中按 Esc 会回到起点。
+- 搭配：适合实体场馆、自助导览及门店发现。平移地图时保留已选地点，地点卡提供等价的非地图导航。
+- Android：Canvas 绘制原创海岸，点位与地图共享坐标变换。按比例保存偏移、由同一状态生成场馆名和场次。
+
+[查看预览](https://forxd.github.io/android-app-design/components/#nav-venue-map) · [Google Maps · 点地图标记打开地点卡](https://support.google.com/maps/answer/3184808?co=GENIE.Platform%3DAndroid&hl=en) · [FestivalVenueMap](../assets/components/navigation/FestivalVenueMap.kt)

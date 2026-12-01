@@ -8,3 +8,4 @@
 @media(prefers-reduced-motion:no-preference){#peek[open]::backdrop{animation:dim .28s ease-out both}@keyframes dim{from{background:transparent}}}
 
 .toolbar button{min-width:44px;min-height:44px}
+@media(max-aspect-ratio:4/5){.postcard{width:92%;padding:24px 17px 21px}.letter-head{display:grid;gap:3px}.letter-head b{font-size:17px}.letter-head span{font-size:11px}.stamp{width:64px;top:21px}.postcard h1{font-size:34px;max-width:8em;margin:29px 0 16px}.postcard .dear,.postcard .body-copy{font-size:16px;line-height:1.85}.postcard footer{margin-top:27px}.map{height:clamp(140px,29vh,215px)}.guide-copy{padding:18px}.guide-copy p{font-size:15px;line-height:1.7}#peek{max-height:83%;width:90%}.guide-copy h2{font-size:28px}#full .guide{min-height:100%;width:100%}#full .map{height:45vh}.toolbar{min-height:55px}}

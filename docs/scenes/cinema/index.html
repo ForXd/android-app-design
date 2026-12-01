@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
+<head><script src="../../device-entry.js" data-demo="cinema"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="color-scheme" content="dark">
@@ -58,6 +58,7 @@
         </div>
         <span id="buffer" class="buffer" role="status" hidden>正在缓冲</span>
         <div class="hud-feedback" id="hud-feedback" role="status" hidden></div>
+        <div class="seek-card" id="seek-card" aria-hidden="true" hidden><i></i><span></span></div>
         <div id="screen-overlay" class="screen-overlay" hidden><div><h2 id="overlay-title"></h2><p id="overlay-desc"></p><button type="button" class="primary" id="overlay-action"></button></div></div>
         <div class="transport">
           <div class="timeline"><output id="elapsed" for="seek">00:00</output><input type="range" id="seek" min="0" max="1" step=".1" value="0" aria-label="播放进度"><output id="duration" for="seek">--:--</output></div>
@@ -78,7 +79,7 @@
           <button class="icon" type="button" data-action="close-mini" aria-label="关闭小窗" title="关闭小窗"><span data-symbol="close"></span></button>
         </div>
       </div>
-      <div class="display-toolbar"><div class="display-modes" role="group" aria-label="画面比例"><span>画面比例</span><button type="button" data-fit="fit" aria-pressed="true">适应</button><button type="button" data-fit="fill" aria-pressed="false">填充</button></div><span class="gesture-note">轻点显示控件 · 横向拖动定位</span></div>
+      <div class="display-toolbar"><div class="display-modes" role="group" aria-label="画面比例"><span>画面比例</span><button type="button" data-fit="fit" aria-pressed="true">适应</button><button type="button" data-fit="fill" aria-pressed="false">填充</button></div><span class="gesture-note">双击跳时 · 横拖看画面 · 按住 2×</span></div>
     </section>
     <div id="views"></div>
   </main>

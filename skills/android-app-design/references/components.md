@@ -9,6 +9,13 @@
 | 处理首次等待、刷新、局部失败、撤销、离线与批量操作 | [加载与反馈](components-feedback.md) |
 | 浏览、重排、折叠、比较或放大同一组内容 | [内容与布局](components-content.md) |
 
+## 手机内怎样验收
+
+在同一块 9:16 手机内容区选择一组真实项目，先用拇指可达的按钮完成任务，再用拖动或长按走一遍。顶部系统栏和底部手势区留在交互区之外。竖屏只让内容列表滚动，把高频导航或提交操作放在适当的固定边缘。切到横屏，再回到竖屏，核对选中项、表单草稿、媒体位置与正在打开的层。浏览器可验证布局与状态，原生系统返回、系统栏避让和帧时间在 Android 上核验。
+
+- 媒体发现页可把迷你播放器沿原位置展开，收起时沿用同一个媒体实例。地图页用稳定场馆 ID 联动地图点位与地点卡，点选或拖动结束后只更新一次选择。[迷你播放器](https://forxd.github.io/android-app-design/components/#nav-mini-player) · [场馆地图](https://forxd.github.io/android-app-design/components/#nav-venue-map)
+- 摄影工作流可先左右划选片，再进入校正。给未越过阈值和反向拖动留出取消路径，提交后保留可撤销的上一状态。[审片选片](https://forxd.github.io/android-app-design/components/#proof-flag-deck) · [地平线校正](https://forxd.github.io/android-app-design/components/#horizon-dial)
+
 ## 导航怎么选
 
 - **经常往返的同级目的地**用底部主导航，每个目的地持有自己的位置与子页；宽屏可转为侧栏，延用同一组路由 ID。[比较并操作](https://forxd.github.io/android-app-design/components/#nav-bottom-stacks)

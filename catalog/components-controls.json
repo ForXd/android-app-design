@@ -178,5 +178,35 @@
     "sourceUrl": "https://support.google.com/calendar/answer/37242?hl=en",
     "code": "skills/android-app-design/assets/components/controls/TripSchedule.kt",
     "anchor": "DepartureReminder"
+  },
+  {
+    "id": "photo-proof",
+    "title": "按住对照原片",
+    "group": "controls",
+    "family": "按钮",
+    "context": "在河口风景原片上试用银盐、暖印和青调。",
+    "action": "切换预设，按住照片查看原片，松手或滑出恢复；也可用对照按钮，确认后保存。",
+    "motion": "保留同一构图和裁切，变化只发生在影调。取消查看后回到当前校样。",
+    "pairing": "短暂检查用按住手势，长时间对照和读屏操作保留显式开关。",
+    "android": "Painter 接真实素材，ColorMatrix 应用色调；取消、抬手与失焦都结束暂览，明确保存才回调。",
+    "sourceTitle": "Apple Photos · 编辑与对比原片",
+    "sourceUrl": "https://support.apple.com/en-gb/guide/iphone/iphb08064d57/ios",
+    "code": "skills/android-app-design/assets/components/controls/PhotoProof.kt",
+    "anchor": "PhotoProof"
+  },
+  {
+    "id": "guest-stepper",
+    "title": "联动人数步进器",
+    "group": "controls",
+    "family": "输入",
+    "context": "为北岸渡线的六个预约名额分配成人和儿童。",
+    "action": "增减两类乘客；至少保留一名成人。总数到六时两行同时停用增加。撤销恢复上次调整。",
+    "motion": "数字与船票上的座位标记同步。到达边界时保留可用的反向操作。",
+    "pairing": "多种数量共享容量时，合计和剩余名额在同一张票上可见。",
+    "android": "同一状态拥有成人、儿童和容量，每次修改先保存上一步；从总数推导两个按钮的可用状态。",
+    "sourceTitle": "Airbnb · 将成人与儿童人数加入预订",
+    "sourceUrl": "https://www.airbnb.com/help/article/433",
+    "code": "skills/android-app-design/assets/components/controls/GuestStepper.kt",
+    "anchor": "GuestStepper"
   }
 ]

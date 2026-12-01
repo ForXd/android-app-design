@@ -2,6 +2,8 @@
   const {groups,items,code} = window.componentLibrary;
   const byId = new Map(items.map(item=>[item.id,item]));
   const $ = id=>document.getElementById(id);
+  $("lib-phone").innerHTML=window.phonePreview('<div id="lib-preview"></div>');
+  $("lib-orientation").innerHTML=window.phoneOrientationControl();
   const search=$("lib-search"), links=$("lib-links"), list=$("lib-mobile-list"), dialog=$("lib-dialog");
   const first = group=>items.find(item=>item.group===group);
   const aliases={navigation:"nav route tab 导航 路由",feedback:"loading refresh error empty feedback 加载 反馈",controls:"button input menu dialog sheet 按钮 输入 菜单 浮层",content:"layout list gallery 内容 布局 图库"};
@@ -17,6 +19,8 @@
     node.dataset.demoGroup=active.group;
     node.dataset.demoId=active.id;
     $("lib-preview").replaceChildren(node);
+    $("lib-preview").closest(".device-surface").scrollTop=0;
+    $("lib-preview").closest(".device-shell").dataset.group=active.group;
     cleanup=window.componentDemos[active.id](node);
   }
   function directory() {

@@ -4,6 +4,24 @@
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const TAU=2*Math.PI;
   const HOLD=440;
+  let boardHeight=250,offsetY=0;
+  const original=[...pad.children];
+  function layoutPad(){
+    const h=innerWidth/innerHeight<.8?Math.max(310,pad.clientHeight*480/pad.clientWidth):250;
+    const previous=offsetY;boardHeight=h;offsetY=(h-250)*.49;
+    pad.setAttribute('viewBox','0 0 480 '+h);
+    for(const el of original){
+      if(el.tagName.toLowerCase()==='rect'){el.setAttribute('height',h);continue;}
+      if(el.id==='measure'){el.setAttribute('y',h-26);continue;}
+      if(el.id||el.tagName.toLowerCase()==='defs')continue;
+      if(el.tagName.toLowerCase()==='g'&&el.getAttribute('fill')==='#242c35')continue;
+      if(el.tagName.toLowerCase()==='path')continue;
+      if(!el.dataset.origin)el.dataset.origin=el.getAttribute('transform') || ' ';
+      el.setAttribute('transform','translate(0 '+offsetY+') '+el.dataset.origin);
+    }
+    return offsetY-previous;
+  }
+  layoutPad();
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   const clamp=t=>Math.max(0,Math.min(1,t));
   const ease=t=>t*t*(3-2*t);
@@ -12,7 +30,7 @@
     return Array.from({length:99},(_,i)=>{
       const t=i/98, a=t*TAU-.67;
       const radius=76+7*Math.sin(a*3+.3)+5*Math.sin(a*5-1.1)+2*Math.sin(a*9);
-      return point(239+Math.cos(a)*radius,144+Math.sin(a)*(radius*.97),.55+.3*Math.sin(a*2+.8));
+      return point(239+Math.cos(a)*radius,144+offsetY+Math.sin(a)*(radius*.97),.55+.3*Math.sin(a*2+.8));
     });
   }
   // Near circles must close, surround the center, and remain close to a common radius.
@@ -94,7 +112,7 @@
   }
   function pointerPoint(e){
     const ctm=pad.getScreenCTM(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(ctm.inverse());
-    return point(Math.max(2,Math.min(478,p.x)),Math.max(2,Math.min(248,p.y)),e.pressure>0?e.pressure:.5);
+    return point(Math.max(2,Math.min(478,p.x)),Math.max(2,Math.min(boardHeight-2,p.y)),e.pressure>0?e.pressure:.5);
   }
   function waitForHold(p){
     clearTimeout(holdTimer);holdOrigin=p;
@@ -143,5 +161,10 @@
   };
   demo.addEventListener('click',()=>window.demoPlay());
   reduce.addEventListener('change',()=>{cancel();amount=goal?1:0;visible=raw.length;settle();});
+  let previousWidth=pad.clientWidth,previousHeight=pad.clientHeight;
+  new ResizeObserver(()=>{if(!pad.clientWidth||!pad.clientHeight||(pad.clientWidth===previousWidth&&pad.clientHeight===previousHeight))return;
+    previousWidth=pad.clientWidth;previousHeight=pad.clientHeight;
+    const delta=layoutPad();raw=raw.map(p=>({...p,y:p.y+delta}));fit=inspect(raw);paint();
+  }).observe(pad);
   settle();
 })();

@@ -3,7 +3,7 @@
   const targets = {
     search: "#search", "empty-search": "#search", genre: "[data-action=category]",
     episodes: ".episodes", save: "[data-action=favorite]",
-    "play-pause": "[data-action=play]", scrub: "#seek", nudge: "[data-action=forward]",
+    "play-pause": "[data-action=play]", scrub: "#seek", "hold-speed": "#screen", nudge: "[data-action=forward]",
     intro: "[data-action=intro]", next: "[data-action=autoplay], [data-action=play]",
     speed: "[data-pref=rate]", subtitles: "[data-pref=captions]",
     audio: "[data-pref=muted]", quality: "[data-pref=quality]",

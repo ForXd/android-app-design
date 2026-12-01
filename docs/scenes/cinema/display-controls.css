@@ -104,3 +104,6 @@ body:has(#player.theater){overflow:hidden}
   .display-caption{transition:bottom .16s ease}
 }
 #watch-heading{max-width:960px;margin-inline:auto}
+#screen .seek-card{position:absolute;z-index:5;left:50%;top:45%;transform:translate(-50%,-50%);width:clamp(90px,25%,160px);border:1px solid #f7f7efb3;border-radius:8px;overflow:hidden;box-shadow:0 5px 18px #0008;background:#171a17;color:#fff;pointer-events:none;text-align:center}
+.seek-card i{display:block;width:100%;aspect-ratio:16/9;background-color:#262b25;background-size:400% 300%;background-repeat:no-repeat}
+.seek-card span{display:block;padding:2px 0;font:600 11px/1.4 ui-monospace,monospace;font-variant-numeric:tabular-nums}.seek-card[hidden]{display:none}

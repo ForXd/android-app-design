@@ -7,6 +7,7 @@ import androidx.activity.compose.BackHandler
 import androidx.annotation.OptIn as AndroidOptIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
@@ -22,6 +23,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.input.key.*
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
@@ -36,6 +40,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.PlayerView
 import kotlinx.coroutines.delay
 import java.util.Locale
+import kotlin.math.roundToInt
 
 private fun Context.cinemaActivity(): Activity? = when (this) {
     is Activity -> this
@@ -60,6 +65,20 @@ fun CinemaPlaybackHud(
     modifier: Modifier = Modifier,
     onFullscreenChanged: (Boolean) -> Unit = {}
 ) {
+    CinemaPlaybackHud(player, episodeTitle, onExit, { _, _ -> }, modifier, onFullscreenChanged)
+}
+
+/** Supply images from the current episode's storyboard. Scrubbing never seeks the Player until release. */
+@AndroidOptIn(UnstableApi::class)
+@Composable
+fun CinemaPlaybackHud(
+    player: Player,
+    episodeTitle: String,
+    onExit: (mediaId: String, positionMs: Long) -> Unit,
+    scrubThumbnail: @Composable (mediaId: String, positionMs: Long) -> Unit,
+    modifier: Modifier = Modifier,
+    onFullscreenChanged: (Boolean) -> Unit = {}
+) {
     val view = LocalView.current
     val exit by rememberUpdatedState(onExit)
     val changeFullscreen by rememberUpdatedState(onFullscreenChanged)
@@ -79,6 +98,16 @@ fun CinemaPlaybackHud(
     val duration = remember(player, revision) { player.duration.coerceAtLeast(0L) }
     val captionOff = remember(player, revision) { C.TRACK_TYPE_TEXT in player.trackSelectionParameters.disabledTrackTypes }
     val rate = remember(player, revision) { player.playbackParameters.speed }
+    var holdRate by remember(player, mediaId) { mutableStateOf<Float?>(null) }
+    fun releaseSpeed() {
+        holdRate?.let { speed ->
+            if (player.playbackParameters.speed == 2f && player.isCommandAvailable(Player.COMMAND_SET_SPEED_AND_PITCH)) {
+                player.setPlaybackSpeed(speed)
+            }
+        }
+        holdRate = null
+    }
+    DisposableEffect(player, mediaId) { onDispose { releaseSpeed() } }
     var position by remember(player, mediaId) { mutableLongStateOf(player.currentPosition.coerceAtLeast(0)) }
     var preview by remember(player, mediaId) { mutableStateOf<Long?>(null) }
     var visible by remember(mediaId) { mutableStateOf(true) }
@@ -167,7 +196,16 @@ fun CinemaPlaybackHud(
         Box(Modifier.fillMaxSize()
             .pointerInput(player, mediaId, locked, duration, playing, ended) {
                 if (locked) return@pointerInput
-                detectTapGestures(onTap = { if (visible && playing) visible = false else wake() },
+                detectTapGestures(
+                    onPress = { try { tryAwaitRelease() } finally { releaseSpeed() } },
+                    onLongPress = {
+                        if (player.isPlaying && player.isCommandAvailable(Player.COMMAND_SET_SPEED_AND_PITCH)) {
+                            holdRate = player.playbackParameters.speed
+                            player.setPlaybackSpeed(2f)
+                            wake()
+                        }
+                    },
+                    onTap = { if (visible && playing) visible = false else wake() },
                     onDoubleTap = { point ->
                         when {
                             point.x < size.width * .42f -> nudge(-10_000)
@@ -204,9 +242,12 @@ fun CinemaPlaybackHud(
         if (showBuffer && !failed) CircularProgressIndicator(Modifier.align(Alignment.Center))
         else if (failed) Button(onClick = { player.prepare(); player.play(); wake() },
             modifier = Modifier.align(Alignment.Center)) { Text("重试播放") }
-        else if (preview != null || feedback != null) {
-            Text(preview?.let(::cinemaTime) ?: feedback.orEmpty(), color = ink,
-                modifier = Modifier.align(Alignment.Center).background(Color.Black.copy(alpha = .78f)).padding(12.dp))
+        else if (preview != null || feedback != null || holdRate != null) {
+            Column(Modifier.align(Alignment.Center).background(Color.Black.copy(alpha = .78f)).padding(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                preview?.let { scrubThumbnail(mediaId, it) }
+                Text(preview?.let(::cinemaTime) ?: if (holdRate != null) "2× · 松手恢复" else feedback.orEmpty(), color = ink)
+            }
         } else if (visible && !locked) {
             Row(Modifier.align(Alignment.Center), verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = { nudge(-10_000) }) { Text("−10 秒", color = ink) }
@@ -248,5 +289,18 @@ fun CinemaPlaybackHud(
                 }
             }
         }
+    }
+}
+
+/** Draw the nearest preceding frame of a 4 × 3 storyboard, decoded once by the host. */
+@Composable
+fun CinemaScrubStrip(sheet: ImageBitmap, durationMs: Long, targetMs: Long, modifier: Modifier = Modifier) {
+    if (durationMs <= 0 || sheet.width < 4 || sheet.height < 3) return
+    val frame = (targetMs.coerceIn(0, durationMs).toDouble() * 12 / durationMs).toInt().coerceIn(0, 11)
+    val tile = IntSize(sheet.width / 4, sheet.height / 3)
+    Canvas(modifier.width(128.dp).aspectRatio(16f / 9)) {
+        drawImage(sheet,
+            srcOffset = IntOffset((frame % 4) * tile.width, (frame / 4) * tile.height),
+            srcSize = tile, dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()))
     }
 }

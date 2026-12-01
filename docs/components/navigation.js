@@ -23,6 +23,7 @@
   const mast=(label,right='')=>'<div class="cn-mast"><span>'+mark+' 海线影展</span>'+(right||'<small>'+label+'</small>')+'</div>';
   const num=n=>String(n+1).padStart(2,'0');
   const art=(i,cls='')=>'<img class="cn-image '+cls+'" alt="" draggable="false" src="'+media+films[i].image+'">';
+  const screening=(i)=>'<dl class="cn-screening"><div><dt>放映时间</dt><dd>'+films[i].time+'</dd></div><div><dt>场馆</dt><dd>'+films[i].venue+'</dd></div></dl>';
   const hero=(i,meta,title=films[i].title,sub=films[i].en)=>'<div class="cn-hero">'+art(i)+'<div><small>'+meta+'</small><strong>'+title+'</strong><em lang="en">'+sub+'</em></div></div>';
   const row=(i,action,title=films[i].title,sub=films[i].venue+' · '+films[i].time,sel=false)=>button(action,art(i)+'<span><b>'+title+'</b><small>'+sub+'</small></span>'+icon('arrow'),'cn-row','data-index="'+i+'"'+(sel?' aria-current="true"':''));
   function setup(root, name) {
@@ -61,6 +62,7 @@
         return row(j,'push',active===1?films[j].venue:films[j].title,active===1?films[j].title+' · '+films[j].time:films[j].venue+' · '+films[j].time);
       }).join('');
       if(stack.length===1)body=back+hero(i,active===1?'沿岸场馆':'放映场次',active===1?films[i].venue:films[i].title)+button('more',active===1?'查看放映时间':'查看场馆信息','cn-link')+'<p class="cn-note">'+films[i].note+'</p>';
+      if(stack.length===1)body+=screening(i);
       if(stack.length===2)body=back+'<div class="cn-pass">'+icon('ticket')+'<small>COASTLINE · 场次信息</small><h3>'+films[i].venue+'</h3><strong>'+films[i].time+'</strong><p>'+films[i].title+' · 放映前 15 分钟入场</p></div>';
       ui.$('.cn-content').innerHTML=body;
       const nav=ui.$('.cn-bottomnav');
@@ -83,7 +85,7 @@
     const ui=setup(root,'tabs');let page=0,gesture=null;
     const days=['周五 06.12','周六 06.13','周日 06.14'];
     const tabId='cn-day-'+(++instance);
-    ui.app.innerHTML=mast('SCREENINGS')+'<div class="cn-headline"><small>PROGRAMME</small><h3>放映日历</h3></div><div class="cn-tabbar" role="tablist" aria-label="影展日期">'+days.map((name,i)=>button('day',name,'','role="tab" id="'+tabId+'-'+i+'" aria-controls="'+tabId+'-panel-'+i+'" data-index="'+i+'"')).join('')+'</div><div class="cn-pageport"><div class="cn-pagetrack">'+films.map((f,i)=>'<div role="tabpanel" tabindex="0" id="'+tabId+'-panel-'+i+'" aria-labelledby="'+tabId+'-'+i+'">'+hero(i,f.time+' / '+f.venue)+'<p class="cn-note">'+f.note+'</p></div>').join('')+'</div></div>';
+    ui.app.innerHTML=mast('SCREENINGS')+'<div class="cn-headline"><small>PROGRAMME</small><h3>放映日历</h3></div><div class="cn-tabbar" role="tablist" aria-label="影展日期">'+days.map((name,i)=>button('day',name,'','role="tab" id="'+tabId+'-'+i+'" aria-controls="'+tabId+'-panel-'+i+'" data-index="'+i+'"')).join('')+'</div><div class="cn-pageport"><div class="cn-pagetrack">'+films.map((f,i)=>'<div role="tabpanel" tabindex="0" id="'+tabId+'-panel-'+i+'" aria-labelledby="'+tabId+'-'+i+'">'+hero(i,f.time+' / '+f.venue)+'<p class="cn-note">'+f.note+'</p>'+screening(i)+'</div>').join('')+'</div></div>';
     const port=ui.$('.cn-pageport'),track=ui.$('.cn-pagetrack'),tabs=[...ui.app.querySelectorAll('[role=tab]')];
     function select(i,focus=false){
       page=Math.max(0,Math.min(days.length-1,i));
@@ -124,13 +126,13 @@
   }
   function listDetail(root) {
     const ui=setup(root,'split');let selected=null,forceSingle=false;
-    ui.app.innerHTML=mast('',button('layout',icon('split')+'<span>单栏查看</span>','cn-ghost'))+'<div class="cn-columns"><div class="cn-master"><div class="cn-headline"><small>VENUE INDEX</small><h3>场馆索引</h3></div>'+films.map((_,i)=>row(i,'item',films[i].venue,films[i].title)).join('')+'</div><div class="cn-detail"></div></div>';
+    ui.app.innerHTML=mast('',button('layout',icon('split')+'<span>单栏查看</span>','cn-ghost'))+'<div class="cn-columns"><div class="cn-master"><div class="cn-headline"><small>VENUE INDEX</small><h3>场馆索引</h3></div><figure class="cn-folder-cover">'+art(0)+'<figcaption>海线 / 三处放映场地</figcaption></figure>'+films.map((_,i)=>row(i,'item',films[i].venue,films[i].title)).join('')+'</div><div class="cn-detail"></div></div>';
     const detail=ui.$('.cn-detail');
     function draw(){const narrow=forceSingle||ui.app.clientWidth<420;
       ui.app.dataset.format=narrow?'narrow':'wide';ui.app.dataset.selected=selected===null?'none':'yes';
       ui.$('[data-cn=layout]').hidden=ui.app.clientWidth<420;ui.$('[data-cn=layout] span').textContent=forceSingle?'双栏查看':'单栏查看';
       ui.app.querySelectorAll('[data-cn=item]').forEach((b,i)=>selected===i?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
-      detail.innerHTML=selected===null?'<div class="cn-detail-empty">'+icon('pin')+'<p>选择场馆，查看放映安排</p></div>':button('back',icon('back')+'场馆列表','cn-back')+hero(selected,'场馆 / '+films[selected].no,films[selected].venue,films[selected].en)+'<p class="cn-note">'+films[selected].time+' 放映《'+films[selected].title+'》</p>';
+      detail.innerHTML=selected===null?'<div class="cn-detail-empty">'+icon('pin')+'<p>选择场馆，查看放映安排</p></div>':button('back',icon('back')+'场馆列表','cn-back')+hero(selected,'场馆 / '+films[selected].no,films[selected].venue,films[selected].en)+'<p class="cn-note">'+films[selected].time+' 放映《'+films[selected].title+'》</p>'+screening(selected);
     }
     ui.click((a,i)=>{if(a==='layout')forceSingle=!forceSingle;
       if(a==='item'){selected=i;draw();move(detail);if(ui.app.dataset.format==='narrow')ui.focus('[data-cn=back]');return;}
@@ -152,7 +154,7 @@
     ui.app.innerHTML=mast('FILM ARCHIVE')+'<nav class="cn-crumbbar" aria-label="档案位置"></nav><div class="cn-archive"></div>';
     function draw(){const current=folders[path.at(-1)];ui.$('.cn-crumbbar').innerHTML=path.map((k,i)=>(i?'<i aria-hidden="true">/</i>':'')+(i===path.length-1?'<span aria-current="page">'+folders[k].label+'</span>':button('ancestor',folders[k].label,'','data-index="'+i+'"'))).join('');
       const content=ui.$('.cn-archive');
-      content.innerHTML=current.children?'<div class="cn-headline"><small>FILM ARCHIVE</small><h3>'+current.label+'</h3><em>'+current.en+'</em></div>'+current.children.map((key,i)=>{const c=folders[key];return button('child',(c.film!=null?art(c.film):icon('folder'))+'<span><b>'+c.label+'</b><small>'+c.en+'</small></span>'+icon('arrow'),'cn-row','data-index="'+i+'"');}).join(''):hero(current.film,'影展档案 / 作品')+'<p class="cn-note">'+films[current.film].note+'</p>'+button('up',icon('back')+'返回'+folders[path.at(-2)].label,'cn-back');
+      content.innerHTML=current.children?'<div class="cn-headline"><small>FILM ARCHIVE</small><h3>'+current.label+'</h3><em>'+current.en+'</em></div><figure class="cn-folder-cover">'+art(path.at(-1)==='mountain'?1:0)+'<figcaption>'+current.children.length+' 件馆藏</figcaption></figure>'+current.children.map((key,i)=>{const c=folders[key];return button('child',(c.film!=null?art(c.film):icon('folder'))+'<span><b>'+c.label+'</b><small>'+c.en+'</small></span>'+icon('arrow'),'cn-row','data-index="'+i+'"');}).join(''):hero(current.film,'影展档案 / 作品')+'<p class="cn-note">'+films[current.film].note+'</p>'+button('up',icon('back')+'返回'+folders[path.at(-2)].label,'cn-back');
     }
     ui.click((a,i)=>{if(a==='child'){positions.set(path.join('/'),i);path.push(folders[path.at(-1)].children[i]);draw();move(ui.$('.cn-archive'));ui.focus(folders[path.at(-1)].children?'[data-cn=child]':'[data-cn=up]');}else{path=path.slice(0,a==='up'?-1:i+1);draw();move(ui.$('.cn-archive'),-1);ui.focus('[data-cn=child][data-index="'+(positions.get(path.join('/'))??0)+'"]');}});
     draw();return ui.dispose;
@@ -165,7 +167,7 @@
     function draw(){
       ui.$('.cn-stepbar').innerHTML=['选场','选座','核对'].map((s,i)=>'<span '+(i===Math.min(step,2)?'aria-current="step"':'')+' class="'+(i<=step?'cn-complete':'')+'"><i>'+ (step>i?'✓':num(i))+'</i>'+s+'</span>').join('');
       let body='';
-      if(!step)body='<div class="cn-headline"><small>SCREENING</small><h3>选择入场场次</h3></div>'+slots.map((t,i)=>button('show','<time>'+t+'</time><span>'+films[i*2].title+'<small>'+films[i*2].venue+'</small></span>'+icon(show===i?'tick':'film'),'cn-slot','data-index="'+i+'" aria-pressed="'+(show===i)+'"')).join('');
+      if(!step)body='<div class="cn-headline"><small>SCREENING</small><h3>选择入场场次</h3></div><figure class="cn-folder-cover">'+art(show*2)+'<figcaption>'+films[show*2].venue+'</figcaption></figure>'+slots.map((t,i)=>button('show','<time>'+t+'</time><span>'+films[i*2].title+'<small>'+films[i*2].venue+'</small></span>'+icon(show===i?'tick':'film'),'cn-slot','data-index="'+i+'" aria-pressed="'+(show===i)+'"')).join('');
       if(step===1)body='<div class="cn-headline"><small>'+slots[show]+' / '+films[show*2].venue+'</small><h3>选一个座位</h3></div><div class="cn-screenline">银幕</div><div class="cn-seats">'+seats.map((s,i)=>button('seat',s,'','data-index="'+i+'" aria-label="座位 '+s+'" aria-pressed="'+(seat===i)+'"'+(taken[show].includes(i)?' disabled title="此座已占用"':''))).join('')+'</div>';
       if(step>=2)body='<div class="cn-ticket"><div><small>'+(step===2?'核对入场行程':'已生成入场行程')+'</small><h3>'+films[show*2].title+'</h3><p>'+films[show*2].venue+' · 座位 '+seats[seat]+'</p><strong>'+slots[show]+'</strong></div><i aria-hidden="true"></i></div>';
       let footer='';
@@ -251,11 +253,53 @@
     });
     ui.on(input,'input',()=>{query=input.value;results();list.scrollTop=0;});ui.on(target,'keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();back();}});results();return ui.dispose;
   }
+  function miniPlayer(root) {
+    const ui=setup(root,'miniplayer');
+    let chosen=0,expanded=false,progress=0,drag=null,suppress=false,transitionTimer=0;
+    const clips=['film','episode-2','episode-3'];
+    const titles=['潮起','回流','归岸'],english=['First Light','The Estuary','Homeward'],notes=['海岬灯塔迎来清晨，浪花沿石岸铺开。','退潮显露的沙洲把水道分开，小舟停在浅滩。','渔船驶回雨后的港口，岸边的暖灯穿过薄雾。'];
+    ui.app.innerHTML=mast('SCREENING ROOM')+'<div class="cn-minilist"><div class="cn-headline"><small>SCREENING ROOM</small><h3>随身放映室</h3></div>'+hero(0,'海线短片 / 片目')+clips.map((file,i)=>button('clip','<img class="cn-image" alt="" src="'+media+file+'.jpg"><span><b>'+titles[i]+'</b><small>第 '+(i+1)+' 集 · '+(i===0?'00:24':'00:48')+'</small></span>'+icon('film'),'cn-row','data-index="'+i+'"')).join('')+'</div><div class="cn-mini-panel"><div class="cn-mini-grab" tabindex="0" role="button" aria-label="展开播放器" aria-expanded="false"><i></i><span>正在放映</span></div><div class="cn-mini-film"><video preload="none" muted playsinline aria-label="影展短片"></video></div><div class="cn-nowmeta"><small>正在放映</small><b></b><span></span></div>'+button('play','播放','cn-mini-play')+'<div class="cn-mini-track"><output></output><input type="range" value="0" step=".1" min="0" max="24" aria-label="影片进度"></div><p class="cn-mini-summary"></p></div>';
+    const panel=ui.$('.cn-mini-panel'),handle=ui.$('.cn-mini-grab'),video=ui.$('video'),range=ui.$('.cn-mini-track input'),list=ui.$('.cn-minilist');
+    const setProgress=value=>{progress=Math.max(0,Math.min(1,value));panel.style.setProperty('--expand',progress);};
+    function syncOpen(open){clearTimeout(transitionTimer);drag=null;panel.classList.remove('cn-follow');expanded=open;setProgress(+open);panel.dataset.open=String(open);handle.setAttribute('aria-expanded',String(open));handle.setAttribute('aria-label',open?'收起播放器':'展开播放器');panel.querySelector('.cn-mini-track').inert=!open;list.inert=open;}
+    function clock(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');}
+    function timing(){range.max=Number.isFinite(video.duration)?video.duration:(chosen===0?24:48);range.value=video.currentTime;ui.$('.cn-mini-track output').textContent=clock(video.currentTime)+' / '+clock(Number(range.max));}
+    function playing(){ui.$('[data-cn=play]').textContent=video.paused?'播放':'暂停';}
+    function choose(i){chosen=i;video.pause();video.src=media+clips[i]+'.mp4';video.poster=media+clips[i]+'.jpg';video.setAttribute('aria-label',titles[i]);ui.$('.cn-nowmeta b').textContent=titles[i];ui.$('.cn-nowmeta span').textContent=english[i];ui.$('.cn-mini-summary').textContent=notes[i];ui.app.querySelectorAll('[data-cn=clip]').forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));timing();playing();}
+    ui.click((a,i)=>{if(a==='clip'){if(i!==chosen)choose(i);syncOpen(true);handle.focus({preventScroll:true});}if(a==='play'){if(video.paused)video.play().catch(()=>{ui.$('[data-cn=play]').textContent='重试播放';});else video.pause();}});
+    ui.on(video,'timeupdate',timing);ui.on(video,'loadedmetadata',timing);ui.on(video,'play',playing);ui.on(video,'pause',playing);
+    ui.on(range,'input',()=>{if(video.readyState)video.currentTime=Number(range.value);});
+    ui.on(handle,'pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;clearTimeout(transitionTimer);suppress=false;drag={y:e.clientY,id:e.pointerId,start:progress};panel.classList.add('cn-follow');handle.setPointerCapture(e.pointerId);});
+    ui.on(handle,'pointermove',e=>{if(drag?.id!==e.pointerId)return;const delta=drag.y-e.clientY;if(Math.abs(delta)>5)suppress=true;setProgress(drag.start+delta/Math.max(90,ui.app.clientHeight*.52));});
+    function finish(e,cancel){if(drag?.id!==e.pointerId)return;const changed=Math.abs(progress-drag.start)>.22;syncOpen(cancel?expanded:(changed?progress>drag.start:expanded));if(suppress)transitionTimer=setTimeout(()=>{suppress=false;},250);}
+    ui.on(handle,'pointerup',e=>finish(e,false));ui.on(handle,'pointercancel',e=>finish(e,true));ui.on(handle,'lostpointercapture',e=>finish(e,true));
+    ui.on(handle,'click',()=>{if(!suppress)syncOpen(!expanded);});ui.on(handle,'keydown',e=>{if(['Enter',' ','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();syncOpen(e.key==='ArrowUp'?true:e.key==='ArrowDown'?false:!expanded);}});
+    ui.on(ui.app,'keydown',e=>{if(e.key==='Escape'&&(drag||expanded)){e.preventDefault();syncOpen(drag?expanded:false);handle.focus({preventScroll:true});}});
+    choose(0);syncOpen(false);return ()=>{clearTimeout(transitionTimer);video.pause();video.removeAttribute('src');video.load();ui.dispose();};
+  }
+  function venueMap(root){
+    const ui=setup(root,'map');const locations=[[30,65],[68,25],[74,70]],world={x:0,y:0};
+    let chosen=0,drag=null,open=false;
+    const shape='<svg class="cn-map-ink" aria-hidden="true" viewBox="0 0 400 310" preserveAspectRatio="none"><rect width="400" height="310" fill="#a9cace"/><path d="M0 0H400V133C333 89 322 159 272 145S191 208 155 164 101 134 96 178 45 211 0 195Z" fill="#e5e0c9"/><path d="M0 286Q89 240 140 275T275 239 400 228V310H0Z" fill="#b4bf92"/><g fill="none" stroke="#a9b38b" stroke-width="3"><path d="M13 121Q57 101 43 66T118 17m17 5q-35 35-13 62t64 27m20-100q-40 40-4 65t57 37m42-107q-42 48-21 84t55 27"/><path d="M7 112Q48 94 34 61T101 10m96-3q-38 44-6 70t60 45m40-109q-38 51-16 80t53 37"/></g><g fill="none" stroke="#f7f3e9" stroke-width="9"><path d="M-6 167C44 142 91 159 139 121S225 99 245 73 340 40 414 63"/><path d="M80-10C69 46 120 50 131 74s8 61 33 87m117-164c-25 52-10 79 26 102s31 33 33 63"/></g><g fill="none" stroke="#b49a6f" stroke-width="2"><path d="M-6 167C44 142 91 159 139 121S225 99 245 73 340 40 414 63"/><path d="M80-10C69 46 120 50 131 74s8 61 33 87m117-164c-25 52-10 79 26 102s31 33 33 63"/></g><path d="M24 232Q124 202 190 229T386 185" fill="none" stroke="#709aa2" stroke-width="2" stroke-dasharray="4 5"/></svg>';
+    ui.app.innerHTML=mast('VENUE MAP')+'<div class="cn-headline"><small>FESTIVAL GROUNDS</small><h3>沿岸放映地图</h3></div><div class="cn-mapview" tabindex="0" role="region" aria-label="场馆地图，可拖动或用方向键移动"><div class="cn-mapworld">'+shape+locations.map(([x,y],i)=>button('pin','<i>'+num(i)+'</i><span>'+films[i].venue+'</span>','cn-pin','data-index="'+i+'" style="left:'+x+'%;top:'+y+'%" aria-label="'+films[i].venue+'"')).join('')+'</div>'+button('center','◎','cn-locate','aria-label="将所选场馆移到中央"')+'</div><div class="cn-mapcard"></div>';
+    const view=ui.$('.cn-mapview'),map=ui.$('.cn-mapworld'),card=ui.$('.cn-mapcard');
+    function paint(){const dx=Math.max(0,(map.offsetWidth-view.clientWidth)/2),dy=Math.max(0,(map.offsetHeight-view.clientHeight)/2);world.x=Math.min(dx,Math.max(-dx,world.x));world.y=Math.min(dy,Math.max(-dy,world.y));map.style.setProperty('--map-x',world.x+'px');map.style.setProperty('--map-y',world.y+'px');}
+    function recenter(){const [x,y]=locations[chosen];world.x=(.5-x/100)*map.offsetWidth;world.y=(.5-y/100)*map.offsetHeight;paint();}
+    function draw(){const f=films[chosen];ui.app.querySelectorAll('[data-cn=pin]').forEach((pin,i)=>pin.setAttribute('aria-pressed',String(i===chosen)));card.innerHTML='<div class="cn-maptop">'+art(chosen)+'<span><small>场馆 '+num(chosen)+' / 03</small><b>'+f.venue+'</b><em>'+f.time+' · '+f.title+'</em></span>'+button('expand',open?'收起':'场次','cn-back','aria-expanded="'+open+'"')+'</div>'+(open?'<p class="cn-note">'+f.note+'</p>':'')+'<div class="cn-mapfoot">'+button('prev',icon('back')+'上一站','cn-back',chosen===0?'disabled':'')+button('next','下一站'+icon('arrow'),'cn-back',chosen===2?'disabled':'')+'</div>';}
+    ui.click((a,i)=>{if(a==='expand'){open=!open;draw();ui.focus('[data-cn=expand]');return;}if(a!=='center'){chosen=a==='pin'?i:Math.max(0,Math.min(2,chosen+(a==='next'?1:-1)));open=false;draw();if(a!=='pin')ui.focus('[data-cn='+(chosen===0?'next':chosen===2?'prev':a)+']');}recenter();});
+    ui.on(view,'pointerdown',e=>{if(!e.isPrimary||e.button!==0||e.target.closest('button'))return;drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,x:world.x,y:world.y};map.classList.add('cn-follow');view.setPointerCapture(e.pointerId);});
+    ui.on(view,'pointermove',e=>{if(drag?.id!==e.pointerId)return;world.x=drag.x+e.clientX-drag.sx;world.y=drag.y+e.clientY-drag.sy;paint();});
+    function end(cancel){if(!drag)return;if(cancel){world.x=drag.x;world.y=drag.y;}drag=null;map.classList.remove('cn-follow');paint();}
+    ui.on(view,'pointerup',()=>end(false));ui.on(view,'pointercancel',()=>end(true));ui.on(view,'lostpointercapture',()=>end(true));
+    ui.on(view,'keydown',e=>{if(e.key==='Escape'&&drag){e.preventDefault();end(true);return;}const d={ArrowLeft:[25,0],ArrowRight:[-25,0],ArrowUp:[0,25],ArrowDown:[0,-25]}[e.key];if(d){e.preventDefault();world.x+=d[0];world.y+=d[1];paint();}});
+    const observer=new ResizeObserver(paint);observer.observe(view);draw();paint();return ()=>{observer.disconnect();ui.dispose();};
+  }
   window.componentDemos??={};
   Object.assign(window.componentDemos,{
     'nav-bottom-stacks':bottomStacks,'nav-swipe-tabs':swipeTabs,'nav-side-drawer':sideDrawer,
     'nav-adaptive-rail':adaptiveRail,'nav-list-detail':listDetail,'nav-breadcrumbs':breadcrumbs,
     'nav-step-route':stepRoute,'nav-collapsing-bar':collapsingBar,
-    'nav-predictive-back':predictiveBack,'nav-global-search':searchRoute
+    'nav-predictive-back':predictiveBack,'nav-global-search':searchRoute,
+    'nav-mini-player':miniPlayer,'nav-venue-map':venueMap
   });
 })();

@@ -133,3 +133,25 @@
 - Android：把最后成功的数据和刷新请求状态拆开；请求失败只改横幅，成功时一次替换完整快照。
 
 [查看预览](https://forxd.github.io/android-app-design/components/#stale-callsheet) · [Google Maps 帮助 · Download areas and navigate offline](https://support.google.com/maps/answer/6291838?hl=en) · [StaleCallsheet](../assets/components/feedback/StaleCallsheet.kt)
+
+## 同主题提醒合并
+
+河口镜头的审片意见分批到达，同一主题共用一张通知卡。
+
+- 操作：接收一批两条消息，展开后逐条标为已读，再收起核对未读数。
+- 动效：新消息更新顶层摘要和计数；展开后按最新优先显示。读一条就移动到下一条未读。
+- 搭配：高频协作消息按主题聚合；保留具体发送者，以及无需处理其他消息的单条操作。
+- Android：按主题及消息 ID 保存读状态，新增消息只扩展既有组，离开时自动取消模拟来信。
+
+[查看预览](https://forxd.github.io/android-app-design/components/#review-bundle) · [iPhone · 展开与收起分组通知](https://support.apple.com/en-lamr/guide/iphone/iph6534c01bc/27/ios/27) · [ReviewBundle](../assets/components/feedback/ReviewBundle.kt)
+
+## 冲突副本逐项核对
+
+机位单的集合时间和地点分别被两人改动。
+
+- 操作：比较两个副本，逐字段选值并保存合并版；也可保留两份，或取消本次比较。
+- 动效：先标明差异的份数，再并列两个来源。结果摘要即时映射当前选择，确认后才生成版本。
+- 搭配：重要文档优先保住双方修改，给能判断内容的人明确的来源和决定权。
+- Android：基于两份不可变来源构建草稿，取消还原旧结果；合并版与保留两份分别形成可观察的输出。
+
+[查看预览](https://forxd.github.io/android-app-design/components/#version-conflict) · [Dropbox · 冲突副本与人工合并](https://help.dropbox.com/organize/conflicted-copy) · [VersionConflict](../assets/components/feedback/VersionConflict.kt)

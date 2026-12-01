@@ -103,5 +103,35 @@
     "anchor": "LocationIndex",
     "group": "content",
     "code": "skills/android-app-design/assets/components/content/LocationDesk.kt"
+  },
+  {
+    "id": "proof-flag-deck",
+    "title": "上下划动审片卡",
+    "group": "content",
+    "family": "图片浏览",
+    "context": "摄影师逐张处理同一卷底片，需要快速挑出保留的照片。Lightroom 在照片右侧上下滑动可入选或拒绝照片；本例将热区扩展到整张审片卡。",
+    "action": "向上滑动入选，向下滑动淘汰。先轻拖再松手看底片归位；用「撤回」重新审上一张，或聚焦照片用上下方向键。",
+    "motion": "演示将选片方向映射到两种标记。位移超过画框高度 17% 时记录决定；未过阈值或收到取消事件，保留原片。",
+    "pairing": "适合摄影审阅与有限数量的内容筛选。动作写入后保留撤回入口，结尾同时给出两种计数。",
+    "android": "稳定顺序的 DeskPhoto 列表与可保存的决定串分开管理。拖动只更新图层偏移，在释放超过阈值时提交。",
+    "sourceTitle": "Adobe Lightroom · 移动端审片手势",
+    "sourceUrl": "https://helpx.adobe.com/lightroom/mobile/get-started/gesture-controls-in-lightroom-for-mobile.html",
+    "code": "skills/android-app-design/assets/components/content/ProofFlagDeck.kt",
+    "anchor": "ProofFlagDeck"
+  },
+  {
+    "id": "horizon-dial",
+    "title": "跟手的水平校正刻度盘",
+    "group": "content",
+    "family": "图片工具",
+    "context": "修图时需以固定参考线比较海平面倾角。Apple 照片在裁切工具内提供校正控制，并支持确认或取消修改。",
+    "action": "左右拖动刻度盘让照片旋转，也可用方向键调半度。点「应用」保存，再转动后点「取消」，回到刚应用的角度。",
+    "motion": "刻度盘从中心指针下滑过，构图参考线保持固定。演示以 0.5° 为单位调整 ±15°，按画框比例放大照片以覆盖四角。",
+    "pairing": "适合需要精确角度的图片编辑。将草稿与已应用角度分开，保留归零与微调按钮。",
+    "android": "Canvas 刻度与 graphicsLayer 共用角度。根据旋转角和画框宽高比计算补偿比例，取消手势恢复拖前值。",
+    "sourceTitle": "Apple 照片 · 拉直影像与调整角度",
+    "sourceUrl": "https://support.apple.com/en-ca/guide/iphone/iph0f3ebb1dd/ios",
+    "code": "skills/android-app-design/assets/components/content/HorizonDial.kt",
+    "anchor": "HorizonDial"
   }
 ]

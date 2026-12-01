@@ -46,8 +46,8 @@ function showSkill(){
 function shell(s){
   root.innerHTML=`<div class="crumb"><a href="#home">场景手册</a> / ${escape(s.name)}</div><section class="scene-title"><div><h1>${escape(s.name)}</h1><p>${escape(s.tagline)}</p></div><a class="btn outline small" href="${base}/blob/main/skills/android-app-design/references/${s.id}.md">场景设计文档 ${ico("open")}</a></section>
   <div class="studio"><aside class="side" aria-label="场景案例目录"><strong>案例目录</strong>${s.groups.map(g=>`<div class="group-title">${escape(g.title)}</div>${s.cases.filter(c=>c.group===g.id).map(c=>`<a data-case="${c.id}" href="${path(s,c)}">${escape(c.title)}</a>`).join("")}`).join("")}</aside>
-  <div class="workpane"><label class="mobile-case">切换案例<select id="mobile-select">${s.groups.map(g=>`<optgroup label="${escape(g.title)}">${s.cases.filter(c=>c.group===g.id).map(c=>`<option value="${c.id}">${escape(c.title)}</option>`).join("")}</optgroup>`).join("")}</select></label><div id="case-info"></div><div class="preview-bar"><span id="preview-type"></span><a id="open-demo" target="_blank" rel="noopener">单独体验 ${ico("open")}</a></div>
-  <iframe id="stage" class="preview-frame" title="${escape(s.name)}交互演示" allow="fullscreen; picture-in-picture" allowfullscreen></iframe>
+  <div class="workpane" data-device-host><label class="mobile-case">切换案例<select id="mobile-select">${s.groups.map(g=>`<optgroup label="${escape(g.title)}">${s.cases.filter(c=>c.group===g.id).map(c=>`<option value="${c.id}">${escape(c.title)}</option>`).join("")}</optgroup>`).join("")}</select></label><div id="case-info"></div><div class="preview-bar"><span id="preview-type"></span>${window.phoneOrientationControl()}<a id="open-demo" target="_blank" rel="noopener">单独体验 ${ico("open")}</a></div>
+  <div class="device-plinth">${window.phonePreview('<iframe id="stage" class="preview-frame" title="'+escape(s.name)+'交互演示" allow="fullscreen; picture-in-picture" allowfullscreen></iframe>')}</div>
   <div id="spec"></div><details class="source-group"><summary>本场景的设计取舍与参考资料</summary><p>${escape(s.design)}</p><ul>${s.sources.map(ref=>`<li><a href="${escape(ref.url)}" target="_blank" rel="noopener">${escape(ref.label)}</a></li>`).join("")}</ul></details></div></div>`;
   document.querySelector("#mobile-select").onchange=e=>location.hash=path(s,{id:e.target.value});
 }
@@ -70,12 +70,12 @@ function showCase(s,c){
   document.getElementById("case-info").innerHTML=`<section class="case-body" aria-labelledby="case-title"><span class="meta">${escape(phase.title)}</span><h2 id="case-title">${escape(c.title)}</h2><p>${escape(c.intent)}</p><p class="how"><strong>${c.preview==="native"?"验证方式":"试一试"}</strong>${escape(c.gesture)}</p></section>`;
   document.getElementById("preview-type").textContent=badge+(c.preview==="native"?" · 网页展示关联入口":c.preview==="simulation"?" · 使用演示状态":" · Web");
   document.getElementById("spec").innerHTML=`<section class="readbox"><dl><dt>动效</dt><dd>${escape(c.motion)}</dd><dt>Android</dt><dd>${escape(c.android)}</dd><dt>边界状态</dt><dd>${escape(c.edge)}</dd></dl><div class="row"><button class="btn" type="button" id="see-code">${ico("code")} 查看 Kotlin 示例</button><a class="text" href="${escape(c.source)}" target="_blank" rel="noopener">${escape(s.sources.find(x=>x.url===c.source)?.label || "设计参考")} ${ico("open")}</a></div></section>`;
-  const frame=document.getElementById("stage"),href=demo(s,c);document.getElementById("open-demo").href=href;
+  const frame=document.getElementById("stage"),href=demo(s,c);document.getElementById("open-demo").href=window.phoneDemoUrl(href);
   const url=new URL(href,location.href).href;
   if(same && document.getElementById("case-info").getBoundingClientRect().bottom<0)document.getElementById("case-info").scrollIntoView({block:"start"});
   let current="";try{current=frame.contentWindow.location.href;}catch{}
   if(current!==url)frame.src=href;else locatePreview();
-  if(s.id==="cinema" && !c.surface)document.getElementById("open-demo").href=href.replace("#","?example="+encodeURIComponent(c.id)+"#");
+  if(s.id==="cinema" && !c.surface)document.getElementById("open-demo").href=window.phoneDemoUrl(href.replace("#","?example="+encodeURIComponent(c.id)+"#"));
   document.getElementById("see-code").onclick=()=>openCode(c);
 }
 function openCode(c){

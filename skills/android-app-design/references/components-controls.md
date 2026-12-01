@@ -133,3 +133,25 @@
 - Android：Switch 独立保存 enabled、minutes，切换时把两值交给宿主。菜单取消不会提交新的提前量。
 
 [查看预览](https://forxd.github.io/android-app-design/components/#departure-reminder) · [Google Calendar · 更改活动通知](https://support.google.com/calendar/answer/37242?hl=en) · [DepartureReminder](../assets/components/controls/TripSchedule.kt)
+
+## 按住对照原片
+
+在河口风景原片上试用银盐、暖印和青调。
+
+- 操作：切换预设，按住照片查看原片，松手或滑出恢复；也可用对照按钮，确认后保存。
+- 动效：保留同一构图和裁切，变化只发生在影调。取消查看后回到当前校样。
+- 搭配：短暂检查用按住手势，长时间对照和读屏操作保留显式开关。
+- Android：Painter 接真实素材，ColorMatrix 应用色调；取消、抬手与失焦都结束暂览，明确保存才回调。
+
+[查看预览](https://forxd.github.io/android-app-design/components/#photo-proof) · [Apple Photos · 编辑与对比原片](https://support.apple.com/en-gb/guide/iphone/iphb08064d57/ios) · [PhotoProof](../assets/components/controls/PhotoProof.kt)
+
+## 联动人数步进器
+
+为北岸渡线的六个预约名额分配成人和儿童。
+
+- 操作：增减两类乘客；至少保留一名成人。总数到六时两行同时停用增加。撤销恢复上次调整。
+- 动效：数字与船票上的座位标记同步。到达边界时保留可用的反向操作。
+- 搭配：多种数量共享容量时，合计和剩余名额在同一张票上可见。
+- Android：同一状态拥有成人、儿童和容量，每次修改先保存上一步；从总数推导两个按钮的可用状态。
+
+[查看预览](https://forxd.github.io/android-app-design/components/#guest-stepper) · [Airbnb · 将成人与儿童人数加入预订](https://www.airbnb.com/help/article/433) · [GuestStepper](../assets/components/controls/GuestStepper.kt)

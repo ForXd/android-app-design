@@ -12,7 +12,7 @@
     'digit-drift':'里程滚轮','glyph-forge':'矢量铸形','signal-bloom':'声纹脉冲',
     'ink-trace':'纸上留痕','notice-fan':'通知抽屉'
   };
-  let id, progress=0, target=0, raf=0, settle=null, quietPulse=0;
+  let id, progress=0, target=0, raf=0, settle=null, quietPulse=0, signalPhase=0;
   const byId = name => document.getElementById(name);
   const text = (x,y,value,attrs='') => '<text x="'+x+'" y="'+y+'" '+attrs+'>'+value+'</text>';
   function action(x,y,copy,color,ink) {
@@ -126,13 +126,39 @@
     byId('control-copy').textContent=p>.5?'收起通知':'展开通知';
   }
   const scenes={'digit-drift':digitScene,'glyph-forge':glyphScene,'signal-bloom':waveScene,'ink-trace':inkScene,'notice-fan':fanScene};
+  const phoneData={
+    'digit-drift':{title:'北岭步道',sub:'徒步记录',rows:[['路线','南麓步道 → 北岭山口'],['计量单位','公里 / km']],button:'切换里程',ink:'#20231d',soft:'#ffd39b'},
+    'glyph-forge':{title:'矢量工作台',sub:'当前工具',rows:[['工具组','选择与路径'],['笔迹','单色 / 实心']],button:'换成钢笔',ink:'#302142',soft:'#e0e3a7'},
+    'signal-bloom':{title:'单声道监听',sub:'波形监视器',rows:[['输入','合成信号'],['通道','Mono / 单声道']],button:'触发脉冲',ink:'#dcf2d6',soft:'#18382d'},
+    'ink-trace':{title:'城市边角',sub:'阅读札记',rows:[['章节','第二章 · 城市里的光'],['摘录位置','第 18 页']],button:'标记摘句',ink:'#503741',soft:'#ead6ab'},
+    'notice-fan':{title:'印务收件箱',sub:'今日更新',rows:[['印务组','纸张 / 校样 / 封面'],['最近更新','09:38']],button:'展开通知',ink:'#fae7d5',soft:'#764353'}
+  };
+  const mobile=()=>innerWidth/innerHeight<.8;
+  function portraitArt() {
+    const d=phoneData[id],height=480*innerHeight/innerWidth,ns='http://www.w3.org/2000/svg';
+    const defs=document.createElementNS(ns,'defs'),source=document.createElementNS(ns,'g');source.id='original-plate';
+    for(const n of [...art.children]){if(n.localName==='defs'){defs.append(...n.children);n.remove();}else source.append(n);}
+    defs.append(source);art.append(defs);
+    source.querySelector('#control-copy')?.parentElement?.setAttribute('display','none');
+    art.setAttribute('viewBox','0 0 480 '+height);
+    const windowAt=(y,h,from,span)=>'<svg x="0" y="'+y+'" width="480" height="'+h+'" viewBox="0 '+from+' 480 '+span+'" preserveAspectRatio="xMidYMid meet" overflow="hidden"><use href="#original-plate"/></svg>';
+    const bodyY=height*.255,info=height*.67;
+    const bodyHeight=id==='notice-fan'?218:id==='digit-drift'?166:188;
+    art.insertAdjacentHTML('beforeend',windowAt(7,65,0,65)+
+      '<g fill="'+d.ink+'">'+text(27,115,d.sub,'font-size="18"')+text(26,171,d.title,'font-size="49" font-weight="750" letter-spacing="-2"')+'</g>'+
+      windowAt(bodyY,bodyHeight,61,bodyHeight)+
+      '<g fill="'+d.ink+'">'+d.rows.map(([k,v],i)=>'<path d="M28 '+(info+i*49)+'h424" stroke="'+d.ink+'" opacity=".42"/>'+text(29,info+32+i*49,k,'font-size="17"')+text(449,info+32+i*49,v,'font-size="18" text-anchor="end"')).join('')+'</g>'+
+      '<g><rect x="25" y="'+(height-100)+'" width="430" height="63" rx="30" fill="'+d.ink+'"/>'+text(52,height-61,'→','font-size="26" fill="'+d.soft+'"')+text(249,height-61,d.button,'id="phone-control" font-size="22" font-weight="700" text-anchor="middle" fill="'+d.soft+'"')+'</g>');
+  }
   function draw(p,phase=0) {
     progress=limit(p);
     if(id==='digit-drift')paintDigits(progress);
     if(id==='glyph-forge')paintGlyph(progress);
-    if(id==='signal-bloom')paintWave(progress,phase);
+    if(id==='signal-bloom'){signalPhase=phase;paintWave(progress,phase);}
     if(id==='ink-trace')paintInk(progress);
     if(id==='notice-fan')paintFan(progress);
+    const action=byId('phone-control'),copy=byId('control-copy');
+    if(action&&copy)action.textContent=copy.textContent;
   }
   function describe() {
     const detail={
@@ -162,11 +188,14 @@
     if(id==='signal-bloom'){
       target=0;
       if(reduced.matches){stop();draw(0);byId('signal-state').textContent='已触发';result.textContent='合成信号已触发';quietPulse=setTimeout(()=>{draw(0);describe();},800);return;}
-      return animate(1610,t=>draw(Math.sin(Math.PI*t)**1.15,Math.PI*4*t)).then(describe);
+      const amplitude=progress,phase=signalPhase;
+      return animate(1610,t=>{const pulse=Math.sin(Math.PI*t)**1.15;
+        draw(amplitude*(1-t)+(1-amplitude)*pulse,phase+Math.PI*4*t);
+      }).then(describe);
     }
     const start=progress;target=target?0:1;const end=target;
     if(reduced.matches){stop();draw(end);describe();return;}
-    return animate(id==='ink-trace'?980:790,t=>draw(mix(start,end,t))).then(describe);
+    return animate(Math.max(105,(id==='ink-trace'?980:790)*Math.abs(end-start)),t=>draw(mix(start,end,t))).then(describe);
   }
   window.demoPlay=()=>{
     stop();target=0;draw(0);
@@ -179,8 +208,11 @@
   };
   function init() {
     stop();id=Object.hasOwn(scenes,location.hash.slice(1))?location.hash.slice(1):'digit-drift';
-    document.body.dataset.study=id;document.title=studyTitles[id];art.innerHTML=scenes[id]();target=0;draw(0);describe();
+    document.body.dataset.study=id;document.title=studyTitles[id];art.setAttribute('viewBox','0 0 480 320');art.innerHTML=scenes[id]();if(mobile())portraitArt();target=0;draw(0);describe();
   }
+  let width=innerWidth,height=innerHeight;
+  window.addEventListener('resize',()=>{if(width===innerWidth&&height===innerHeight)return;width=innerWidth;height=innerHeight;
+    const current=target;init();target=current;draw(current);describe();});
   button.addEventListener('click',activate);
   reduced.addEventListener('change',()=>{stop();draw(target);describe();});
   window.addEventListener('hashchange',init);

@@ -42,9 +42,9 @@
         const pane=body.querySelector('.cf-scroll'),scroll= pane?.scrollTop || 0;
         body.innerHTML=content();
         if(scroll && body.querySelector('.cf-scroll'))body.querySelector('.cf-scroll').scrollTop=scroll;
-        if(inBody){
+        if(inBody || old===page){
           const target=body.querySelector('[data-cf="'+(focusKey||prior||'')+'"]:not(:disabled)')
-            || body.querySelector('button:not(:disabled),input,textarea') || page;
+            || body.querySelector('button:not(:disabled),input,textarea,a[href]') || page;
           if(target===page)page.tabIndex=-1;
           target.focus({preventScroll:true});
         }
@@ -56,7 +56,10 @@
     };
     page.addEventListener('click',e=>{
       const b=e.target.closest('button[data-cf]');
-      if(b && page.contains(b) && !b.disabled)command(b.dataset.cf,api,b);
+      if(b && page.contains(b) && !b.disabled){
+        if(document.activeElement!==b)b.focus({preventScroll:true});
+        command(b.dataset.cf,api,b);
+      }
     },{signal:controller.signal});
     api.draw();
     return api;
@@ -125,6 +128,7 @@
     },{signal:ui.signal});
     function release(e){if(start===null||pointer!==e.pointerId)return;const commit=e.type==='pointerup'&&drag>=48;start=null;pointer=null;drag=0;if(commit)refresh();else ui.draw();}
     ui.page.addEventListener('pointerup',release,{signal:ui.signal});ui.page.addEventListener('pointercancel',release,{signal:ui.signal});
+    ui.page.addEventListener('lostpointercapture',release,{signal:ui.signal});
     return ()=>ui.dispose();
   }
 
@@ -154,6 +158,11 @@
       if(key==='new'){mode='form';ui.draw('name');}
       if(key==='reset'||key==='cancel'){mode='empty';title='';error='';ui.draw('new');}
     });
+    ui.page.addEventListener('keydown',e=>{
+      if(e.key==='Escape' && mode==='form'){
+        e.preventDefault();e.stopPropagation();mode='empty';title='';error='';ui.draw('new');
+      }
+    },{signal:ui.signal});
     ui.page.addEventListener('submit',e=>{
       e.preventDefault();title=new FormData(e.target).get('name').trim();
       if(!title){error='请输入素材集名称。';ui.draw('name');ui.tell(error);return;}
@@ -289,11 +298,75 @@
     return ()=>ui.dispose();
   }
 
+  function reviewBundle(root) {
+    const comments=[
+      ['乔安','河口镜头','请再留半秒的环境声。'],
+      ['陈澄','河口镜头','远景水纹已经对齐。'],
+      ['林禾','河口镜头','第二版可以送往调色。'],
+      ['乔安','河口镜头','字幕开头已校正。'],
+      ['云帆','河口镜头','新的声音样张已附上。']
+    ];
+    let count=1, expanded=false, receiving=false;
+    const read=new Set();
+    const unread=()=>count-read.size;
+    function draw(){
+      const newest=comments[count-1];
+      const head=heading('审片动态','今日 · 收件匣');
+      const card='<button class="cf-bundle" type="button" data-cf="expand" aria-expanded="'+expanded+'">'+
+        image(1)+'<span><small>河口镜头 · '+count+' 条消息</small><strong>'+newest[0]+'：'+newest[2]+'</strong></span><em>'+unread()+' 未读</em></button>';
+      const list=expanded?'<div class="cf-bundle-list">'+comments.slice(0,count).map(([sender,,msg],i)=>
+        '<article class="cf-bundle-row"><i aria-hidden="true">'+sender.slice(-1)+'</i><div><strong>'+sender+'</strong><p>'+msg+'</p></div>'+
+        (read.has(i)?'<small>已读</small>':button('read-'+i,'标已读','cf-sub','aria-label="将'+sender+'的第'+(i+1)+'条消息标为已读"'))+'</article>').reverse().join('')+'</div>':'';
+      return head+card+list+action(button('batch',receiving?'正在接收…':count===comments.length?'从首条重新体验':'接收一批消息','',receiving?'aria-disabled="true"':''),
+        expanded?button('fold','收起消息','cf-sub'):'');
+    }
+    const ui=studio(root,'审片收件匣',draw,key=>{
+      if(key==='expand'||key==='fold'){expanded=key==='expand'?!expanded:false;ui.draw('expand');return;}
+      if(key.startsWith('read-')){const index=Number(key.slice(5));read.add(index);
+        let next=-1;for(let j=count-1;j>=0;j--)if(!read.has(j)){next=j;break;}
+        ui.draw(next>=0?'read-'+next:'expand');ui.tell(unread()+' 条未读');return;}
+      if(key!=='batch'||receiving)return;
+      if(count===comments.length){count=1;expanded=false;read.clear();ui.draw('batch');return;}
+      const goal=Math.min(count+2,comments.length);receiving=true;ui.draw('batch');
+      function arrive(){count++;receiving=count<goal;ui.draw();if(receiving)ui.later(arrive,320);else ui.tell('同一镜头的消息已合并，'+unread()+' 条未读');}
+      ui.later(arrive,280);
+    });
+    return ()=>ui.dispose();
+  }
+
+  function versionConflict(root){
+    const fields=['集合时间','机位地点'];
+    const versions=[['18:10','东坡木栈桥'],['18:25','西侧登船口']];
+    let mode='notice',choice=[0,1],savedChoice=[0,1],result=null;
+    const pair=(title,v)=>'<article class="cf-version"><small>'+title+'</small><strong>'+v[0]+'</strong><span>'+v[1]+'</span></article>';
+    function draw(){
+      const head=heading('傍晚机位单','海岸组 · 文档');
+      if(mode==='done')return head+flag(result==='both'?'已保留两份带署名的版本。':'已生成合并版，来源版本保留。')+
+        '<div class="cf-version-grid">'+(result==='both'?pair('我的副本',versions[0])+pair('制片副本',versions[1]):pair('合并版 · v04',result))+'</div>'+
+        action(button('again','重新比较','cf-sub'));
+      if(mode==='notice')return head+'<div class="cf-conflict-cover">'+image(1)+'<span>SCENE 02 / 河口</span></div>'+
+        flag('两人同时改动了机位单，发现 2 处差异。','cf-warn')+
+        '<div class="cf-version-grid">'+pair('我的版本 · 17:22',versions[0])+pair('制片版 · 17:29',versions[1])+'</div>'+
+        action(button('review','比较两个版本'));
+      return head+'<div class="cf-merge">'+fields.map((field,i)=>'<fieldset><legend>'+field+'</legend><div>'+versions.map((v,j)=>
+        '<button class="cf-merge-option" type="button" data-cf="field-'+i+'-'+j+'" aria-pressed="'+(choice[i]===j)+'"><small>'+(j?'制片':'我的')+'</small><b>'+v[i]+'</b></button>').join('')+'</div></fieldset>').join('')+'</div>'+
+        flag('合并预览 · '+versions[choice[0]][0]+' / '+versions[choice[1]][1])+
+        action(button('merge','保存合并版'),button('both','保留两份','cf-sub'),button('cancel','取消比较','cf-sub'));
+    }
+    const ui=studio(root,'版本核对',draw,key=>{
+      if(key==='review'||key==='again'){choice=[...savedChoice];mode='compare';ui.draw('field-0-0');return;}
+      if(key==='cancel'){mode=result?'done':'notice';ui.draw(mode==='done'?'again':'review');return;}
+      if(key.startsWith('field-')){const [,field,source]=key.split('-');choice[Number(field)]=Number(source);ui.draw(key);return;}
+      if(key==='both'||key==='merge'){result=key==='both'?'both':[versions[choice[0]][0],versions[choice[1]][1]];savedChoice=[...choice];mode='done';ui.draw('again');ui.tell(key==='both'?'已保留两份版本':'合并版已保存');}
+    });
+    ui.page.addEventListener('keydown',e=>{if(e.key==='Escape'&&mode==='compare'){e.preventDefault();e.stopPropagation();mode=result?'done':'notice';ui.draw(mode==='done'?'again':'review');}},{signal:ui.signal});
+    return ()=>ui.dispose();
+  }
   window.componentDemos ??= {};
   Object.assign(window.componentDemos,{
     'asset-skeleton':skeleton,'export-progress':exportProgress,'inbox-refresh':refreshInbox,
     'paged-takes':pagination,'first-collection':collection,'optimistic-star':optimistic,
     'undo-dispatch':undoDispatch,'offline-draft':offlineDraft,'sync-handoff':syncHandoff,'batch-archive':batchArchive,
-    'upload-queue':uploadQueue,'stale-callsheet':staleCallsheet
+    'upload-queue':uploadQueue,'stale-callsheet':staleCallsheet,'review-bundle':reviewBundle,'version-conflict':versionConflict
   });
 })();

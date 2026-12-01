@@ -134,6 +134,10 @@
     {
       "label": "Android Developers · 跨尺寸视频显示",
       "url": "https://developer.android.com/media/media3/ui/compose-scaling"
+    },
+    {
+      "label": "YouTube · 按住加速与定位缩略图",
+      "url": "https://blog.youtube/news-and-events/youtube-new-features-2023/"
     }
   ],
   "cases": [
@@ -260,17 +264,32 @@
     {
       "id": "scrub",
       "group": "watch",
-      "title": "拖动播放进度",
+      "title": "拖动时预览本集画面",
       "intent": "细调位置时看得到将要跳到哪里。",
-      "gesture": "按住滑块，拖到目标秒数再松开。",
-      "motion": "拖动阶段跟手显示时间，松手后提交一次跳转。",
-      "android": "Slider 草稿位置与播放器进度独立，onValueChangeFinished 调用 seekTo。",
+      "gesture": "横拖进度条或播放器画面，观察目标秒数与对应剧照，松手跳转。",
+      "motion": "拖动只更新草稿时间和本集十二帧预览图，取消后回原位。",
+      "android": "CinemaPlaybackHud 用独立的 preview 暂存目标；CinemaScrubStrip 按时间从宿主提供的本集预览图集中裁切对应帧。",
       "edge": "时长未知和不可定位内容隐藏滑块。",
-      "source": "https://developer.android.com/reference/androidx/media3/common/Player",
-      "code": "skills/android-app-design/assets/cinema/Playback.kt",
+      "source": "https://blog.youtube/news-and-events/youtube-new-features-2023/",
+      "code": "skills/android-app-design/assets/cinema/CinemaPlaybackHud.kt",
       "entry": "watch",
       "preview": "live",
-      "anchor": "Slider(value = shown"
+      "anchor": "fun CinemaScrubStrip("
+    },
+    {
+      "id": "hold-speed",
+      "group": "watch",
+      "title": "按住临时加速",
+      "intent": "略过熟悉片段，保留之前选好的播放速度。",
+      "gesture": "播放时按住视频空白处约半秒，看到 2× 后松手；也可在倍速菜单选择固定速度。",
+      "motion": "长按确认后显示 2×，松手或离开画面立即恢复。进入拖动优先取消待定长按。",
+      "android": "detectTapGestures 识别长按，tryAwaitRelease 的 finally 恢复按住前的 Media3 播放速率。",
+      "edge": "暂停或锁屏时不启用；切集、失焦或手势被取消时清除临时状态。",
+      "source": "https://blog.youtube/news-and-events/youtube-new-features-2023/",
+      "code": "skills/android-app-design/assets/cinema/CinemaPlaybackHud.kt",
+      "entry": "watch",
+      "preview": "live",
+      "anchor": "onLongPress = {"
     },
     {
       "id": "nudge",

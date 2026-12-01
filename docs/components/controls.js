@@ -43,7 +43,10 @@
       stage.className = 'cc-stage cc-' + id;
       const body = document.createElement('div');
       body.className = 'cc-body';
-      stage.append(body);
+      const bar = document.createElement('header');
+      bar.className = 'cc-appbar';
+      bar.innerHTML = '<span>'+ico('book')+' 山野手帐</span><small>北岸旅行计划</small>';
+      stage.append(bar, body);
       root.replaceChildren(stage);
       const ctl = new AbortController();
       const on = (el, type, fn) => el.addEventListener(type, fn, { signal: ctl.signal });
@@ -78,7 +81,11 @@
     function open(last = false) {
       pop.hidden = false;
       trigger.setAttribute('aria-expanded', 'true');
-      (last ? pop.lastElementChild : pop.firstElementChild).focus();
+      const bounds = stage.getBoundingClientRect();
+      const anchor = trigger.getBoundingClientRect();
+      const needsBelow = anchor.top - bounds.top < pop.getBoundingClientRect().height + 8 && bounds.bottom - anchor.bottom > anchor.top - bounds.top;
+      pop.classList.toggle('cc-menu-below', needsBelow);
+      (last ? pop.lastElementChild : pop.firstElementChild).focus({preventScroll:true});
     }
     on(trigger, 'click', () => (pop.hidden ? open() : close()));
     on(trigger, 'keydown', (e) => {
@@ -99,6 +106,7 @@
         index = items.indexOf(document.activeElement);
       if (e.key === 'Escape') {
         e.preventDefault();
+        e.stopPropagation();
         close();
         return;
       }
@@ -1016,5 +1024,56 @@
       draw();
     });
     draw();
+  });
+  register('photo-proof',({stage,body,on,q})=>{
+    const grades=[['silver','银盐'],['amber','暖印'],['cool','青调']];
+    let saved='silver',draft=saved,pinned=false,held=false,pointer=null;
+    body.innerHTML='<div class="cc-proof-head">'+heading('北岸底片 / 06','河口校色')+'</div>'+
+      '<button class="cc-proof-image" type="button" aria-label="按住查看原片，松开恢复校色">'+poster(pics.delta)+'<span></span></button>'+
+      '<div class="cc-proof-tools"><div class="cc-proof-presets" role="group" aria-label="校色预设">'+grades.map(([id,label])=>action(id,'<i aria-hidden="true"></i>'+label,'cc-grade')).join('')+'</div>'+
+      '<p class="cc-proof-status" role="status"></p><div class="cc-proof-actions">'+action('compare','对照原片','cc-secondary','aria-pressed="false"')+action('save','保存校色')+'</div></div>';
+    const image=q('.cc-proof-image'),status=q('.cc-proof-status'),compare=q('[data-cc=compare]'),save=q('[data-cc=save]');
+    const name=id=>grades.find(g=>g[0]===id)[1];
+    function draw(){
+      const original=held||pinned;image.dataset.grade=original?'original':draft;
+      image.querySelector('span').textContent=original?'未调色 · 原片':name(draft)+' · 校样';
+      compare.setAttribute('aria-pressed',String(pinned));compare.textContent=pinned?'退出对照':'对照原片';
+      for(const b of body.querySelectorAll('.cc-grade'))b.setAttribute('aria-pressed',String(b.dataset.cc===draft));
+      save.disabled=draft===saved;
+      status.textContent=draft===saved?'已保存 · '+name(saved):'待保存 · '+name(draft);
+    }
+    function release(){pointer=null;held=false;draw();}
+    on(image,'pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;pointer=e.pointerId;image.setPointerCapture(pointer);held=true;draw();});
+    on(image,'pointermove',e=>{if(e.pointerId!==pointer)return;const r=image.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)release();});
+    for(const event of ['pointerup','pointercancel','lostpointercapture'])on(image,event,e=>{if(e.pointerId===pointer)release();});
+    on(image,'keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat){held=true;draw();}}});
+    on(image,'keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();release();}});
+    on(image,'blur',release);
+    on(stage,'keydown',e=>{if(e.key==='Escape'&&(held||pinned)){e.preventDefault();e.stopPropagation();pinned=false;release();}});
+    click(stage,on,k=>{if(k==='compare')pinned=!pinned;else if(k==='save'){saved=draft;pinned=false;q('[data-cc="'+draft+'"]').focus();}else if(grades.some(g=>g[0]===k)){draft=k;pinned=false;}draw();});draw();
+  });
+  register('guest-stepper',({stage,body,on,q})=>{
+    let adults=2,children=0,previous;
+    const limit=6,people=[['adult','成人','13 岁及以上'],['child','儿童','2–12 岁']];
+    body.innerHTML='<div class="cc-guest-ticket">'+heading('NORTH BAY FERRY / 乘船预约','北岸渡线')+
+      '<div class="cc-ferry"><span>西湾</span>'+ico('arrow')+'<span>海岬</span></div><div class="cc-seat-strip" aria-hidden="true"></div></div>'+
+      '<div class="cc-guest-in"><h4>乘客人数</h4>'+people.map(([id,label,desc])=>'<div class="cc-count-row"><div><b>'+label+'</b><small>'+desc+'</small></div><div class="cc-counter">'+action(id+'-minus','−','cc-count','aria-label="减少'+label+'"')+'<output aria-label="'+label+'数量"></output>'+action(id+'-plus','+','cc-count','aria-label="增加'+label+'"')+'</div></div>').join('')+'<p class="cc-count-status" role="status"></p>'+action('undo-count','撤销上次调整','cc-secondary')+'</div>';
+    function draw(focusKey){
+      const total=adults+children;
+      q('.cc-seat-strip').innerHTML=Array.from({length:limit},(_,i)=>'<i class="'+(i<adults?'cc-adult':i<total?'cc-child':'')+'"></i>').join('');
+      for(const [i,[id]] of people.entries()){
+        const count=i?children:adults,minus=q('[data-cc='+id+'-minus]'),plus=q('[data-cc='+id+'-plus]');
+        minus.disabled=count<=(i?0:1);plus.disabled=total>=limit;minus.nextElementSibling.textContent=String(count);
+        if(focusKey===id+'-minus'&&minus.disabled)plus.focus();if(focusKey===id+'-plus'&&plus.disabled)minus.focus();
+      }
+      q('.cc-count-status').textContent=total+' 位乘客 · 余 '+(limit-total)+' 个名额';
+      q('[data-cc=undo-count]').disabled=!previous;
+    }
+    click(stage,on,k=>{if(k==='undo-count'){if(!previous)return;[adults,children]=previous;previous=null;draw();q('[data-cc=adult-plus]:not(:disabled), [data-cc=adult-minus]:not(:disabled)').focus();return;}
+      const [who,op]=k.split('-');if(!['adult','child'].includes(who))return;
+      const grow=op==='plus',count=who==='adult'?adults:children;
+      if(grow?adults+children>=limit:count<=(who==='adult'?1:0))return;
+      previous=[adults,children];if(who==='adult')adults+=grow?1:-1;else children+=grow?1:-1;draw(k);
+    });draw();
   });
 })();

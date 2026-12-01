@@ -178,5 +178,35 @@
     "sourceUrl": "https://support.google.com/maps/answer/6291838?hl=en",
     "code": "skills/android-app-design/assets/components/feedback/StaleCallsheet.kt",
     "anchor": "StaleCallsheet"
+  },
+  {
+    "id": "review-bundle",
+    "title": "同主题提醒合并",
+    "group": "feedback",
+    "family": "反馈",
+    "context": "河口镜头的审片意见分批到达，同一主题共用一张通知卡。",
+    "action": "接收一批两条消息，展开后逐条标为已读，再收起核对未读数。",
+    "motion": "新消息更新顶层摘要和计数；展开后按最新优先显示。读一条就移动到下一条未读。",
+    "pairing": "高频协作消息按主题聚合；保留具体发送者，以及无需处理其他消息的单条操作。",
+    "android": "按主题及消息 ID 保存读状态，新增消息只扩展既有组，离开时自动取消模拟来信。",
+    "sourceTitle": "iPhone · 展开与收起分组通知",
+    "sourceUrl": "https://support.apple.com/en-lamr/guide/iphone/iph6534c01bc/27/ios/27",
+    "code": "skills/android-app-design/assets/components/feedback/ReviewBundle.kt",
+    "anchor": "ReviewBundle"
+  },
+  {
+    "id": "version-conflict",
+    "title": "冲突副本逐项核对",
+    "group": "feedback",
+    "family": "错误与恢复",
+    "context": "机位单的集合时间和地点分别被两人改动。",
+    "action": "比较两个副本，逐字段选值并保存合并版；也可保留两份，或取消本次比较。",
+    "motion": "先标明差异的份数，再并列两个来源。结果摘要即时映射当前选择，确认后才生成版本。",
+    "pairing": "重要文档优先保住双方修改，给能判断内容的人明确的来源和决定权。",
+    "android": "基于两份不可变来源构建草稿，取消还原旧结果；合并版与保留两份分别形成可观察的输出。",
+    "sourceTitle": "Dropbox · 冲突副本与人工合并",
+    "sourceUrl": "https://help.dropbox.com/organize/conflicted-copy",
+    "code": "skills/android-app-design/assets/components/feedback/VersionConflict.kt",
+    "anchor": "VersionConflict"
   }
 ]

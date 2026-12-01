@@ -3,7 +3,6 @@
   const player=document.getElementById('player'), screen=document.getElementById('screen');
   const video=document.getElementById('video'), feedback=document.getElementById('hud-feedback');
   const lock=player.querySelector('.display-lock'), seek=document.getElementById('seek');
-  const fmt=s=>Math.floor(Math.max(0,s)/60).toString().padStart(2,'0')+':'+Math.floor(Math.max(0,s)%60).toString().padStart(2,'0');
   const emit=(name,value)=>player.dispatchEvent(new CustomEvent(name,{detail:value}));
   const reportGesture=()=>player.dispatchEvent(new Event('cinema-gesture',{bubbles:true}));
   const caption=document.createElement('div'), words=document.createElement('span');
@@ -11,6 +10,7 @@
   caption.append(words);screen.append(caption);
   let locked=false, filled=false, gesture=null, lastTap=null;
   let idleTimer, singleTimer, feedbackTimer, keyFocus=false;
+  let holdTimer, previousRate=null;
   const lockedParts=[player.querySelector('.hud-center'),player.querySelector('.transport'),player.querySelector('.display-toolbar'),document.getElementById('views')];
 
   function hideHUD() {
@@ -29,6 +29,12 @@
     if(!hold)feedbackTimer=setTimeout(dismissFeedback,720);
   }
   function resetGesture() {
+    clearTimeout(holdTimer);
+    if(previousRate!==null){
+      if(video.playbackRate===2) video.playbackRate=previousRate;
+      previousRate=null;
+      dismissFeedback();
+    }
     clearTimeout(singleTimer);lastTap=null;
     if(gesture?.drag){emit('cinemacancel');dismissFeedback();}
     gesture=null;player.removeAttribute('data-dragging');
@@ -86,6 +92,14 @@
     if(player.classList.contains('mini'))return;
     const rect=screen.getBoundingClientRect();
     gesture={id:e.pointerId,x:e.clientX,y:e.clientY,rect,start:video.currentTime||0,target:0,drag:false};
+    if(!video.paused && !video.ended){
+      holdTimer=setTimeout(()=>{
+        if(!gesture || gesture.drag || video.paused)return;
+        clearTimeout(singleTimer);lastTap=null;
+        previousRate=video.playbackRate;video.playbackRate=2;
+        showFeedback('2× · 松手恢复','center',true);reportGesture();
+      },420);
+    }
     screen.setPointerCapture(e.pointerId);
     clearTimeout(idleTimer);
   });
@@ -95,6 +109,8 @@
       return;
     }
     const g=gesture, dx=e.clientX-g.x,dy=e.clientY-g.y;
+    if(previousRate!==null)return;
+    if(Math.abs(dx)>8 || Math.abs(dy)>8)clearTimeout(holdTimer);
     if(!g.drag && Math.abs(dy)>12 && Math.abs(dy)>Math.abs(dx)){resetGesture();wake();return;}
     if(!g.drag && Math.abs(dx)>9 && Math.abs(dx)>1.2*Math.abs(dy) && Number.isFinite(video.duration) && !seek.disabled){
       g.drag=true;clearTimeout(singleTimer);lastTap=null;wake(false);player.setAttribute('data-dragging','');
@@ -102,18 +118,23 @@
     if(!g.drag)return;
     g.target=Math.max(0,Math.min(video.duration,g.start+dx/g.rect.width*video.duration));
     emit('cinemapreview',g.target);
-    const delta=Math.round(g.target-g.start);
-    showFeedback(fmt(g.target)+'  ·  '+(delta>=0?'+':'−')+Math.abs(delta)+' 秒','center',true);
   });
   screen.addEventListener('pointerup',e=>{
     const g=gesture;
     if(!g||g.id!==e.pointerId)return;
+    clearTimeout(holdTimer);
+    if(previousRate!==null){resetGesture();wake();return;}
     gesture=null;player.removeAttribute('data-dragging');
     if(screen.hasPointerCapture(e.pointerId))screen.releasePointerCapture(e.pointerId);
     if(g.drag){emit('cinemaseek',g.target);reportGesture();dismissFeedback();wake();return;}
     tap(e.clientX-g.rect.left,g.rect.width);
   });
   screen.addEventListener('pointercancel',()=>{resetGesture();wake();});
+  screen.addEventListener('lostpointercapture',()=>{if(gesture){resetGesture();wake();}});
+  screen.addEventListener('contextmenu',e=>{if(isCanvas(e))e.preventDefault();});
+  window.addEventListener('blur',resetGesture);
+  video.addEventListener('pause',()=>{if(previousRate!==null)resetGesture();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)resetGesture();});
   video.addEventListener('click',()=>{if(player.classList.contains('mini'))player.querySelector('[data-action=restore]').click();});
   player.addEventListener('cinemaepisode',()=>{resetGesture();dismissFeedback();setLocked(false);wake();});
   player.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))keyFocus=true;wake();});

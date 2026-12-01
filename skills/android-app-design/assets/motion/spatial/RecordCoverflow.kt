@@ -3,9 +3,9 @@ package design.samples.motion.spatial
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -51,13 +51,32 @@ fun RecordCoverflow(
         val spacing = maxWidth * .31f
         val sleeveSize = maxWidth * .36f
         val spacingPx = with(LocalDensity.current) { spacing.toPx() }
-        val drag = rememberDraggableState { delta ->
-            position = (position - delta / spacingPx.coerceAtLeast(1f)).coerceIn(0f, last)
-        }
-        Box(Modifier.fillMaxSize().draggable(
-            drag, Orientation.Horizontal, onDragStarted = { settling?.cancel() },
-            onDragStopped = { settle(position.roundToInt()) }
-        ), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().pointerInput(titles, spacingPx) {
+            val tracker = VelocityTracker()
+            var startIndex = 0
+            var lastTime = 0L
+            detectHorizontalDragGestures(
+                onDragStart = {
+                    settling?.cancel()
+                    startIndex = position.roundToInt()
+                    tracker.resetTracking()
+                    lastTime = 0L
+                },
+                onHorizontalDrag = { change, dx ->
+                    change.consume()
+                    lastTime = change.uptimeMillis
+                    tracker.addPosition(lastTime, change.position)
+                    position = (position - dx / spacingPx.coerceAtLeast(1f)).coerceIn(0f, last)
+                },
+                onDragEnd = {
+                    val velocity = if (android.os.SystemClock.uptimeMillis() - lastTime < 90)
+                        tracker.calculateVelocity().x else 0f
+                    val projection = (-velocity * .115f / spacingPx.coerceAtLeast(1f)).coerceIn(-.48f, .48f)
+                    settle((position + projection).roundToInt())
+                },
+                onDragCancel = { settle(startIndex) }
+            )
+        }, contentAlignment = Alignment.Center) {
             titles.forEachIndexed { i, title ->
                 val distance = i - position
                 Box(
