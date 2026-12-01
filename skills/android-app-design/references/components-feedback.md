@@ -22,7 +22,7 @@
 - 搭配：适合总量可知的导出、下载。失败原因紧邻进度，取消后归零。
 - Android：LinearProgressIndicator 读取完成数和总量。退出组合会取消 LaunchedEffect 内的演示任务。
 
-[查看预览](https://forxd.github.io/android-app-design/components/#export-progress) · [Adobe Spectrum · Progress bar](https://spectrum.adobe.com/page/progress-bar/) · [ExportProgress](../assets/components/feedback/ExportProgress.kt)
+[查看预览](https://forxd.github.io/android-app-design/components/#export-progress) · [Adobe Spectrum · Progress bar](https://react-spectrum.adobe.com/v3/ProgressBar.html) · [ExportProgress](../assets/components/feedback/ExportProgress.kt)
 
 ## 下拉收取新消息
 

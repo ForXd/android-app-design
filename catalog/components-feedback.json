@@ -24,7 +24,7 @@
     "pairing": "适合总量可知的导出、下载。失败原因紧邻进度，取消后归零。",
     "android": "LinearProgressIndicator 读取完成数和总量。退出组合会取消 LaunchedEffect 内的演示任务。",
     "sourceTitle": "Adobe Spectrum · Progress bar",
-    "sourceUrl": "https://spectrum.adobe.com/page/progress-bar/",
+    "sourceUrl": "https://react-spectrum.adobe.com/v3/ProgressBar.html",
     "anchor": "ExportProgress",
     "group": "feedback",
     "code": "skills/android-app-design/assets/components/feedback/ExportProgress.kt"
