@@ -42,6 +42,18 @@
     const target=new URL(routes[Object.hasOwn(routes,id)?id:"cinema"],base);
     outer.searchParams.delete("demo");
     target.search=outer.search;target.hash=outer.hash;
+    const back=document.getElementById("standalone-return");
+    const example=target.searchParams.get("example");
+    let path="handbook.html#journey", label="影视全流程";
+    if (id?.startsWith("motion-") && Object.hasOwn(routes,id)) {
+      path=/^#[a-z0-9-]+$/.test(target.hash)?"index.html#motion/"+target.hash.slice(1):"index.html#works";
+      label="动效观察室";
+    } else if (id==="cinema" && example && /^[a-z0-9-]+$/.test(example)) {
+      path="handbook.html#scene/cinema/"+example;label="影视案例";
+    } else if (["services","audio","reader"].includes(id)) {
+      path="handbook.html#scene/"+(id==="services"?"cinema":id);label="场景手册";
+    }
+    back.href=new URL(path,base).href;back.lastElementChild.textContent="返回"+label;
     document.getElementById("standalone-controls").innerHTML=window.phoneOrientationControl();
     const holder=document.getElementById("standalone-device");
     holder.innerHTML=window.phonePreview('<iframe title="App 交互预览" allow="picture-in-picture; fullscreen" allowfullscreen></iframe>');

@@ -1,22 +1,101 @@
 <!doctype html>
-<html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#121413">
-<meta name="description" content="对照真实产品的导航、表单、反馈和布局设计，操作组件，查看 Compose 源码和搭配规则。"><title>组件图鉴 · Motion Atlas</title>
-<link rel="icon" href="../mark.svg"><link rel="stylesheet" href="../site.css"><link rel="stylesheet" href="library.css"><link rel="stylesheet" href="navigation.css"><link rel="stylesheet" href="controls.css"><link rel="stylesheet" href="feedback.css"><link rel="stylesheet" href="content.css">
-<link rel="stylesheet" href="../device-preview.css"><script defer src="../device-preview.js"></script>
-<script defer src="../site-shell.js"></script><script defer src="catalog.js"></script><script defer src="navigation.js"></script><script defer src="controls.js"></script><script defer src="feedback.js"></script><script defer src="content.js"></script><script defer src="library.js"></script>
-</head><body class="atlas-site component-site">
-<a class="lib-skip skip" href="#main">跳到组件</a>
-<header class="site-bar" data-site-header="components"><a href="../">Motion Atlas</a></header>
-<main class="wrap" id="main" tabindex="-1"><section class="lib-intro"><div><h1>组件图鉴<sup id="lib-count"></sup></h1></div><p>同一个任务，可以怎样交互？<br>试用组件，对照真实产品，再查看 Android 实现。</p></section>
-<nav id="lib-groups" class="lib-groups" aria-label="按组件类别浏览"></nav>
-<div class="lib-layout"><aside class="lib-directory" aria-label="查找组件"><label class="lib-search"><span aria-hidden="true">⌕</span><input type="search" id="lib-search" placeholder="搜索全部组件" aria-label="搜索全部组件"></label>
-<div class="lib-dir-meta"><h2 id="dir-name">本组案例</h2><span id="dir-count" role="status"></span></div>
-<nav id="lib-links" aria-labelledby="dir-name"></nav><select id="lib-mobile-list" aria-label="选择一个组件"></select>
-</aside><article class="lib-detail" data-device-host aria-labelledby="lib-title"><header class="lib-heading"><div><p class="lib-family" id="lib-family"></p><h2 id="lib-title" tabindex="-1"></h2></div><div class="lib-heading-actions"><span id="lib-orientation"></span><button type="button" id="lib-code">查看 Kotlin <span aria-hidden="true">↗</span></button></div></header>
-<p id="lib-context"></p><div class="lib-bench"><div class="lib-stage device-plinth" id="lib-phone"></div><div class="lib-inspector">
-<div class="lib-instruction"><h3>试一试</h3><p id="lib-action"></p><button type="button" id="lib-reset">重新体验 ↻</button></div>
-<div class="lib-spec"><section><h3>动效与状态</h3><p id="lib-motion"></p></section><section><h3>推荐搭配</h3><p id="lib-pairing"></p></section><section><h3>Android 实现</h3><p id="lib-android"></p></section><section><h3>产品参考</h3><a id="lib-source" target="_blank" rel="noopener"></a></section></div>
-</div></div></article></div><noscript>启用 JavaScript 可操作组件。<a href="../android-app-design.zip">也可下载包含所有示例的 Skill</a>。</noscript></main>
-<footer class="site-foot" data-site-footer><a href="../">Motion Atlas</a></footer>
-<dialog id="lib-dialog" aria-labelledby="code-title"><header><div><small>Jetpack Compose</small><h2 id="code-title"></h2></div><button type="button" id="code-close" aria-label="关闭源码">×</button></header><div class="lib-codebar"><a id="code-online" target="_blank" rel="noopener">在 GitHub 查看 ↗</a><button type="button" id="code-copy">复制文件</button></div><pre tabindex="0" aria-label="Kotlin 源码"><code id="code-body"></code></pre></dialog></body></html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#141615">
+  <meta name="description" content="按任务查找 Android 组件。在手机预览中试用交互，查看真实产品参考和 Kotlin 示例。">
+  <title>组件图鉴 · Motion Atlas</title>
+  <link rel="icon" href="../mark.svg">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="library.css">
+  <link rel="stylesheet" href="navigation.css">
+  <link rel="stylesheet" href="controls.css">
+  <link rel="stylesheet" href="feedback.css">
+  <link rel="stylesheet" href="content.css">
+  <link rel="stylesheet" href="../device-preview.css">
+  <script defer src="../device-preview.js"></script>
+  <script defer src="../site-shell.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="navigation.js"></script>
+  <script defer src="controls.js"></script>
+  <script defer src="feedback.js"></script>
+  <script defer src="content.js"></script>
+  <script defer src="library.js"></script>
+</head>
+<body class="atlas-site component-site">
+  <a class="lib-skip" href="#main">跳到组件</a>
+  <header class="site-bar" data-site-header="components"><a href="../">Motion Atlas</a></header>
+  <main class="wrap" id="main" tabindex="-1">
+    <header class="lib-intro">
+      <div class="lib-masthead"><h1>组件图鉴</h1><span class="lib-total"><b id="lib-count"></b> 个案例</span></div>
+      <p>在手机上试用交互，<br>对照产品参考与 Kotlin 实现。</p>
+      <button id="lib-open-directory" hidden aria-haspopup="dialog" aria-controls="lib-browse-dialog" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.3"/><path d="m15 15 5 5"/></svg>查找案例
+      </button>
+    </header>
+    <nav id="lib-groups" class="lib-groups" aria-label="组件类别"></nav>
+    <div class="lib-layout">
+      <div id="lib-directory-dock">
+        <aside id="lib-directory" class="lib-directory" aria-label="组件目录">
+          <div class="lib-directory-head">
+            <div class="lib-dir-meta"><h2 id="dir-name">组件目录</h2><span id="dir-count" role="status"></span><button type="button" id="lib-scope" aria-pressed="false">浏览全部</button></div>
+            <label class="lib-search" for="lib-search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.3"/><path d="m15 15 5 5"/></svg>
+              <input type="text" role="searchbox" inputmode="search" enterkeyhint="search" id="lib-search" placeholder="搜索组件、产品或用途" aria-label="搜索全部组件" autocomplete="off" spellcheck="false">
+            </label>
+            <button type="button" id="lib-clear" hidden aria-label="清除组件搜索">×</button>
+          </div>
+          <nav id="lib-links" aria-label="选择案例"></nav>
+        </aside>
+      </div>
+      <article class="lib-detail" data-device-host aria-labelledby="lib-title">
+        <header class="lib-heading">
+          <div class="lib-case-line"><p class="lib-family" id="lib-family"></p>
+            <nav class="lib-pager" aria-label="相邻案例">
+              <a id="lib-prev" aria-label="上一个案例"><span aria-hidden="true">←</span></a>
+              <span id="lib-position" aria-label="案例位置"></span>
+              <a id="lib-next" aria-label="下一个案例"><span aria-hidden="true">→</span></a>
+            </nav>
+          </div>
+          <h2 id="lib-title" tabindex="-1"></h2>
+          <p id="lib-context"></p>
+          <button type="button" id="lib-code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/></svg>查看 Kotlin</button>
+        </header>
+        <section class="lib-stage" aria-labelledby="lib-stage-title">
+          <header class="lib-stage-controls">
+            <h3 id="lib-stage-title">交互预览</h3>
+            <span id="lib-orientation"></span>
+            <button type="button" id="lib-reset" title="重置当前案例">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 .4 5M4 4v6h6"/></svg><span>重置</span>
+            </button>
+          </header>
+          <div id="lib-phone" class="device-plinth"></div>
+        </section>
+        <div class="lib-inspector">
+          <section class="lib-instruction"><h3>试一试</h3><p id="lib-action"></p></section>
+          <div class="lib-spec">
+            <section id="lib-mobile-context"><h3>适用场景</h3><p></p></section>
+            <section><h3>动效与状态</h3><p id="lib-motion"></p></section>
+            <section><h3>推荐搭配</h3><p id="lib-pairing"></p></section>
+            <section><h3>Android 实现</h3><p id="lib-android"></p></section>
+            <section><h3>产品参考</h3><a id="lib-source" target="_blank" rel="noopener"></a></section>
+          </div>
+        </div>
+      </article>
+    </div>
+    <noscript>启用 JavaScript 可操作组件。<a href="../android-app-design.zip">下载包含示例的 Skill</a>。</noscript>
+  </main>
+  <footer class="site-foot" data-site-footer><a href="../">Motion Atlas</a></footer>
+  <dialog id="lib-browse-dialog" class="lib-dialog" closedby="any" aria-labelledby="browse-title">
+    <header class="lib-modal-head"><h2 id="browse-title" tabindex="-1" autofocus>查找案例</h2><button type="button" id="browse-close" aria-label="关闭目录">×</button></header>
+    <div id="lib-browse-body"></div>
+  </dialog>
+  <dialog id="lib-dialog" class="lib-dialog" closedby="any" aria-labelledby="code-title">
+    <header class="lib-modal-head"><div><small>Jetpack Compose</small><h2 id="code-title"></h2></div><button type="button" id="code-close" aria-label="关闭源码" autofocus>×</button></header>
+    <div class="lib-codebar"><a id="code-online" target="_blank" rel="noopener">在 GitHub 查看 ↗</a><button type="button" id="code-copy">复制文件</button></div>
+    <pre tabindex="0" aria-label="Kotlin 源码"><code id="code-body"></code></pre>
+  </dialog>
+</body>
+</html>

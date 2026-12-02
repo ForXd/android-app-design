@@ -7,8 +7,8 @@ import sys
 import zipfile
 from pathlib import Path
 
-from motion_catalog import build as build_motion
-from components_catalog import build as build_components
+from motion_catalog import GROUPS as MOTION_GROUPS, build as build_motion
+from components_catalog import GROUPS as COMPONENT_GROUPS, build as build_components
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills/android-app-design"
@@ -71,6 +71,35 @@ def skill_zip():
     return stream.getvalue()
 
 
+def search_index(foundations):
+    """Keep the site-wide finder independent of preview code and Kotlin sources."""
+    rows = []
+    catalog = ROOT / "catalog"
+    for group, label in COMPONENT_GROUPS.items():
+        for item in json.loads((catalog / f"components-{group}.json").read_text()):
+            rows.append([item["title"], f"组件 · {label}", "components/#" + item["id"],
+                         " ".join(item[key] for key in ("family", "sourceTitle", "anchor", "context"))])
+    for group, label in MOTION_GROUPS.items():
+        for item in json.loads((catalog / f"motion-{group}.json").read_text()):
+            rows.append([item["title"], f"动效 · {label}", "index.html#motion/" + item["id"],
+                         " ".join(item[key] for key in ("en", "author", "sourceTitle", "instruction"))])
+    for scene_id in SCENES:
+        scene = json.loads((catalog / f"{scene_id}.json").read_text())
+        groups = {g["id"]: g["title"] for g in scene["groups"]}
+        for item in scene["cases"]:
+            rows.append([item["title"], f"场景 · {scene['name']}", f"handbook.html#scene/{scene_id}/{item['id']}",
+                         " ".join([groups[item["group"]], item["intent"], item["gesture"], item.get("anchor", "")])])
+    for key, item in foundations["patterns"].items():
+        rows.append([item["name"], "基础动效 · " + item["group"], f"interactions/foundations.html#library/{key}/0",
+                     " ".join(item[k] for k in ("en", "fn", "trigger", "desc"))])
+    for key, item in foundations["recipes"].items():
+        rows.append([item["name"], "App 类型搭配", "interactions/foundations.html#recipes/" + key,
+                     item["title"] + " " + item["summary"]])
+    assert len({row[2] for row in rows}) == len(rows)
+    data = json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
+    return ("window.atlasSearchIndex=" + data + ";\n").encode()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify committed output is current")
@@ -91,6 +120,10 @@ def main():
     emit(SKILL / "references/motion-studies.md", reference)
     emit(DOCS / "motion/catalog.js", library)
     emit(DOCS / "atlas-data.js", site_payload())
+    foundations = json.loads((ROOT / "catalog/foundations.json").read_text())
+    foundation_data = json.dumps(foundations, ensure_ascii=False, separators=(",", ":"))
+    emit(DOCS / "interactions/foundations-data.js", ("window.foundationLibrary=" + foundation_data + ";\n").encode())
+    emit(DOCS / "search-index.js", search_index(foundations))
     emit(DOCS / "android-app-design.zip", skill_zip())
 
 

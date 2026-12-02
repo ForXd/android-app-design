@@ -24,6 +24,7 @@
   const sceneLinks={"contact-zoom":["影视 · 选片到详情","handbook.html#scene/cinema/browse"],"crate-order":["播客 · 播放队列","scenes/audio/#queue"],"ink-trace":["阅读 · 正文查找","scenes/reader/#search"]};
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
   let previews=!reduced.matches, filter="all", appType="", query="", playing=null, observer=null, oldScroll=0, view="", current=null, restoreFocus="";
+  let announce;
   function stop(){if(playing){playing.pause();playing=null}}
   function start(video,repeat){
     if(!video||!previews||document.hidden)return;
@@ -31,64 +32,121 @@
     if(!video.src)video.src=video.dataset.clip;
     video.loop=repeat;video.play().catch(()=>{});
   }
-  function card(c){
-    const media='<video playsinline muted preload="none" tabindex="-1" aria-hidden="true" poster="'+poster(c)+'" data-clip="'+clip(c)+'"></video>';
-    return '<article class="card" data-study="'+esc(c.id)+'"><a class="study-link" href="'+detail(c)+'"><div class="artwork" data-group="'+esc(category(c))+'">'+window.phonePreview(media,{compact:true})+'<span class="corner">'+ic("play")+'</span></div><h2>'+esc(c.title)+'</h2></a><div class="card-caption"><a class="byline" aria-label="观看原作：'+esc(c.sourceTitle)+'" href="'+esc(c.sourceUrl)+'" rel="noopener" target="_blank">'+esc(c.author)+' · '+esc(c.sourceTitle)+' ↗</a><span class="case-num">'+esc(groupNames[category(c)])+'</span></div></article>';
+  function card(c) {
+    const media = '<video playsinline muted preload="none" tabindex="-1" aria-hidden="true" poster="'+poster(c)+'" data-clip="'+clip(c)+'"></video>';
+    return `<article class="card" data-study="${esc(c.id)}">
+      <a class="study-link" href="${detail(c)}">
+        <div class="card-heading"><h3>${esc(c.title)}</h3><span>${esc(groupNames[category(c)])}</span></div>
+        <div class="artwork" data-group="${esc(category(c))}">
+          ${window.phonePreview(media,{compact:true})}
+          <span class="corner" aria-hidden="true">${ic("play")}</span>
+        </div>
+      </a>
+      <div class="card-caption"><a class="byline" href="${esc(c.sourceUrl)}" rel="noopener" target="_blank" title="${esc(c.sourceTitle)}">原作 · ${esc(c.author)} <span aria-hidden="true">↗</span></a></div>
+    </article>`;
   }
-  function bindCards(autostart=false){
+  function bindCards() {
     observer?.disconnect();
-    const nodes=[...main.querySelectorAll(".card")];
-    nodes.forEach(a=>{
-      const video=a.querySelector("video");
+    const cards = [...main.querySelectorAll(".card")];
+    for (const node of cards) {
+      const video=node.querySelector("video"),link=node.querySelector(".study-link");
       const play=()=>start(video,true);
       const pause=()=>{if(playing===video)stop()};
-      a.addEventListener("pointerenter",e=>{if(e.pointerType!=="touch")play()});
-      a.addEventListener("pointerleave",pause);
-      a.querySelector(".study-link").onfocus=play;a.querySelector(".study-link").onblur=pause;
-      a.onclick=()=>{if(view==="gallery"){oldScroll=scrollY;restoreFocus=a.dataset.study}};
-    });
-    if("IntersectionObserver" in window){
-      observer=new IntersectionObserver(entries=>{
-        for(const e of entries){if(!e.isIntersecting&&e.target===playing)stop()}
-      });nodes.forEach(a=>observer.observe(a.querySelector("video")));
+      link.addEventListener("pointerenter",e=>{if(e.pointerType!=="touch")play()});
+      link.addEventListener("pointerleave",pause);
+      link.onfocus=play;link.onblur=pause;
+      link.onclick=()=>{if(view==="gallery"){oldScroll=scrollY;restoreFocus=node.dataset.study}};
     }
-    if(autostart && nodes[0])start(nodes[0].querySelector("video"),false)
+    if ("IntersectionObserver" in window) {
+      observer=new IntersectionObserver(entries=>{
+        for(const e of entries)if(!e.isIntersecting&&e.target===playing)stop();
+      });
+      cards.forEach(node=>observer.observe(node.querySelector("video")));
+    }
   }
-  function buttonState(){
-    const button=document.getElementById("motion-toggle");if(!button)return;
-    button.setAttribute("aria-pressed",String(previews));button.innerHTML=ic(previews?"pause":"play")+(previews?"暂停预览":"播放预览")
+  function buttonState() {
+    const button=document.getElementById("motion-toggle");
+    if(!button)return;
+    button.setAttribute("aria-pressed",String(previews));
+    button.innerHTML=ic(previews?"pause":"play")+"<span>动态预览</span>";
+    button.title=previews?"关闭列表动态预览":"开启列表动态预览";
   }
-  function drawGrid(auto=false){
-    stop();const recipe=recipes[appType];const filtered=items.filter(c=>(!recipe || recipe[1].includes(c.id))&&(filter==="all"||category(c)===filter)&&(!query||[c.title,c.en,c.sourceTitle,c.author,c.instruction,c.adaptation,groupNames[category(c)]].join(" ").toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())));
+  function drawGrid() {
+    stop();
+    const recipe=recipes[appType], needle=query.trim().toLocaleLowerCase();
+    const filtered=items.filter(c=>
+      (!recipe||recipe[1].includes(c.id))&&(filter==="all"||category(c)===filter)&&
+      (!needle||[c.title,c.en,c.sourceTitle,c.author,c.instruction,c.adaptation,groupNames[category(c)]].join(" ").toLocaleLowerCase().includes(needle))
+    );
     if(recipe)filtered.sort((a,b)=>recipe[1].indexOf(a.id)-recipe[1].indexOf(b.id));
-    const tip=document.getElementById("recipe-tip");tip.hidden=!recipe;if(recipe)tip.textContent=recipe[0]+" · "+recipe[2];
-    const grid=document.getElementById("cards");grid.classList.toggle("featured",filter==="all"&&!appType&&!query);
-    grid.innerHTML=filtered.length?filtered.map(card).join(""):'<p class="empty">没有找到匹配的动效。换个关键词，或切换到全部作品。</p>';
+    const tip=document.getElementById("recipe-tip");
+    tip.hidden=!recipe;
+    if(recipe)tip.textContent=recipe[0]+" · "+recipe[2];
+    const grid=document.getElementById("cards");
+    grid.innerHTML=filtered.length?filtered.map(card).join(""):'<div class="empty"><h3>没有匹配的作品</h3><p>试试其他关键词，或清除当前筛选。</p><button type="button" data-reset>清除筛选</button></div>';
     document.getElementById("matches").textContent=filtered.length+" 个作品";
+    clearTimeout(announce);
+    announce=setTimeout(()=>{const region=document.getElementById("filter-announcement");if(region)region.textContent="找到 "+filtered.length+" 个作品";},260);
     const componentSearch=document.getElementById("component-search");
-    componentSearch.hidden=!query.trim();
+    componentSearch.hidden=!needle;
     componentSearch.href="components/?q="+encodeURIComponent(query.trim());
-    componentSearch.textContent="在组件图鉴中查找「"+query.trim()+"」 →";
+    componentSearch.textContent="在组件图鉴中查找「"+query.trim()+"」 ↗";
     document.querySelectorAll("[data-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.filter===filter)));
-    bindCards(auto)
+    const reset=document.getElementById("clear-filter");
+    reset.hidden=!filtered.length||(!needle&&!recipe&&filter==="all");
+    const resetAll=()=>{
+      filter="all";appType="";query="";
+      document.getElementById("app-type").value="";
+      document.getElementById("study-search").value="";
+      drawGrid();document.getElementById("study-search").focus({preventScroll:true});
+    };
+    reset.onclick=resetAll;
+    grid.querySelector("[data-reset]")?.addEventListener("click",resetAll);
+    bindCards();
   }
-  function gallery(returning){
+  function focusWorks() {
+    const heading=document.getElementById("works");
+    if(!heading)return;
+    heading.focus({preventScroll:true});
+    heading.scrollIntoView({block:"start",behavior:"instant"});
+  }
+  function gallery(returning) {
     view="gallery";current=null;document.title="动效观察室 · Motion Atlas";
-    main.innerHTML='<section class="intro"><div><h1>动效观察室<sup aria-label="'+items.length+' 个作品">'+String(items.length).padStart(2,"0")+'</sup></h1></div><p>从 Things、Procreate 和 Arc 的交互原作出发。<br><a class="gallery-components" href="components/">按组件找导航、输入、加载与布局 →</a></p></section><section aria-label="动效作品"><div class="filterbar"><div class="filters" aria-label="按动作分类">'+Object.entries({all:"全部作品",...groupNames}).map(([k,v])=>'<button type="button" data-filter="'+k+'">'+v+'</button>').join("")+'</div><div class="filter-actions"><select id="app-type" aria-label="按 App 类型查看推荐搭配"><option value="">适用 App</option>'+Object.entries(recipes).map(([key,value])=>'<option value="'+key+'">'+value[0]+'</option>').join("")+'</select><label class="find">'+ic("search")+'<input type="search" aria-label="搜索作品或作者" placeholder="搜索作品或作者"></label><button type="button" id="motion-toggle" class="motion-toggle"></button></div></div><p id="recipe-tip" class="recipe-tip" hidden></p><span id="matches" class="sr" role="status"></span><div id="cards" class="grid"></div></section>';
-    const featuredScene=document.getElementById("cinema-feature").content.cloneNode(true);
-    featuredScene.querySelector(".feature-phone-slot").innerHTML=window.phonePreview('<img class="feature-phone-screen" alt="" width="360" height="640" src="scenes/cinema/media/phone-home.webp">',{compact:true});
-    main.querySelector(".intro").after(featuredScene);
-    main.querySelector(".scene-feature").after(document.getElementById("component-door").content.cloneNode(true));
-    const componentSearch=document.createElement("a");
-    componentSearch.id="component-search";
-    componentSearch.className="gallery-components";
-    document.getElementById("cards").before(componentSearch);
-    document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{filter=b.dataset.filter;drawGrid()});
+    main.replaceChildren(document.getElementById("cinema-feature").content.cloneNode(true));
+    main.querySelector(".feature-phone-slot").innerHTML=window.phonePreview('<img class="feature-phone-screen" alt="" width="360" height="640" src="scenes/cinema/media/phone-home.webp">',{compact:true});
+    main.insertAdjacentHTML("beforeend",`
+      <section class="work-browser" aria-labelledby="works">
+        <div class="work-heading">
+          <div><h2 id="works" tabindex="-1">动效作品</h2><span id="matches"></span></div>
+          <a href="components/" class="gallery-components">去组件图鉴 <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="filterbar">
+          <div class="filters" role="group" aria-label="按动作分类">${Object.entries({all:"全部",...groupNames}).map(([k,v])=>'<button type="button" data-filter="'+k+'">'+v+'</button>').join("")}</div>
+          <div class="filter-actions">
+            <label class="find" for="study-search">${ic("search")}<span class="sr">搜索作品或作者</span><input id="study-search" type="search" placeholder="搜索作品或作者" autocomplete="off"></label>
+            <select id="app-type" aria-label="按 App 类型查看推荐搭配"><option value="">适用 App</option>${Object.entries(recipes).map(([key,value])=>'<option value="'+key+'">'+value[0]+'</option>').join("")}</select>
+            <button type="button" id="motion-toggle" class="motion-toggle" aria-label="列表动态预览"></button>
+          </div>
+        </div>
+        <div class="filter-summary"><p id="recipe-tip" class="recipe-tip" hidden></p><a id="component-search" hidden></a><button type="button" id="clear-filter" hidden>清除筛选</button></div>
+        <span class="sr" role="status" id="filter-announcement"></span><div id="cards" class="grid"></div>
+      </section>`);
+    main.append(document.getElementById("component-door").content.cloneNode(true));
+    main.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{filter=b.dataset.filter;drawGrid()});
     const picker=document.getElementById("app-type");picker.value=appType;picker.onchange=()=>{appType=picker.value;drawGrid()};
-    const input=main.querySelector("input");input.value=query;input.oninput=()=>{query=input.value;drawGrid()};
-    document.getElementById("motion-toggle").onclick=()=>{previews=!previews;buttonState();if(!previews)stop();else start(main.querySelector(".card video"),false)};
-    buttonState();drawGrid(!returning);
-    if(returning){requestAnimationFrame(()=>{window.scrollTo({top:oldScroll,behavior:"instant"});main.querySelector('[data-study="'+restoreFocus+'"] .study-link')?.focus({preventScroll:true})})}
+    const input=document.getElementById("study-search");input.value=query;input.oninput=()=>{query=input.value;drawGrid()};
+    document.getElementById("motion-toggle").onclick=()=>{
+      previews=!previews;buttonState();
+      if(!previews){stop();return;}
+      const first=main.querySelector(".card video");
+      if(first && first.getBoundingClientRect().top<innerHeight)start(first,false);
+    };
+    buttonState();drawGrid();
+    if(returning&&restoreFocus)requestAnimationFrame(()=>{
+      window.scrollTo({top:oldScroll,behavior:"instant"});
+      main.querySelector('[data-study="'+restoreFocus+'"] .study-link')?.focus({preventScroll:true});
+    });
+    else if(returning||location.hash==="#works")requestAnimationFrame(focusWorks);
   }
   function showCode(c){
     const box=document.getElementById("code"), body=box.querySelector("code");
@@ -97,7 +155,9 @@
     box.querySelector("h2").textContent=c.code.split("/").pop();const copy=box.querySelector("[data-copy]");copy.textContent="复制文件";
     copy.onclick=async()=>{try{await navigator.clipboard.writeText(library.code[c.code]);copy.textContent="已复制"}catch{const range=document.createRange();range.selectNodeContents(body);const sel=getSelection();sel.removeAllRanges();sel.addRange(range);copy.textContent=document.execCommand("copy")?"已复制":"请复制已选文字"}};
     box.querySelector("[data-source]").href="https://github.com/ForXd/android-app-design/blob/main/"+c.code+"#L"+(n+1);
-    box.querySelector("[data-close]").onclick=()=>box.close();box.showModal();const pre=body.parentElement,mark=body.querySelector("mark");if(mark)pre.scrollTop+=mark.getBoundingClientRect().top-pre.getBoundingClientRect().top-40;
+    box.querySelector("[data-close]").onclick=()=>box.close();
+    box.addEventListener("close",()=>document.getElementById("show-code")?.focus({preventScroll:true}),{once:true});
+    box.showModal();const pre=body.parentElement,mark=body.querySelector("mark");if(mark)pre.scrollTop+=mark.getBoundingClientRect().top-pre.getBoundingClientRect().top-40;
   }
   const touchNotes={
     'record-coverflow':'快速甩动按末段速度预测相邻唱片。取消拖动时回到起始唱片；在吸附途中再次拖动，可以从当前位置接手。',
@@ -106,20 +166,76 @@
     'ink-trace':'在描线或擦除中途反向，笔迹从当前长度返回；时长随剩余距离缩短。',
     'signal-bloom':'连续触发时沿用上一帧的振幅和相位，新脉冲会从正在显示的曲线接入。'
   };
-  function study(c){
+  function study(c) {
     const first=view==="";view="study";current=c.id;document.title=c.title+" · Motion Atlas";
     const link=sceneLinks[c.id], stage="motion/studies/"+c.group+"/index.html#"+c.id;
     const monitor=window.phonePreview('<div class="live"><iframe src="'+stage+'" title="'+esc(c.title)+'交互预览"></iframe><video hidden controls muted playsinline preload="none" poster="'+poster(c)+'"></video></div>');
     const next=items.filter(x=>x!==c).sort((a,b)=>Number(category(b)===category(c))-Number(category(a)===category(c))).slice(0,3);
-    main.innerHTML='<div class="backline"><a class="minor" href="#">'+ic("back")+' 全部作品</a><a href="'+esc(window.phoneDemoUrl(stage))+'" target="_blank" rel="noopener" class="minor">独立体验 '+ic("up")+'</a></div><article class="detail-layout"><div class="display"><div class="device-plinth study-device">'+monitor+'</div><div class="media-controls"><div class="modes"><button id="hands" aria-pressed="true">亲手试</button><button id="slow" aria-pressed="false">0.5× 慢放</button></div><button id="replay">'+ic("replay")+' 重演动作</button></div><p class="steps">'+esc(c.instruction)+'</p></div><section class="detail-head"><div class="collection-name">'+esc(groupNames[category(c)])+'</div><h1 tabindex="-1">'+esc(c.title)+'</h1><p class="ename">'+esc(c.en)+'</p><a class="source" href="'+esc(c.sourceUrl)+'" rel="noopener" target="_blank">观看原作 · '+esc(c.sourceTitle)+' / '+esc(c.author)+' '+ic("up")+'</a><dl class="spec">'+[["看哪里",c.observation],["在 App 里怎么用",c.adaptation],["运动节奏",c.motion+(touchNotes[c.id]?" "+touchNotes[c.id]:"")]].map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+esc(v)+'</dd></div>').join("")+'</dl><div class="actions"><button class="pill solid" id="show-code">'+ic("code")+' Compose 源码</button>'+(link?'<a class="pill" href="'+link[1]+'">'+link[0]+' ↗</a>':'')+'</div></section></article><section class="next-studies"><h2>继续看</h2><div class="grid">'+next.map(card).join("")+'</div></section><dialog id="code" class="sheet" aria-labelledby="code-title"><div class="sheet-head"><h2 id="code-title"></h2><button class="minor-button" data-close>关闭</button></div><pre tabindex="0"><code></code></pre><footer><a class="minor" data-source target="_blank" rel="noopener">GitHub 原文件 ↗</a><button class="pill solid" data-copy>复制文件</button></footer></dialog>';
-    const frame=main.querySelector("iframe"),video=main.querySelector(".live video"),slow=document.getElementById("slow"),hands=document.getElementById("hands");
-    function mode(s){main.querySelector(".steps").textContent=s?"半速播放本站演示录像。可以暂停或拖动进度条，逐段观察；点「亲手试」返回可操作画面。":c.instruction;frame.hidden=s;video.hidden=!s;slow.setAttribute("aria-pressed",String(s));hands.setAttribute("aria-pressed",String(!s));if(s){if(!video.src)video.src=clip(c);video.playbackRate=.5;video.play().catch(()=>{})}else video.pause()}
+    main.innerHTML=`
+      <nav class="backline" aria-label="作品路径"><a class="minor" href="#works">${ic("back")} 全部作品</a><a class="minor" href="${esc(window.phoneDemoUrl(stage))}" target="_blank" rel="noopener">独立体验 ${ic("up")}</a></nav>
+      <article class="detail-layout">
+        <header class="detail-head">
+          <p class="collection-name">${esc(groupNames[category(c)])}</p>
+          <h1 tabindex="-1">${esc(c.title)}</h1><p class="ename" lang="en">${esc(c.en)}</p>
+          <div class="actions"><button class="pill solid" id="show-code">${ic("code")} Compose 源码</button><a class="source" href="${esc(c.sourceUrl)}" rel="noopener" target="_blank">观看原作 ${ic("up")}</a></div>
+        </header>
+        <div class="display">
+          <div class="media-controls">
+            <div class="modes" role="group" aria-label="预览模式"><button id="hands" aria-pressed="true">亲手试</button><button id="slow" aria-pressed="false">0.5× 慢放</button></div>
+            <button id="replay">${ic("replay")} 重演动作</button>
+          </div>
+          <p class="steps">${esc(c.instruction)}</p>
+          <div class="device-plinth study-device" data-group="${esc(category(c))}">${monitor}</div>
+        </div>
+        <section class="design-notes" aria-label="动效设计说明">
+          <dl class="spec">
+            ${[["观察原作",c.observation],["改编到 Android",c.adaptation],["运动节奏",c.motion+(touchNotes[c.id]?" "+touchNotes[c.id]:"")]].map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+esc(v)+'</dd></div>').join("")}
+          </dl>
+          <div class="source-credit"><span>参考作品</span><a href="${esc(c.sourceUrl)}" rel="noopener" target="_blank">${esc(c.sourceTitle)} ${ic("up")}</a><p>${esc(c.author)}</p></div>
+          ${link?'<a class="scene-related" href="'+link[1]+'">在实际场景中体验 · '+link[0]+' ↗</a>':''}
+        </section>
+      </article>
+      <section class="next-studies"><div class="work-heading"><h2>继续看</h2><a class="gallery-components" href="#works">全部作品 ↗</a></div><div class="grid">${next.map(card).join("")}</div></section>
+      <dialog id="code" class="sheet" aria-labelledby="code-title">
+        <div class="sheet-head"><h2 id="code-title"></h2><button class="minor-button" data-close>关闭</button></div>
+        <pre tabindex="0" aria-label="Kotlin 源文件"><code></code></pre>
+        <footer><a class="minor" data-source target="_blank" rel="noopener">GitHub 原文件 ↗</a><button class="pill solid" data-copy>复制文件</button></footer>
+      </dialog>`;
+    let frame=main.querySelector("iframe"), replayWork=null;
+    const video=main.querySelector(".live video");
+    function cancelReplay() {
+      if(!replayWork)return;
+      replayWork=null;
+      // A demo can open a native dialog while it replays. Unmounting it cancels pending frame jobs.
+      const fresh=frame.cloneNode(false);
+      frame.replaceWith(fresh);
+      frame=fresh;
+    }
+    const slow=document.getElementById("slow"),hands=document.getElementById("hands");
+    function mode(isSlow) {
+      if(isSlow)cancelReplay();
+      main.querySelector(".steps").textContent=isSlow?"可暂停或拖动进度条，逐段观察动作。":c.instruction;
+      frame.hidden=isSlow;video.hidden=!isSlow;
+      slow.setAttribute("aria-pressed",String(isSlow));hands.setAttribute("aria-pressed",String(!isSlow));
+      if(isSlow){if(!video.src)video.src=clip(c);video.playbackRate=.5;video.play().catch(()=>{});}
+      else video.pause();
+    }
     slow.onclick=()=>mode(true);hands.onclick=()=>mode(false);
-    document.getElementById("replay").onclick=()=>{if(!video.hidden){video.currentTime=0;video.play().catch(()=>{})}else frame.contentWindow?.demoPlay?.()};
-    document.getElementById("show-code").onclick=()=>showCode(c);bindCards();
-    window.scrollTo({top:0,behavior:"instant"});if(!first)main.querySelector("h1").focus({preventScroll:true})
+    document.getElementById("replay").onclick=()=>{
+      if(!video.hidden){video.currentTime=0;video.play().catch(()=>{});}
+      else if(typeof frame.contentWindow?.demoPlay==="function"){
+        const job=Promise.resolve(frame.contentWindow.demoPlay());
+        replayWork=job;
+        const finished=()=>{if(replayWork===job)replayWork=null;};
+        job.then(finished,finished);
+      }
+    };
+    document.getElementById("show-code").onclick=()=>{cancelReplay();showCode(c);};
+    bindCards();window.scrollTo({top:0,behavior:"instant"});
+    if(!first)main.querySelector("h1").focus({preventScroll:true});
   }
   function route(){const hash=location.hash.slice(1);if(hash==="content"&&view)return;
+    if(hash==="works"&&view==="gallery"){focusWorks();return;}
     if(/^(?:home|journey|skill|scene)(?:\/|$)/.test(hash)){location.replace("handbook.html#"+hash);return}
     stop();observer?.disconnect();const c=byId.get(hash.split("/")[1]);
     if(hash.startsWith("motion/")&&c)study(c);else gallery(view==="study")
