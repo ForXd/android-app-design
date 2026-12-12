@@ -1,212 +1,330 @@
 (() => {
-  'use strict';
-  const art = document.querySelector('#art');
-  const surface = document.querySelector('#surface');
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const media = '../../../scenes/cinema/media/';
-  const films = ['film', 'ridge', 'night'];
-  const names = ['潮汐之间', '群山来信', '夜航手记'];
-  const clamp = (v, lo=0, hi=1) => Math.max(lo,Math.min(hi,v));
-  const lerp = (a,b,p) => a+(b-a)*p;
-  const ease = t => t*t*(3-2*t);
-  const svg = (view, inside) => '<svg viewBox="'+view+'" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+inside+'</svg>';
-  const foot = text => '<span class="abs footline">'+text+'</span>';
-  let id, value, target, paint, selection=0, demoToken=0, animation=null, drag=null;
-  let xTilt=.5, suppressClick=false;
-  const portrait=()=>innerWidth/innerHeight < .8;
-  function logicalHeight(){return art.offsetHeight;}
-  function notes(rows){return '<dl class="phone-notes">'+rows.map(([term,value])=>'<div><dt>'+term+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>';}
-
+  "use strict";
+  const art=document.getElementById("art"),surface=document.getElementById("surface"),status=document.getElementById("status");
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+  const clamp=(v,min=0,max=1)=>Math.max(min,Math.min(max,v));
+  const lerp=(a,b,p)=>a+(b-a)*p;
+  const ease=t=>t*t*(3-2*t);
+  const smooth=(a,b,v)=>ease(clamp((v-a)/(b-a)));
+  const icon=name=>`<svg><use href="../../../icons/sprite.svg#${name}"/></svg>`;
+  const photo=(name,focus="50% 50%")=>`<img alt="" draggable="false" src="./${name}.webp" style="object-position:${focus}">`;
+  const cue=(text,drag=false)=>`<div class="cue">${icon(drag?"move-horizontal":"mouse-pointer-2")}<span>${text}</span></div>`;
+  const track=n=>`<div class="track">${"<span></span>".repeat(n)}</div>`;
+  const find=s=>art.querySelector(s),all=s=>[...art.querySelectorAll(s)];
+  const names=["极地辉光","日冕耀斑","电离风暴"];
+  const albums=["Tidal Lines","Low Sun","Night Rail"];
+  let id,paint,resize,selection=0,demoToken=0,value,target,tilt=.5,animation,drag,suppressClick;
+  let w,h,tall;
   function archive(){
-    art.innerHTML='<div class="abs archive-head meta"><b>沿岸影像档案</b><small class="mono">FIELD ARCHIVE</small></div><div class="abs archive-word">Contact sheet</div><div class="abs archive-sub">从光线与地貌中，选一帧放大。</div>'+
-      films.map((_,i)=>'<span class="abs contact-label mono" style="left:'+(22+i*147)+'px">'+('0'+(i+1))+' / '+names[i]+'</span>').join('')+foot('点按任一底片查看大图')+'<div class="abs darkwash"></div>'+
-      films.map((file,i)=>'<div class="frame contact-frame" data-index="'+i+'"><img class="film-img" src="'+media+file+'.jpg" alt=""></div>').join('')+
-      '<div class="abs hero-label"><small>沿岸影像档案 / 精选</small><strong></strong></div>';
-    const frames=[...art.querySelectorAll('.contact-frame')], hero=art.querySelector('.hero-label'), shade=art.querySelector('.darkwash');
+    const prints=[["halo","50% 31%"],["flare","50% 27%"],["storm","50% 34%"]];
+    art.innerHTML=`
+      <div class="archive-head"><h1>Deep Space</h1><p>深空影像<small>03 FRAMES</small></p></div>
+      <div class="darkwash"></div>
+      ${prints.map(([name,focus],i)=>`<div class="contact-frame" data-index="${i}">
+        ${photo(name,focus)}
+        <div class="contact-label"><small>0${i+1}</small>${names[i]}${icon("arrow-up-right")}</div>
+      </div>`).join("")}
+      <div class="hero-label"><small></small><strong></strong></div>
+      ${cue("轻触一张照片放大")}`;
+    const frames=all(".contact-frame"),hero=find(".hero-label"),wash=find(".darkwash"),hint=find(".cue");
+    let rects;
+    resize=()=>{
+      const inset=w*(tall ? .056:.041),top=h*(tall ? .182:.275),gap=tall?9:10;
+      const area=h-top-find(".cue").offsetHeight;
+      const width=tall?w-inset*2:(w-2*inset-2*gap)/3,height=tall?(area-2*gap)/3:area;
+      rects=frames.map((el,i)=>({x:inset+(tall?0:i*(width+gap)),y:top+(tall?i*(height+gap):0),width,height}));
+    };
     paint=p=>{
-      shade.style.opacity=p;hero.style.opacity=clamp((p-.52)/.48);hero.querySelector('strong').textContent=names[selection];
+      const open=p>.53;
+      wash.style.opacity=p;
+      hero.style.opacity=smooth(.56,.95,p);
+      hero.style.transform=`translateY(${(1-p)*32}px)`;
+      hero.querySelector("small").textContent="0"+(selection+1)+"  /  03";
+      hero.querySelector("strong").textContent=names[selection];
+      hint.style.opacity=Math.abs(p-.5)*2;
+      hint.querySelector("span").textContent=open?"轻触返回相册":"轻触一张照片放大";
       frames.forEach((el,i)=>{
-        const active=i===selection, q=active?p:0;
-        const tall=portrait(), H=logicalHeight(), gap=(H-190)/3;
-        const x=tall?22:22+i*147, y=tall?143+i*gap:114+([6,-1,6][i]);
-        const w=tall?436:137,h=tall?gap-47:135;
-        const label=art.querySelectorAll('.contact-label')[i];
-        label.style.left=x+'px';label.style.top=(tall?y+h+6:261)+'px';
-        Object.assign(el.style,{left:lerp(x,0,q)+'px',top:lerp(y,0,q)+'px',width:lerp(w,480,q)+'px',height:lerp(h,H,q)+'px',zIndex:active?'4':'1',opacity:active?1:1-p});
+        const active=i===selection,q=active?p:0,r=rects[i];
+        const width=lerp(r.width,w,q),height=lerp(r.height,h,q);
+        Object.assign(el.style,{
+          transform:`translate3d(${lerp(r.x,0,q)}px,${lerp(r.y,0,q)}px,0)`,
+          width:width+"px",height:height+"px",zIndex:active?4:1,
+          opacity:active?1:1-smooth(.02,.62,p),borderRadius:(1-q)*10+"px"
+        });
+        el.style.setProperty("--fade",lerp(62,36,q)+"%");
+        el.lastElementChild.style.opacity=1-smooth(0,.28,p);
       });
     };
   }
+
   function shutter(){
-    const count=6, width=440/count;
-    art.innerHTML='<div class="abs prism-name">Afterlight</div><div class="abs prism-index mono">影像变奏<br>COLOR STUDY</div><div class="shutter-window"><div class="abs shutter">'+Array.from({length:count},(_,i)=>
-      '<div class="rib" style="left:'+i*width+'px;width:'+(width+.35)+'px"><div class="rib-face front" style="background-image:url('+media+'night.jpg);background-position:'+(-i*width)+'px center"></div><div class="rib-face next" style="background-image:url('+media+'ridge.jpg);background-position:'+(-i*width)+'px center"></div></div>').join('')+'</div></div><div class="abs prism-caption"><b></b><small class="mono"></small></div>'+foot('点按翻动棱片')+notes([['片目','海岸摄影选集'],['画面','港口暮色 / 山地晨雾']]);
-    const ribs=[...art.querySelectorAll('.rib')];
+    const count=6;
+    const cards=[["01","Orbit","星环掠影"],["02","Ion","电离风暴"]];
+    art.innerHTML=`
+      <div class="shutter">${Array.from({length:count},()=>`
+        <div class="rib"><div class="rib-face front">${photo("ring")}</div>
+        <div class="rib-face next">${photo("storm")}</div></div>`).join("")}
+      </div>
+      <div class="prism-wash"></div>
+      <div class="prism-head"><strong>Orbital</strong><span>深空观测</span></div>
+      ${cards.map(([index,title,zh])=>`<div class="prism-caption"><small>FRAME  ${index} / 02</small><h1>${title}</h1><strong>${zh}</strong></div>`).join("")}
+      ${cue("轻触切换画面")}`;
+    const ribs=all(".rib"),captions=all(".prism-caption"),hint=find(".cue span");
+    resize=()=>ribs.forEach((el,i)=>{
+      const left=Math.round(w*i/count),end=Math.round(w*(i+1)/count);
+      el.style.left=left+"px";el.style.width=(end-left+.45)+"px";
+      for(const img of el.querySelectorAll("img"))img.style.left=-left+"px";
+    });
     paint=p=>{
+      // Both faces use the same full-frame crop. Recede to keep the rotating hinge flush with the screen.
       ribs.forEach((el,i)=>{
-        const q=ease(clamp((p-i*.052)/(1-(count-1)*.052))), a=q*Math.PI/2;
-        // Keep the leading edge inside the frame while each full cuboid turns.
-        const half=art.querySelector('.shutter').offsetHeight/2;
-        const depth=-half*(Math.cos(a)+Math.sin(a));
-        el.style.transform='translateZ('+depth+'px) rotateX('+(-q*90)+'deg)';
-        el.children[0].style.setProperty('--shade', q*.54);
-        el.children[1].style.setProperty('--shade',(1-q)*.49);
+        const q=smooth(.26*i/(count-1),.74+.26*i/(count-1),p),angle=q*Math.PI/2;
+        const z=-h*.5*(Math.cos(angle)+Math.sin(angle));
+        el.style.transform=`translateZ(${z}px) rotateX(${-90*q}deg)`;
+        el.children[0].style.setProperty("--shade",q*.58);
+        el.children[1].style.setProperty("--shade",(1-q)*.47);
       });
-      art.querySelector('.prism-caption b').textContent=p<.5?'港口 · 蓝调时刻':'山脊 · 最后一束光';
-      art.querySelector('.prism-caption small').textContent=p<.5?'NIGHT / 01':'RIDGE / 02';
+      captions.forEach((el,i)=>{
+        const q=i?1-p:p;
+        el.style.opacity=1-smooth(.08,.58,q);
+        el.style.transform=`translate3d(0,${(i?1:-1)*q*72}px,0)`;
+      });
+      hint.textContent=p>.5?"轻触翻回星环":"轻触翻到风暴";
     };
   }
-  function botanical(stroke,filled){
-    const leaves=[];
-    for(let i=0;i<10;i++){
-      const a=22+i*5.8, b=93-i*7.1, w=(12-i*.7);
-      leaves.push('<path d="M'+a+' '+b+'q-'+w+' -2 -'+(w+4)+' -16q'+(w+4)+' 1 '+(w+4)+' 16Zm0 0q8 -15 22 -17q-4 12 -22 17Z"/>');
-    }
-    return svg('0 0 110 110','<g fill="'+filled+'" stroke="'+stroke+'" stroke-width="1.1"><path d="M14 106Q50 57 86 14" fill="none"/>'+leaves.join('')+'</g>');
-  }
+
   function book(){
-    const plate=botanical('#55654a','#bdc3a2');
-    art.innerHTML='<div class="abs shelf-top meta"><b>野外采集簿</b><span class="mono">BOTANICAL PRESS</span></div><div class="abs shelf-line"></div><div class="bookrig"><div class="book-paper"><div class="inside"><small>植物手记 / 图版 07</small><strong>Wild fern</strong><div class="plant">'+plate+'</div></div></div><div class="leaf"></div><div class="leaf"></div><div class="book-cover"><div class="cover-front"><span>林间采集 · 第一册</span><strong>Field<br>Notes</strong>'+botanical('#d8c78c','none')+'<small>BOTANICAL FIELD SERIES</small></div><div class="cover-back"></div></div></div>'+foot('点按封面翻阅植物图版')+notes([['标本','蕨类 / 羽状叶'],['图版','林间采集 · 第 07 页']]);
-    const rig=art.querySelector('.bookrig'), cover=rig.querySelector('.book-cover'), leaves=[...rig.querySelectorAll('.leaf')];
+    art.innerHTML=`
+      <div class="meta"><strong>星际图鉴</strong><span>ATLAS  /  01</span></div>
+      <div class="bookrig">
+        <div class="book-paper"><div class="inside">
+          <small>NO. 07</small>${photo("flare")}<strong>Flare</strong>
+        </div></div>
+        <div class="leaf"><div class="leaf-back">${photo("halo")}<small>06 / HALO</small></div></div>
+        <div class="leaf"><div class="leaf-back"><small>NO. 05</small>${photo("storm")}</div></div>
+        <div class="book-cover">
+          <div class="cover-front"><small>ORBITAL  /  01</small><strong>Space<br>Atlas</strong>${photo("ring")}<small>STELLAR SYSTEMS</small></div>
+          <div class="cover-back"></div>
+        </div>
+      </div>
+      <div class="book-caption"><strong></strong><small></small></div>
+      ${cue("轻触翻开图册")}`;
+    const rig=find(".bookrig"),cover=find(".book-cover"),leaves=all(".leaf"),hint=find(".cue span");
+    const title=find(".book-caption strong"),subtitle=find(".book-caption small");
     paint=p=>{
-      rig.style.transform='translateX('+((portrait()?-95:-75)+p*(portrait()?84:64))+'px) rotateZ('+(-5+p*5)+'deg)';
-      cover.style.transform='translateZ(5px) rotateY('+(-6-p*151)+'deg)';
+      const scale=1-p*(tall ? .335:.17);
+      rig.style.transform=`translate3d(${-50+47*p}%,-50%,0) rotateZ(${-6+6*p}deg) scale(${scale})`;
+      cover.style.transform=`translateZ(5px) rotateY(${-2-157*p}deg)`;
       leaves.forEach((el,i)=>{
-        const q=ease(clamp((p-(.05+i*.045))/(.95-i*.045)));
-        el.style.zIndex=i+2;el.style.transform='translateZ('+(2+i)+'px) rotateY('+(-2-q*(104+i*26))+'deg)';
+        const q=smooth(i ? .05 : .095,1,p);
+        el.style.transform=`translateZ(${2+i}px) rotateY(${-2-q*(i?130:104)}deg)`;
       });
+      const open=p>.5;
+      hint.textContent=open?"轻触合上图册":"轻触翻开图册";
+      title.textContent=open?"日冕耀斑":"环形星系";
+      subtitle.textContent=open?"NO. 07":"SPACE ATLAS";
+      find(".book-caption").style.opacity=Math.abs(p-.5)*2;
     };
   }
-  function jacket(i){
-    if(i===0)return svg('0 0 176 176','<rect width="176" height="176" fill="#a74429"/><g fill="none" stroke="#eeb97d" stroke-width="1.2">'+Array.from({length:16},(_,j)=>'<path d="M-20 '+(55+j*5)+'Q48 '+(132-j*1.5)+' 94 '+(64+j)+'T192 '+(25+j*6)+'"/>').join('')+'</g>');
-    if(i===1)return svg('0 0 176 176','<defs><clipPath id="sun-disc"><circle cx="88" cy="82" r="54"/></clipPath></defs><rect width="176" height="176" fill="#e9c96a"/><circle cx="88" cy="82" r="54" fill="#d04e2d"/><g clip-path="url(#sun-disc)" fill="#35342c">'+Array.from({length:13},(_,j)=>'<rect x="28" y="'+(78+j*4.7)+'" width="125" height="'+(1+j*.24)+'"/>').join('')+'</g><path d="M16 138h144" stroke="#49422b"/>');
-    return svg('0 0 176 176','<rect width="176" height="176" fill="#254b54"/>'+Array.from({length:9},(_,j)=>'<path fill="none" stroke="'+(j%2?'#f1ba8e':'#a9c6ac')+'" stroke-width="2" d="M'+(-80+j*12)+' 132Q89 48 241 '+(25+j*12)+'"/>').join('')+'<circle cx="132" cy="42" r="11" fill="#edbb8e"/>');
-  }
+
   function collection(){
-    const titles=['Tidal Lines','Low Sun','Night Rail'], cn=['潮线录音','低空日照','夜行电台'];
-    art.innerHTML='<div class="abs record-head meta"><strong>Listening room</strong><small class="mono">原声唱片 / 33⅓ RPM</small></div><div class="record-stage">'+titles.map((t,i)=>'<div class="lp"><div class="jacket">'+jacket(i)+'<small class="mono">STEREO / SIDE A</small><strong>'+t+'</strong></div></div>').join('')+'</div><div class="abs record-label"></div>'+foot('横向拖动选片 · 方向键切换')+notes([['唱片','<span id="album-title"></span>'],['转速','33⅓ RPM / 立体声']]);
-    const discs=[...art.querySelectorAll('.lp')], text=art.querySelector('.record-label');
+    const covers=[
+      ["sea","halo","Tidal<br>Lines","SPATIAL / 01","潮汐信号","#175859"],
+      ["sun","flare","Low Sun","SOLAR / 02","低频恒星","#ab3936"],
+      ["rail","storm","Night<br>Rail","SYNTH / 03","夜行轨道","#6630a3"]
+    ];
+    art.innerHTML=`
+      ${covers.map(c=>`<div class="album-light" style="--glow:${c[5]}"></div>`).join("")}
+      <div class="record-head"><small>空间音频　/　专辑</small><strong>Soundwave</strong></div>
+      <div class="record-stage">${covers.map(([style,file,name,press])=>{
+        const content=`${photo(file)}<strong>${name}</strong><small>${press}</small>`;
+        return `<div class="lp"><div class="jacket ${style}">${content}</div><div class="jacket reflection ${style}">${content}</div></div>`;
+      }).join("")}</div>
+      <div class="record-label"><b></b><span id="album-title"></span>${track(3)}</div>
+      ${cue("左右拖动选择唱片",true)}`;
+    const discs=all(".lp"),lights=all(".album-light"),marks=all(".track span"),title=find("#album-title"),label=find(".record-label b");
+    let spacing;
+    resize=()=>{spacing=discs[0].offsetWidth*(tall ? .84:1.07);};
     paint=p=>{
       const pos=p*2;
       discs.forEach((el,i)=>{
-        const d=i-pos, abs=Math.abs(d);
-        el.style.transform='translateX('+(d*146)+'px) translateZ('+(-abs*75)+'px) rotateY('+(-d*40)+'deg) scale('+(1-abs*.055)+')';
-        el.style.zIndex=String(Math.round(50-abs*10));el.style.filter='brightness('+(1-abs*.22)+')';
+        const d=i-pos,abs=Math.abs(d),weight=clamp(1-abs);
+        el.style.transform=`translate(-50%,-50%) translateX(${d*spacing}px) translateZ(${-abs*94}px) rotateY(${-d*40}deg) scale(${1-abs*.075})`;
+        el.style.zIndex=String(Math.round(50-abs*10));
+        el.style.filter=`brightness(${1-abs*.23})`;
+        lights[i].style.opacity=weight*.86;
+        marks[i].style.opacity=.22+weight*.78;
       });
-      const i=clamp(Math.round(pos),0,2);text.innerHTML='<b>'+cn[i]+'</b> / '+titles[i];art.querySelector('#album-title').textContent=titles[i];
+      const idx=clamp(Math.round(pos),0,2);
+      if(title.textContent!==albums[idx]){
+        title.textContent=albums[idx];label.textContent=covers[idx][4];
+      }
     };
   }
-  function depth(){
-    const stars=Array.from({length:42},(_,i)=>'<circle cx="'+((i*89+21)%500)+'" cy="'+((i*29+7)%112)+'" r="'+(.45+i%3*.25)+'"/>').join('');
-    const ripples=Array.from({length:38},(_,i)=>{const y=168+i*3.1,wide=8+(i%7)*4.3;return '<path d="M'+(220+Math.sin(i*2.1)*31-i*.25)+' '+y+'q'+(wide*.5)+' 1 '+wide+' 0"/>';}).join('');
-    const trees=Array.from({length:29},(_,i)=>{const x=-50+i*17,h=8+(i*7%17),base=174+Math.sin(i*.9)*4;return '<path d="M'+(x-5)+' '+base+'l5 -'+h+' 6 '+h+'z"/>';}).join('');
-    const rail='<g fill="#091e28"><path d="M-65 242Q22 237 86 277L160 335H-65zM300 320q77-51 110-51l100-48v122z"/><path d="M-40 229L109 277l114 56h-21L-40 242Z"/><path d="M18 248h8v58h-8zm57 19h6v54h-6zM386 280h7v44h-7zm47-18h8v61h-8z"/><path d="m350 292 180-69v10l-180 68z"/></g>';
-    art.innerHTML='<div class="depth-scene">'+svg('0 0 480 320','<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#142f49"/><stop offset=".53" stop-color="#689597"/><stop offset="1" stop-color="#efd49c"/></linearGradient><linearGradient id="water" x2="0" y2="1"><stop stop-color="#7baca4"/><stop offset="1" stop-color="#215464"/></linearGradient></defs><rect width="480" height="320" fill="url(#sky)"/><g data-depth=".07" fill="#ebdbb7">'+stars+'<circle cx="251" cy="83" r="24" fill="#edd6a5"/></g><g data-depth=".19" fill="#537b82"><path d="M-70 173l86-45 32 10 75-60 24 25 35-22 63 56 40-31 39 22 53-62 36 39 22-5 88 62v35H-70z"/></g><g data-depth=".36"><path d="M-70 164q65-35 100-20t84-3l35-17 23 8 45-10 52 25 26-7 49 12 55-30 20 9 74-14 69 29v58H-70z" fill="#2d5e67"/><path d="M-70 168q93-18 154-4l49 6 51-12 42 11 41-7 31 5 109-14 130 1v36H-70z" fill="#254e58"/></g><g data-depth=".48"><rect x="-80" y="170" width="640" height="158" fill="url(#water)"/><g stroke="#ddcb97" opacity=".75">'+ripples+'</g><g fill="#224c53">'+trees+'</g></g><g data-depth=".76" fill="#142f3b"><path d="m286 195 42-2-6 6-29 1z"/><path d="m309 191 0-33-14 30z" fill="#e3c89d"/><path d="m312 161 8 28-8 1z" fill="#c49c72"/></g><g data-depth="1">'+rail+'</g>')+'</div><div class="depth-frame"></div><div class="depth-label"><small>山湖夜航 / FIELD WINDOW</small><strong>Blue hour</strong></div><span class="depth-foot">横向拖动，改变观景视角</span>';
-    const layers=[...art.querySelectorAll('[data-depth]')];
-    const landscape=art.querySelector('.depth-scene svg');
-    landscape.setAttribute('preserveAspectRatio','xMidYMid slice');
-    landscape.setAttribute('viewBox',portrait()?'35 0 480 320':'0 0 480 320');
-    paint=p=>{layers.forEach(el=>{
-      const d=Number(el.dataset.depth),dx=(p-.5)*80*d,dy=(xTilt-.5)*17*d;
-      el.setAttribute('transform','translate('+dx+' '+dy+')');
-    });};
-  }
 
+  function depth(){
+    // Sky, distant moon, planet and near sun use different camera baselines.
+    art.innerHTML=`
+      <div class="depth-scene">
+        <div class="depth-layer sky" data-depth=".07">${photo("stars")}</div>
+        <div class="depth-layer moon" data-depth=".19">${photo("luna")}</div>
+        <div class="depth-layer planet" data-depth=".48">${photo("orb")}</div>
+        <div class="depth-layer near" data-depth="1">${photo("sun")}</div>
+      </div>
+      <div class="depth-wash"></div>
+      <div class="depth-index"><b>轨道视窗</b><span></span></div>
+      <div class="depth-copy"><small>SECTOR  /  07</small><h1>Parallax</h1><p>星际航行</p></div>
+      ${cue("左右拖动改变视角",true)}`;
+    const layers=all(".depth-layer"),angle=find(".depth-index span");
+    paint=p=>{
+      const dx=(p-.5)*w*(tall ? .72:.45),dy=(tilt-.5)*h*.15;
+      for(const layer of layers){
+        const d=Number(layer.dataset.depth);
+        layer.style.transform=`translate3d(${dx*d}px,${dy*d}px,0)`;
+      }
+      angle.textContent="AZ  "+(180+Math.round((p-.5)*72))+"°";
+    };
+  }
   const scenes={
-    'contact-zoom':[archive,'点按底片放大，再点返回',0],
-    'prism-shutter':[shutter,'点按切换夜港和山脊',0],
-    'spine-fold':[book,'点按打开或合上植物手记',0],
-    'record-coverflow':[collection,'拖动或使用左右方向键浏览三张唱片',.5],
-    'depth-window':[depth,'拖动或使用左右方向键改变山湖视角',.5]
+    "contact-zoom":[archive,"轻触图像放大，再轻触收起。按左右键选择。",0],
+    "prism-shutter":[shutter,"轻触切换星球，也可以左右拖动。",0],
+    "spine-fold":[book,"轻触打开或合上星图，向左拖动可翻开。",0],
+    "record-coverflow":[collection,"拖动或用左右键选择三张专辑。",.5],
+    "depth-window":[depth,"拖动或用左右键改变观测角度。",.5]
   };
   function stop(){
     if(animation){cancelAnimationFrame(animation.frame);animation.resolve();animation=null;}
   }
   function apply(v){value=clamp(v);paint(value);}
-  function glide(to,ms=760){
+  function announce(){
+    if(id==="record-coverflow")status.textContent=albums[Math.round(value*2)];
+    else if(id==="contact-zoom")status.textContent=names[selection]+(value===1?"，已放大":"，已收起");
+    else if(id==="depth-window")status.textContent="观测角度 "+(180+Math.round((value-.5)*72))+"°";
+    else if(id==="prism-shutter")status.textContent=value>.5?"电离风暴":"星环";
+    else status.textContent=value>.5?"星图已翻开":"星图已合上";
+  }
+  function glide(to,ms=720){
     stop();target=clamp(to);
     const from=value,started=performance.now();
-    if(reduced.matches||Math.abs(from-target)<.0001){apply(target);return Promise.resolve();}
+    if(reduced.matches||!ms||Math.abs(from-target)<.0001){apply(target);announce();return Promise.resolve();}
     return new Promise(resolve=>{
       const run={frame:0,resolve};animation=run;
       function step(now){
         if(animation!==run)return;
         const t=clamp((now-started)/ms);
-        apply(lerp(from,target,ease(t)));
-        if(t<1)run.frame=requestAnimationFrame(step);else{animation=null;resolve();}
+        const progress=id==="record-coverflow"?1-(1-t)**3:ease(t);
+        apply(lerp(from,target,progress));
+        if(t<1)run.frame=requestAnimationFrame(step);else{animation=null;announce();resolve();}
       }
       run.frame=requestAnimationFrame(step);
     });
   }
-  function delay(ms){return new Promise(done=>setTimeout(done,ms));}
+  const duration=()=>id==="prism-shutter"?970:720;
+  const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   window.demoPlay=async()=>{
-    const token=++demoToken;stop();selection=0;xTilt=.5;
+    const token=++demoToken;stop();drag=null;selection=id==="contact-zoom"?1:0;tilt=.5;
     const start=scenes[id][2];target=start;apply(start);
-    if(reduced.matches){apply(1);target=1;return;}
-    await delay(170);if(token!==demoToken)return;
-    await glide(1,850);if(token!==demoToken)return;
-    await delay(305);if(token!==demoToken)return;
-    await glide(id==='depth-window'?0:start,760);if(token!==demoToken)return;
-    if(id==='depth-window')await glide(.5,320);
-    document.querySelector('#status').textContent='动效已演示';
+    if(reduced.matches)return glide(1,0);
+    const stops=id==="depth-window"?[[1,680],[0,930],[.5,560]]:
+      id==="record-coverflow"?[[1,550],[0,850],[.5,530]]:
+      [[1,duration()],[0,duration()]];
+    for(const [to,ms] of stops){
+      await delay(to===1?160:310);if(token!==demoToken)return;
+      await glide(to,ms);if(token!==demoToken)return;
+    }
   };
   function cycle(direction=1){
     demoToken++;
-    if(id==='record-coverflow')glide(((Math.round(target*2)+direction+3)%3)/2,560);
-    else if(id==='depth-window')glide(target>=1?0:target<=0?1:direction>0?1:0,680);
-    else glide(target>.5?0:1, id==='prism-shutter'?970:720);
+    if(id==="record-coverflow")glide(((Math.round(target*2)+direction+3)%3)/2,440);
+    else if(id==="depth-window")glide(target>=1?0:target<=0?1:direction>0?1:0,680);
+    else{
+      const to=target>.5?0:1;
+      glide(to,duration()*Math.max(.22,Math.abs(value-to)));
+    }
   }
-  surface.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary||drag)return;demoToken++;suppressClick=false;if(['depth-window','record-coverflow'].includes(id)){stop();target=value;}drag={id:e.pointerId,x:e.clientX,y:e.clientY,value,tilt:xTilt,last:e.clientX,at:performance.now(),velocity:0,moved:false};surface.setPointerCapture(e.pointerId);});
-  function pointerMove(e){
-    if(!drag||e.pointerId!==drag.id||!['record-coverflow','depth-window'].includes(id))return;
-    const dx=(e.clientX-drag.x)/surface.clientWidth;
-    if(Math.abs(dx)>.012)drag.moved=true;
-    if(!drag.moved)return;
+  surface.addEventListener("pointerdown",e=>{
+    if(e.button!==0||!e.isPrimary||drag)return;
+    demoToken++;suppressClick=false;
+    if(id!=="contact-zoom")stop();
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,value,target,tilt,last:e.clientX,at:performance.now(),velocity:0,moved:false};
+    surface.setPointerCapture(e.pointerId);
+  });
+  surface.addEventListener("pointermove",e=>{
+    if(!drag||e.pointerId!==drag.id||id==="contact-zoom")return;
+    const dx=(e.clientX-drag.x)/w;
+    if(!drag.moved&&Math.abs(dx)<.015)return;
+    drag.moved=true;
     const now=performance.now(),dt=Math.max(8,now-drag.at);
-    drag.velocity=(e.clientX-drag.last)/surface.clientWidth/dt;drag.last=e.clientX;drag.at=now;
+    drag.velocity=(e.clientX-drag.last)/w/dt;drag.last=e.clientX;drag.at=now;
     if(reduced.matches)return;
-    if(id==='depth-window')xTilt=clamp(.5+(e.clientY-drag.y)/surface.clientHeight);
-    apply(drag.value+dx*(id==='depth-window'?1.55:-1.28));target=value;
-  }
-  surface.addEventListener('pointermove',pointerMove);
-  surface.addEventListener('pointerup',e=>{
-    if(!drag||e.pointerId!==drag.id)return;const moved=drag.moved;const dx=(e.clientX-drag.x)/surface.clientWidth;
-    if(moved){
+    if(id==="depth-window")tilt=clamp(drag.tilt+(e.clientY-drag.y)/h);
+    apply(drag.value+dx*(id==="depth-window"?1.55:id==="record-coverflow"?-1.12:-1.65));
+    target=value;
+  });
+  surface.addEventListener("pointerup",e=>{
+    if(!drag||drag.id!==e.pointerId)return;
+    const dx=(e.clientX-drag.x)/w;
+    if(drag.moved){
       suppressClick=true;
-      if(id==='record-coverflow'){
-        const projected=performance.now()-drag.at<90?clamp(-drag.velocity*115,-.24,.24):0;
-        const position=reduced.matches?drag.value-dx*1.28:value;
-        glide(clamp(Math.round((position+projected)*2)/2),410);
+      const projection=performance.now()-drag.at<90?clamp(-drag.velocity*115,-.24,.24):0;
+      if(id==="record-coverflow"){
+        const position=reduced.matches?drag.value-dx*1.12:value;
+        glide(Math.round((position+projection)*2)/2,410);
+      }else if(id==="depth-window"){
+        if(reduced.matches)glide(dx<0?0:1,0);
+        else glide(value-projection*.45,290);
+      }else{
+        const to=reduced.matches?Number(dx<0):Number(value+projection>.5);
+        glide(to,duration()*Math.abs(value-to));
       }
-      if(id==='depth-window'&&reduced.matches)glide(dx<0?0:1,0);
-    }else if(id==='contact-zoom'&&value<.05){
-      const rect=art.getBoundingClientRect(),x=(e.clientX-rect.left)*480/rect.width;
-      if(portrait()){
-        const hit=[...art.querySelectorAll('.contact-frame')].find(el=>{const r=el.getBoundingClientRect();return e.clientY>=r.top&&e.clientY<=r.bottom+22;});
-        if(hit)selection=Number(hit.dataset.index);else suppressClick=true;
-      }else selection=clamp(Math.floor((x-18)/147),0,2);
-      paint(value);
+    }else if(id==="contact-zoom"&&value===0){
+      const hit=all(".contact-frame").find(el=>{
+        const r=el.getBoundingClientRect();
+        return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+      });
+      if(hit)selection=Number(hit.dataset.index);else suppressClick=true;
+    }else if(id==="record-coverflow"&&e.clientX<w*.28){
+      suppressClick=true;cycle(-1);
     }
     drag=null;
   });
   function cancelDrag(e){
     if(!drag||e.pointerId!==drag.id)return;
-    const origin=drag.value,tilt=drag.tilt;drag=null;suppressClick=true;
-    xTilt=tilt;glide(id==='record-coverflow'?Math.round(origin*2)/2:origin,270);
+    const origin=drag.value,destination=drag.target;
+    tilt=drag.tilt;drag=null;suppressClick=true;
+    if(id!=="contact-zoom")glide(id==="record-coverflow"?Math.round(origin*2)/2:destination,270);
   }
-  surface.addEventListener('pointercancel',cancelDrag);surface.addEventListener('lostpointercapture',cancelDrag);
-  surface.addEventListener('click',()=>{if(suppressClick){suppressClick=false;return;}cycle();});
-  surface.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();cycle(e.key==='ArrowLeft'?-1:1);}if(e.key==='Escape'){demoToken++;glide(scenes[id][2]);}});
-  document.querySelector('#replay').addEventListener('click',()=>window.demoPlay());
+  surface.addEventListener("pointercancel",cancelDrag);
+  surface.addEventListener("lostpointercapture",cancelDrag);
+  surface.addEventListener("click",e=>{
+    if(suppressClick&&e.detail!==0){suppressClick=false;return;}
+    cycle();
+  });
+  surface.addEventListener("keydown",e=>{
+    if(["ArrowLeft","ArrowRight"].includes(e.key)){
+      e.preventDefault();
+      const step=e.key==="ArrowLeft"?-1:1;
+      if(id==="contact-zoom"){
+        demoToken++;
+        if(value===0){selection=(selection+step+3)%3;glide(1);}
+        else glide(0);
+      }else cycle(step);
+    }
+    if(e.key==="Escape"){demoToken++;tilt=.5;glide(scenes[id][2]);}
+  });
+  document.querySelector("#replay").addEventListener("click",()=>window.demoPlay());
+  function fit(){
+    w=innerWidth;h=innerHeight;tall=w<h;
+    if(w&&h){resize();paint(value);}
+  }
   function mount(){
-    demoToken++;stop();drag=null;selection=0;xTilt=.5;const hash=location.hash.slice(1);id=Object.hasOwn(scenes,hash)?hash:'contact-zoom';
-    document.body.dataset.id=id;surface.setAttribute('aria-label',scenes[id][1]);document.title=scenes[id][1];
-    scenes[id][0]();target=scenes[id][2];apply(target);
+    demoToken++;stop();drag=null;selection=0;tilt=.5;suppressClick=false;
+    const hash=location.hash.slice(1);id=Object.hasOwn(scenes,hash)?hash:"contact-zoom";
+    document.body.dataset.id=id;
+    surface.setAttribute("aria-label",scenes[id][1]);document.title=scenes[id][1];
+    surface.classList.toggle("drag",id!=="contact-zoom");
+    resize=()=>{};target=value=scenes[id][2];scenes[id][0]();fit();
   }
-  function fit(){const scale=Math.min(innerWidth/480,innerHeight/320);
-    art.style.setProperty('--fit',scale);art.style.height=(portrait()?innerHeight/scale:320)+'px';
-    art.querySelector('.depth-scene svg')?.setAttribute('viewBox',portrait()?'35 0 480 320':'0 0 480 320');
-    if(paint)paint(value);
-  }
-  reduced.addEventListener('change',()=>{demoToken++;stop();apply(target);});
-  window.addEventListener('resize',fit);window.addEventListener('hashchange',mount);fit();mount();
+  reduced.addEventListener("change",()=>{demoToken++;stop();drag=null;apply(target);});
+  window.addEventListener("resize",fit);window.addEventListener("hashchange",mount);mount();
 })();

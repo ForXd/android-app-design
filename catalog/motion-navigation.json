@@ -1,13 +1,13 @@
 [
   {
     "id": "peek-window",
-    "title": "链接先窥",
+    "title": "链接浮层预览",
     "en": "Link peek",
     "group": "navigation",
-    "instruction": "点来信中的「北岸灯塔」查看地点。点外侧或关闭回到原文，也可以点展开，将预览提升为完整页面。",
-    "observation": "Arc 官方演示从原来的固定标签打开链接，目标内容以浮层出现，原页的边缘依然可见。关闭浮层就回到原处；需要长读时，展开可把内容转成独立标签。",
-    "adaptation": "把这个决策点移到 Android 阅读页的地点链接上。正文在预览期间保留，关闭后焦点回到原链接；展开时让同一份内容扩展到整页，再用返回键退出。",
-    "motion": "360 ms 打开 · 210 ms 关闭 · 480 ms 提升",
+    "instruction": "点日志中的「极光预报」。点浮层外侧可继续阅读，也可以点右上角的展开图标，查看完整曲线后返回。",
+    "observation": "Arc 从固定标签打开链接时，在浮层周围留出原页边缘。关闭浮层就能接着读，想细看时还可以把预览展开成独立标签。",
+    "adaptation": "阅读页保留原文和阅读位置。预览时把焦点移到「展开」，展开后移到「返回日志」。从任一状态返回，焦点都回到原链接。",
+    "motion": "预览从链接方向放大，打开用 360 毫秒，收回用 210 毫秒。展开时同一张卡片逐渐铺满屏幕，圆角在 480 毫秒内消失。",
     "sourceTitle": "Arc Browser | Introducing Peek, with Ben",
     "author": "The Browser Company / Arc",
     "sourceUrl": "https://www.youtube.com/watch?v=OOKMLMTroMo",

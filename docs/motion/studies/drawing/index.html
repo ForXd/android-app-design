@@ -1,15 +1,49 @@
-<!doctype html><html lang="zh-CN"><head><script src="../../../device-entry.js" data-demo="motion-drawing"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>停笔整圆</title><link rel="stylesheet" href="stage.css"><script defer src="stage.js"></script></head><body data-study="quick-circle">
-<main><svg id="pad" viewBox="0 0 480 250" preserveAspectRatio="xMidYMid meet" aria-label="近圆草图画布，可用手指、鼠标或笔绘制；下方有等价按钮" role="img">
-<defs><pattern id="paper" width="5" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".38" fill="#c6baa1"/></pattern><pattern id="screen-tone" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(23)"><path d="M0 0v4" stroke="#b53728" stroke-width="1.1"/></pattern></defs>
-<rect width="480" height="250" fill="#f3ebd5"/><rect width="480" height="250" fill="url(#paper)"/>
-<g fill="#242c35"><circle cx="26" cy="23" r="8" fill="none" stroke="#242c35" stroke-width="2"/><path d="M26 15a8 8 0 0 1 0 16Z"/><text x="43" y="28" font-size="15" font-weight="700">套准画室</text>
-<text x="451" y="26" font-family="monospace" text-anchor="end" font-size="11">ROUND BRUSH</text></g>
-<path d="M20 40H460" stroke="#585449" stroke-width=".8"/>
-<g fill="none" stroke="#a9a38c" stroke-width=".75" stroke-dasharray="3 5"><path d="M239 48v192M66 145h350"/></g>
-<g stroke="#7d786b" fill="none" stroke-width="1"><path d="M111 61v-7h7m236 7v-7h-7M112 225v8h7m236-8v8h-7"/></g>
-<g id="ink-layer" stroke-linejoin="round"><path id="offset-ink" transform="translate(2.4 2)" fill="#d45336"/><path id="main-ink" fill="#19365a"/></g>
-<g id="nib" fill="#bd3924" stroke="#f5eed9" stroke-width="1.2"><circle r="4"/></g>
-<g transform="translate(439 77)"><rect x="-5" width="10" height="48" fill="url(#screen-tone)"/><rect x="-5" y="51" width="10" height="21" fill="#19365a"/><rect x="-5" y="75" width="10" height="12" fill="#d45336"/></g>
-<text id="measure" x="22" y="227" font-family="monospace" font-size="11" fill="#696c65">Ø —</text>
-</svg><footer><div class="legend"><strong id="mode">手绘稿</strong><span id="hint">画个近圆，按住收笔处</span></div><div class="actions"><button type="button" id="demo">示范一笔</button><button type="button" id="snap">套准</button></div></footer><output id="status" aria-live="polite"></output></main>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <script src="../../../device-entry.js" data-demo="motion-drawing"></script>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>停笔整圆 · 纸上</title>
+  <link rel="stylesheet" href="stage.css?v=20261212b">
+  <script defer src="stage.js?v=20261212b"></script>
+</head>
+<body data-study="quick-circle">
+<main>
+  <header>
+    <span class="tool"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14c1 0 2 1 2 2 6-4 13-13 12-14S10 7 7 14Z"/><path d="M8 17c0 4-4 5-7 4 3-1 1-4 4-5q2-1 3 1Z"/></svg>压感笔</span>
+    <div role="group" aria-label="墨色">
+      <button aria-pressed="true" aria-label="蓝墨" data-ink="#2342cf"></button>
+      <button aria-pressed="false" aria-label="朱砂" data-ink="#e74322"></button>
+      <button aria-pressed="false" aria-label="松绿" data-ink="#05765e"></button>
+      <button aria-pressed="false" aria-label="碳黑" data-ink="#252425"></button>
+    </div>
+  </header>
+  <svg id="pad" viewBox="0 0 480 400" aria-label="自由画板，按住画笔绘制近圆，下方也可播放示范" role="img">
+    <defs>
+      <pattern id="paper" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="1" fill="#a1a099" opacity=".46"/></pattern>
+      <linearGradient id="brush" gradientUnits="userSpaceOnUse" x1="60" x2="410" y1="50" y2="280">
+        <stop stop-color="var(--ink)" stop-opacity=".65"/><stop offset=".68" stop-color="var(--ink)"/><stop offset="1" stop-color="var(--ink)" stop-opacity=".86"/>
+      </linearGradient>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#paper)"/>
+    <g id="guides" stroke="#918d80" fill="none">
+      <g id="ticks"></g>
+      <path d="M-12 0h24M0-12v24" stroke-width="1.4"/>
+      <circle id="guide" stroke-dasharray="3 6" stroke="var(--ink)" stroke-width="1.6"/>
+    </g>
+    <g id="ink-layer" stroke-linejoin="round">
+      <path id="offset-ink" fill="var(--ink)" opacity=".28" transform="translate(1.5 2)"/>
+      <path id="main-ink" fill="url(#brush)"/>
+      <path id="hair" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".64"/>
+    </g>
+    <g id="nib" fill="var(--ink)" stroke="white" stroke-width="2">
+      <circle r="8"/><circle id="progress" pathLength="1" r="16" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="1" stroke-dashoffset="1" transform="rotate(-90)"/>
+    </g>
+  </svg>
+  <footer>
+    <div class="legend"><strong id="mode">手绘稿</strong><span id="measure"></span><span id="hint">画个近圆，按住收笔处</span></div>
+    <div class="actions"><button type="button" id="demo">示范一笔</button><button type="button" id="snap">整圆</button></div>
+  </footer>
+  <output id="status" aria-live="polite"></output>
+</main>
 </body></html>

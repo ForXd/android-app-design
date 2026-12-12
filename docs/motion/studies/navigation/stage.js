@@ -1,4 +1,14 @@
 (() => {
+  // Drape a thin strip of light across the mountain. Stable coordinates avoid a jump on replay.
+  document.getElementById('stars').innerHTML=Array.from({length:220},(_,i)=>{
+    const x=420*Math.abs(Math.sin(i*4.7)), y=300*Math.abs(Math.cos(i*1.9));
+    return '<circle cx="'+x+'" cy="'+y+'" r="'+(.3+i%6*.12)+'" opacity="'+(.25+(i%4)*.2)+'"/>';
+  }).join('');
+  document.getElementById('lights').innerHTML=Array.from({length:760},(_,i)=>{
+    const x=i*.7-50, y=185-40*Math.sin(x*.022+1.6)-x*.09+16*Math.sin(x*.037)+40*Math.sin(x*.009);
+    const light=.52+.18*Math.sin(x*.044)+.16*Math.cos(x*2.09);
+    return '<path stroke-width="1.2" opacity="'+light+'" d="M'+x+' '+y+'l-42 -'+(140+46*Math.cos(x*.036)+24*Math.sin(x*.69))+'"/>';
+  }).join('');
   const letter = document.querySelector('#letter');
   const link = document.querySelector('#link');
   const modal = document.querySelector('#peek');
@@ -25,7 +35,7 @@
     replay.hidden=false;state='letter';focus(link,auto);
   }
   function label(fullPage) {
-    guide.querySelector('#mode').textContent=fullPage?'北岸步行手册':'地点预览';
+    guide.querySelector('#mode').textContent=fullPage?'极光预报':'预报速览';
     promote.hidden=fullPage;dismiss.hidden=fullPage;back.hidden=!fullPage;guide.classList.toggle('full',fullPage);
   }
   function peek(auto=false) {
@@ -53,7 +63,7 @@
     }
     const dest=guide.getBoundingClientRect();focus(back,auto);
     const sx=start.width/dest.width,sy=start.height/dest.height;
-    return animate(guide,[{transformOrigin:'0 0',transform:'translate('+(start.left-dest.left)+'px,'+(start.top-dest.top)+'px) scale('+sx+','+sy+')',borderRadius:'9px'},
+    return animate(guide,[{transformOrigin:'0 0',transform:'translate('+(start.left-dest.left)+'px,'+(start.top-dest.top)+'px) scale('+sx+','+sy+')',borderRadius:'26px'},
       {transformOrigin:'0 0',transform:'none',borderRadius:'0px'}],480);
   }
   function returnLetter(auto=false) {

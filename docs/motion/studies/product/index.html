@@ -1,1 +1,31 @@
-<!doctype html><html lang="zh-CN"><head><script src="../../../device-entry.js" data-demo="motion-product"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="stage.css"><title>沿途插入 · Things 手势研究</title><script defer src="stage.js"></script></head><body><main data-study="drop-insert" class="planner" aria-label="沿途插入任务"><div class="paper"><header><div><small>FIELD NOTES &nbsp; / &nbsp; 08</small><h1>周末采样</h1></div><span class="stamp" aria-hidden="true">✹</span></header><div id="list" role="list" aria-label="任务顺序"></div><div id="gap" aria-hidden="true"></div><span class="trail" aria-hidden="true"></span><button id="plus" aria-label="添加任务，拖动到两行之间或点按选择位置" aria-describedby="hint">+</button><div class="status" id="hint" role="status">拖动加号，选择插入位置</div></div></main></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <script src="../../../device-entry.js" data-demo="motion-product"></script>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>声场采样 · 拖放插入</title>
+  <link rel="stylesheet" href="stage.css?v=20261212b">
+  <script defer src="stage.js?v=20261212b"></script>
+</head>
+<body>
+<main data-study="drop-insert" class="planner" aria-label="采样清单">
+  <div class="paper">
+    <header>
+      <svg id="spectrum" viewBox="0 0 360 115" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="hue"><stop stop-color="#5ef6e6"/><stop offset=".48" stop-color="#78aeff"/><stop offset=".76" stop-color="#bba6ff"/><stop offset="1" stop-color="#ff8fcb"/></linearGradient></defs>
+        <g stroke="url(#hue)" fill="none" stroke-width="1.1"></g>
+      </svg>
+      <small>FIELD RECORDER</small><h1>声场采样</h1>
+    </header>
+    <section class="tasks">
+      <h2>采集清单 <output id="count"></output></h2>
+      <div id="list" role="list" aria-label="任务顺序"></div>
+      <div id="gap" aria-hidden="true">插入到这里</div>
+    </section>
+    <div class="status" id="hint" role="status">拖动加号，选择插入位置</div>
+    <button type="button" id="plus" aria-label="添加任务，拖动到两行之间或点按选择位置" aria-describedby="hint">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/><path d="m4 10 5-5M4 10l5 5M4 10h11a5 5 0 1 1 0 10h-3"/></svg>
+    </button>
+  </div>
+</main>
+</body></html>

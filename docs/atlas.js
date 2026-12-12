@@ -1,21 +1,28 @@
 (function app(){
 "use strict";
 const data=window.atlas,root=document.querySelector("#main"),dialog=document.querySelector("#codebox");
-if(!data){root.innerHTML="<h1>暂时无法加载案例</h1><p>请刷新页面，或从 GitHub 仓库获取 skill。</p>";return;}
+if(!data){root.innerHTML="<h1>暂时无法加载案例</h1><p>请刷新页面，或<a href='android-app-design.zip'>下载离线 Skill</a>。</p>";return;}
 const {scenes,code}=data,base="https://github.com/ForXd/android-app-design",byId=new Map(scenes.map(s=>[s.id,s]));
 let currentView="",sceneId="",caseId="",source="";
 const escape=s=>String(s??"").replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[x]);
-const icons={search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',panel:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>',play:'<path d="m8 5 11 7-11 7V5Z"/>',code:'<path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/>',open:'<path d="M14 4h6v6m0-6L10 14M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/>',chev:'<path d="m9 5 7 7-7 7"/>',down:'<path d="M12 3v12m-5-4 5 5 5-5M4 16v4h16v-4"/>'};
-const ico=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${icons[k]}</svg>`;
+const icons={search:"search",play:"play",code:"code-xml",open:"arrow-up-right",chev:"chevron-right",down:"arrow-down",close:"x"};
+const ico=k=>`<svg class="ic" aria-hidden="true"><use href="icons/sprite.svg#${icons[k]}"/></svg>`;
 const total=scenes.reduce((n,s)=>n+s.cases.length,0);
 const path=(s,c)=>`#scene/${s.id}/${c.id}`;
 const demo=(s,c)=>`scenes/${s.id}/${c.surface ? c.surface + "/" : ""}#${c.entry}`;
 const types={live:"可操作预览",simulation:"模拟流程",native:"Android 专项"};
 let lastQuery="",lastResult="";
+const shortcuts={
+  cinema:[["episodes","选集"],["scrub","拖动预览"],["resume","续播"]],
+  audio:[["queue","播放队列"],["timer","睡眠定时"]],
+  reader:[["bookmark","添加书签"],["type","夜间阅读"]]
+};
 const promptByScene={
-  cinema:"使用 $android-app-design，沿用项目主题，为影视 App 串起找片、详情、选集、全屏手势和退出续播。先读 references/cinema-journey.md，用同一集验收返回栈、缓冲恢复和续播时间。",
-  audio:"使用 $android-app-design，沿用项目主题，为播客 App 串起选集、播放、队列和续听。先读 references/audio.md，用同一集验证耳机中断、后台控制和恢复位置。",
-  reader:"使用 $android-app-design，沿用项目主题，为长文阅读 App 串起书架、章节、书签和检索。先读 references/reader.md，用同一段内容验证改字号、返回目录和再次打开时的阅读位置。"
+  cinema:"使用 $android-app-design 为现有影视 App 设计选集、全屏播放和退出续播。沿用项目主题，参考 references/cinema-journey.md。用同一集验证切换横竖屏、断网恢复和退出后的播放位置。",
+  audio:"使用 $android-app-design 为现有播客 App 设计播放队列和断点续听。沿用项目主题，参考 references/audio.md。验证调整顺序、拔下耳机和从后台返回后，当前节目和播放位置是否正确。",
+  reader:"使用 $android-app-design 为长文阅读 App 设计目录、书签和正文检索。沿用项目主题，参考 references/reader.md。用同一段文字验证更改字号、返回目录和重新打开时的阅读位置。",
+  components:"使用 $android-app-design 为现有 Android App 设计手机和平板的导航。参考 references/components.md，沿用项目主题。给出适合各窗口宽度的组件和 Kotlin 实现，说明切换分区和旋转后如何保留列表位置。",
+  motion:"使用 $android-app-design 实现清单项拖放排序。参考 references/motion-studies.md，沿用项目动效规范。说明候选落点与提交时机，提供 Compose 示例，并验证中途取消、键盘操作和减少动态效果时的表现。"
 };
 const crumb=(label)=>`<nav class="crumb" aria-label="面包屑"><a href="#home">场景手册</a>${ico("chev")}<span aria-current="page">${escape(label)}</span></nav>`;
 function sceneArt(id) {
@@ -23,59 +30,122 @@ function sceneArt(id) {
   if(id==="audio")return '<div class="art audio-art" aria-hidden="true"><span class="record"></span><span class="sleeve">声间<br>录音</span></div>';
   return '<div class="art reader-art" aria-hidden="true"><span class="paperbook">城市边角</span></div>';
 }
+function sceneCover(s){
+  const links=(shortcuts[s.id]||[]).map(([id,title])=>{
+    const c=s.cases.find(c=>c.id===id);
+    if(!c)return "";
+    return `<a href="${path(s,c)}" title="${escape(c.title)}">${title}</a>`;
+  }).join("");
+  return `<article class="scene-cover cover-${s.id}">
+    <div class="cover-art">${sceneArt(s.id)}</div>
+    <div class="cover-caption">
+      <span class="cover-count">${s.cases.length} 个案例</span>
+      <h3><a href="${path(s,s.cases[0])}">${escape(s.name)} ${ico("chev")}</a></h3>
+      <p>${escape(s.tagline)}</p>
+      <nav aria-label="${escape(s.name)}常用案例">${links}</nav>
+    </div>
+  </article>`;
+}
 function showHome(){
   sceneId="";caseId="";
-  root.innerHTML=`<section class="book-lead home-lead"><div><h1>Android 场景设计手册</h1><p>选一个 App 场景，试用其中的交互，再查看对应的 Kotlin 实现。</p></div>
-    <form class="book-search" role="search"><label for="query">搜索全部场景案例</label><div class="search">${ico("search")}<input type="search" id="query" placeholder="试试「续播」「离线」「书签」" autocomplete="off"><button id="clear-query" class="clear-query" type="button" aria-label="清空搜索" hidden>×</button></div></form></section>
-    <div id="home-suites"><section aria-labelledby="scene-library"><div class="section-head"><h2 id="scene-library">按 App 场景浏览</h2><span class="meta">${scenes.length} 套场景 · ${total} 个案例</span></div>
-    <div class="scene-covers">${scenes.map(s=>`<a class="scene-cover cover-${s.id}" href="${path(s,s.cases[0])}"><div class="cover-art">${sceneArt(s.id)}</div><div class="cover-caption"><span class="cover-count">${s.cases.length} 个案例</span><h3>${escape(s.name)}</h3><p>${escape(s.tagline)}</p><span class="cover-open">浏览案例 ${ico("chev")}</span></div></a>`).join("")}</div></section>
-    <div class="book-paths"><section><div><h2>跟随一次完整观影</h2><p>在帧间影院选片、播放、退出。旁边的讲解随实际操作切换。</p></div><a class="btn" href="#journey">${ico("play")} 进入影视全流程</a></section>
-    <section><div><h2>把设计规则装进项目</h2><p>下载 Agent Skill，带走场景指引、验收步骤和可复用源码。</p></div><a class="btn outline" href="#skill">获取设计 Skill ${ico("chev")}</a></section></div></div>
-    <section id="hits" class="search-results" aria-label="案例搜索结果" hidden><div class="section-head"><h2>搜索结果</h2><span class="meta" id="hit-count"></span></div><div id="hit-list"></div></section><p class="sr-only" id="search-announcement" role="status"></p>`;
+  root.innerHTML=`<section class="book-lead home-lead">
+    <div><h1>Android 场景手册</h1><p>在模拟手机里试用交互，对照 Kotlin 源码和验收步骤。</p></div>
+    <form class="book-search" role="search">
+      <label for="query">搜索全部场景案例</label>
+      <div class="search">${ico("search")}<input type="search" id="query" placeholder="试试「续播」或「播客 倍速」" autocomplete="off"><button id="clear-query" class="clear-query" type="button" aria-label="清空搜索" hidden>${ico("close")}</button></div>
+    </form>
+  </section>
+  <div id="home-suites">
+    <section aria-labelledby="scene-library">
+      <div class="section-head"><h2 id="scene-library">按场景浏览</h2><span class="meta">${scenes.length} 套场景 · ${total} 个案例</span></div>
+      <div class="scene-covers">${scenes.map(sceneCover).join("")}</div>
+    </section>
+    <div class="book-paths">
+      <section><div><h2>体验从选片到续播的全过程</h2><p>在帧间影院选集、播放、退出，再从上次的位置继续。讲解会跟随操作切换。</p></div><a class="btn" href="#journey">${ico("play")} 进入影视全流程</a></section>
+      <section><div><h2>在项目里复用这些交互</h2><p>下载设计 Skill，给编程助手提供场景指南、验收步骤和 Kotlin 源码。</p></div><a class="btn outline" href="#skill">获取设计 Skill ${ico("chev")}</a></section>
+    </div>
+  </div>
+  <section id="hits" class="search-results" aria-label="案例搜索结果" hidden>
+    <div class="section-head"><h2>搜索结果</h2><span class="meta" id="hit-count"></span></div>
+    <div id="hit-list"></div>
+  </section><p class="sr-only" id="search-announcement" role="status"></p>`;
   const input=document.getElementById("query");
   input.value=lastQuery;
-  input.form.onsubmit=e=>{e.preventDefault();const first=root.querySelector("#hit-list a");if(first)first.focus();};
+  input.form.onsubmit=e=>{e.preventDefault();root.querySelector("#hit-list a[data-result]")?.focus();};
   input.oninput=()=>search(input.value);
   root.querySelector("#clear-query").onclick=()=>{input.value="";search("");input.focus();};
   root.querySelector("#hit-list").onclick=e=>{const a=e.target.closest("a[data-result]");if(a)lastResult=a.dataset.result;};
   search(lastQuery);
 }
+const normalize=value=>value.normalize("NFKC").toLowerCase().trim();
+const aliases={"续播":"续听","跳片头":"片头","倍速":"速度","缓存":"下载","离线":"断网","夜间":"夜读","小窗":"画中画"};
 function search(raw){
   if(lastQuery!==raw)lastResult="";
   lastQuery=raw;
-  const q=raw.trim().toLocaleLowerCase(),hits=root.querySelector("#hits");
+  const q=normalize(raw),hits=root.querySelector("#hits"),list=root.querySelector("#hit-list");
   root.querySelector("#home-suites").hidden=Boolean(q);hits.hidden=!q;root.querySelector("#clear-query").hidden=!raw;
   const announce=root.querySelector("#search-announcement");
-  if(!q){announce.textContent="";return;}
-  const aliases={"续播":"恢复","跳片头":"片头","倍速":"速度","字幕":"字幕","缓存":"下载","离线":"断网","书签":"标记"};
-  const matches=[];
+  if(!q){announce.textContent="";list.replaceChildren();return;}
+  const words=q.split(/\s+/),matches=[];
   for(const s of scenes)for(const c of s.cases){
-    const fields=[c.title,c.intent,c.gesture,c.android,c.id,s.name].map(v=>String(v||"").toLocaleLowerCase());
-    const primary=fields.findIndex(v=>v.includes(q));
-    const alt=aliases[q]?fields.findIndex(v=>v.includes(aliases[q])):-1;
-    if(primary>=0||alt>=0)matches.push([s,c,Math.min(primary<0?Infinity:primary,alt<0?Infinity:alt+2) ]);
+    const shortcut=shortcuts[s.id]?.find(([id])=>id===c.id);
+    const fields=[c.title,s.name,shortcut?.[1]||"",c.intent,c.gesture,c.id,s.id,c.android,c.motion,c.edge,types[c.preview||"live"]].map(normalize);
+    let score=0;
+    for(const word of words){
+      const primary=fields.findIndex(v=>v.includes(word));
+      const alias=Object.hasOwn(aliases,word)?fields.findIndex(v=>v.includes(aliases[word])):-1;
+      if(primary<0&&alias<0){score=Infinity;break;}
+      score+=Math.min(primary<0?Infinity:primary,alias<0?Infinity:alias+3);
+    }
+    if(Number.isFinite(score))matches.push([s,c,score]);
   }
   matches.sort((a,b)=>a[2]-b[2]);
   root.querySelector("#hit-count").textContent=matches.length+" 个案例";
   announce.textContent="找到 "+matches.length+" 个场景案例";
-  const list=root.querySelector("#hit-list");
-  list.innerHTML=(matches.length?matches.map(([s,c])=>`<a class="result-row" data-result="${s.id}/${c.id}" href="${path(s,c)}"><div><span class="meta">${escape(s.name)}</span><strong>${escape(c.title)}</strong><small>${escape(c.intent)}</small></div>${ico("chev")}</a>`).join(""):'<p class="empty-result">没有匹配的案例。可以换用「播放」「队列」「阅读」或「离线」。</p>')+
+  list.innerHTML=(matches.length?matches.map(([s,c])=>`<a class="result-row" data-result="${s.id}/${c.id}" href="${path(s,c)}"><div><span class="meta">${escape(s.name)} · ${types[c.preview||"live"]}</span><strong>${escape(c.title)}</strong><small>${escape(c.intent)}</small></div>${ico("chev")}</a>`).join(""):'<p class="empty-result">没有匹配的案例。减少一个关键词，或试试「播放」「队列」「阅读」。</p>')+
     '<a class="related-search" href="components/?q='+encodeURIComponent(q)+'">在组件图鉴中查找「'+escape(raw.trim())+'」 '+ico("chev")+'</a>';
 }
-function showSkill(){
+function showSkill(topic){
   caseId="";sceneId="";
-  root.innerHTML=crumb("获取设计 Skill")+`<section class="book-lead skill-lead"><div><h1>Android 设计 Skill</h1><p>把场景规则、可操作的验收步骤与 Kotlin 源码交给项目里的 agent。</p></div><div class="skill-download"><a class="btn" href="android-app-design.zip" download>${ico("down")} 下载 Skill 包</a><a class="text" href="${base}/tree/main/skills/android-app-design">在 GitHub 查看目录 ${ico("open")}</a></div></section>
-  <div class="skill-manual"><section class="install-section"><h2>安装到项目</h2><ol class="install-steps"><li><strong>解压下载包</strong><p>保留完整的 <code>android-app-design</code> 文件夹。</p></li><li><strong>放入项目目录</strong><p>使用项目级 Agent Skills 的 Codex，把文件夹放入 <code>.agents/skills/</code>。其他 agent 使用其支持的 skills 目录。</p></li><li><strong>开始新的会话</strong><p>选一个场景，将右侧或下方的调用示例贴给 agent。</p></li></ol></section>
-  <section class="skill-example"><h2>试用一次</h2><label for="prompt-scene">调用场景</label><select id="prompt-scene">${scenes.map(s=>`<option value="${s.id}">${escape(s.name)}</option>`).join("")}</select><pre id="prompt"></pre><button class="btn outline" type="button" id="copy-prompt">复制调用示例</button><span class="sr-only" id="prompt-status" role="status"></span></section></div>
-  <section class="package-list"><div class="section-head"><h2>下载包里有什么</h2></div><dl><div><dt>SKILL.md</dt><dd>从产品任务选择场景并确认要实现的能力。</dd></div><div><dt>references/</dt><dd>视觉角色、动作语义、状态归属和系统边界的设计指引。</dd></div><div><dt>assets/</dt><dd>按场景与组件组织的 Kotlin 源文件，可单独取用。</dd></div></dl></section>
-  <section class="skill-check"><h2>在哪里验收</h2><p>网页可验证交互与媒体播放。下载、会员与投屏演练有单独标注。系统画中画、后台音频、真实下载和进程恢复需在 Android 端验收。</p><div class="row"><a class="text" href="components/">打开组件图鉴 ${ico("chev")}</a><a class="text" href="${base}/actions/workflows/verify.yml">查看 Android 编译记录 ${ico("open")}</a></div></section>`;
+  root.innerHTML=crumb("设计 Skill")+`<section class="book-lead skill-lead">
+    <div><h1>Android 设计 Skill</h1><p>让编程助手选组件、写 Kotlin 代码，检查返回、恢复和异常状态。</p></div>
+    <div class="skill-download"><a class="btn" href="android-app-design.zip" download>${ico("down")} 下载 Skill 包</a><a class="text" href="${base}/tree/main/skills/android-app-design">在 GitHub 查看目录 ${ico("open")}</a></div>
+  </section>
+  <div class="skill-manual">
+    <section class="install-section">
+      <h2>安装到项目</h2>
+      <ol class="install-steps">
+        <li><strong>解压下载包</strong><p>保留整个 <code>android-app-design</code> 文件夹，包括指南和源码。</p></li>
+        <li><strong>放进项目的技能目录</strong><p>使用 Codex 时，把文件夹放到项目的 <code>.agents/skills/</code> 下，确保下面的文件存在。其他助手请使用各自的技能目录。</p><code class="install-path">.agents/skills/android-app-design/SKILL.md</code></li>
+        <li><strong>在新会话里试用</strong><p>复制一个示例，把其中的任务换成你的需求，再发送给编程助手。</p></li>
+      </ol>
+    </section>
+    <section class="skill-example">
+      <h2>调用示例</h2>
+      <label for="prompt-scene">选择任务</label>
+      <select id="prompt-scene">${scenes.map(s=>`<option value="${s.id}">${escape(s.name)}</option>`).join("")}<option value="components">组件选型</option><option value="motion">动效实现</option></select>
+      <pre id="prompt"></pre>
+      <button class="btn outline" type="button" id="copy-prompt">复制调用示例</button><span class="sr-only" id="prompt-status" role="status"></span>
+    </section>
+  </div>
+  <section class="package-list"><div class="section-head"><h2>下载包内容</h2></div><dl>
+    <div><dt>SKILL.md</dt><dd>指导助手按任务选择场景，确认需要实现的交互。</dd></div>
+    <div><dt>references/</dt><dd>解释何时使用哪种组件、哪些状态需要保存、如何处理异常。</dd></div>
+    <div><dt>assets/</dt><dd>按场景与组件组织的 Kotlin 源文件，可单独取用。</dd></div>
+  </dl></section>
+  <section class="skill-check"><h2>如何验收</h2><p>在网页上试用交互与媒体播放。下载、会员与投屏为模拟流程。系统画中画、后台音频、真实下载和进程恢复需要在 Android 设备上验证。</p><div class="row"><a class="text" href="components/">打开组件图鉴 ${ico("chev")}</a><a class="text" href="${base}/actions/workflows/verify.yml">查看 Android 编译记录 ${ico("open")}</a></div></section>`;
   const picker=root.querySelector("#prompt-scene"),prompt=root.querySelector("#prompt"),button=root.querySelector("#copy-prompt");
+  if(Object.hasOwn(promptByScene,topic))picker.value=topic;
   function setPrompt(){prompt.textContent=promptByScene[picker.value];button.textContent="复制调用示例";root.querySelector("#prompt-status").textContent="";}
-  picker.onchange=setPrompt;setPrompt();
+  picker.onchange=()=>{
+    setPrompt();
+    history.replaceState(history.state,"","#skill/"+picker.value);
+  };
+  setPrompt();
   button.onclick=async()=>{await copy(prompt,button);root.querySelector("#prompt-status").textContent=button.textContent;};
 }
 function focusPhone(frame){
-  frame.scrollIntoView({block:"start"});frame.focus({preventScroll:true});
+  frame.closest(".device-shell").scrollIntoView({block:"center"});frame.focus({preventScroll:true});
 }
 function shell(s){
   const frame='<iframe id="stage" class="preview-frame" title="'+escape(s.name)+'交互演示" allow="fullscreen; picture-in-picture" allowfullscreen></iframe>';
@@ -84,9 +154,9 @@ function shell(s){
   <div class="studio"><aside class="side" aria-label="场景案例目录"><header><strong>阶段与案例</strong><span>${s.cases.length} 项</span></header>${groups}</aside>
   <div class="workpane" data-device-host><div class="mobile-case"><label>阶段<select id="phase-select">${s.groups.map(g=>`<option value="${g.id}">${escape(g.title)}</option>`).join("")}</select></label><label>案例<select id="mobile-select"></select></label></div>
   <div id="case-info"></div><div class="case-actions"><button type="button" class="btn" id="try-stage">${ico("play")} 操作手机</button><button type="button" class="btn outline" id="see-code">${ico("code")} 查看 Kotlin 示例</button></div>
-  <div class="preview-bar"><span id="preview-type"></span>${window.phoneOrientationControl()}<a id="open-demo" target="_blank" rel="noopener">独立打开 ${ico("open")}</a></div>
-  <div class="device-plinth">${window.phonePreview(frame)}</div><div id="spec"></div><details class="source-group"><summary>场景设计取舍与参考资料</summary><p>${escape(s.design)}</p><ul>${s.sources.map(ref=>`<li><a href="${escape(ref.url)}" target="_blank" rel="noopener">${escape(ref.label)} ${ico("open")}</a></li>`).join("")}</ul></details>
-  <div class="case-continue" id="case-continue"></div></div></div>`;
+  <div class="case-preview"><div class="preview-bar"><span id="preview-type"></span>${window.phoneOrientationControl()}<a id="open-demo" target="_blank" rel="noopener">独立打开 ${ico("open")}</a></div>
+  <div class="device-plinth">${window.phonePreview(frame)}</div></div><div id="spec"></div><details class="source-group"><summary>场景设计取舍与参考资料</summary><p>${escape(s.design)}</p><ul>${s.sources.map(ref=>`<li><a href="${escape(ref.url)}" target="_blank" rel="noopener">${escape(ref.label)} ${ico("open")}</a></li>`).join("")}</ul></details>
+  <nav class="case-continue" id="case-continue" aria-label="更多场景案例"></nav></div></div>`;
   root.querySelector("#try-stage").onclick=()=>focusPhone(root.querySelector("#stage"));
   root.querySelector("#phase-select").onchange=e=>{const c=s.cases.find(c=>c.group===e.target.value);if(c)location.hash=path(s,c);};
   root.querySelector("#mobile-select").onchange=e=>location.hash=path(s,{id:e.target.value});
@@ -107,17 +177,30 @@ function showCase(s,c){
   const phase=s.groups.find(g=>g.id===c.group), badge=types[c.preview||"live"];
   const phaseSelect=root.querySelector("#phase-select"), caseSelect=root.querySelector("#mobile-select");
   root.querySelectorAll(".side a").forEach(a=>{if(a.dataset.case===c.id){a.setAttribute("aria-current","page");a.closest("details").open=true;}else a.removeAttribute("aria-current");});
+  const sidebar=root.querySelector(".side"), active=sidebar.querySelector("a[aria-current]");
+  if(sidebar.clientHeight){
+    const top=active.getBoundingClientRect().top-sidebar.getBoundingClientRect().top;
+    if(top<0 || top+active.offsetHeight>sidebar.clientHeight)sidebar.scrollTop+=top-sidebar.clientHeight/2;
+  }
   phaseSelect.value=c.group;
   if(caseSelect.dataset.group!==c.group){caseSelect.dataset.group=c.group;caseSelect.innerHTML=s.cases.filter(x=>x.group===c.group).map(x=>`<option value="${x.id}">${escape(x.title)}</option>`).join("");}
   caseSelect.value=c.id;
-  root.querySelector("#case-info").innerHTML=`<section class="case-body" aria-labelledby="case-title"><span class="case-phase">${escape(phase.title)}</span><h2 id="case-title">${escape(c.title)}</h2><p>${escape(c.intent)}</p><div class="how"><strong>${c.preview==="native"?"验证方式":"怎么操作"}</strong><p>${escape(c.gesture)}</p></div></section>`;
+  const ordered=s.groups.flatMap(g=>s.cases.filter(x=>x.group===g.id)),position=ordered.indexOf(c);
+  const previous=ordered[position-1],next=ordered[position+1];
+  root.querySelector("#case-info").innerHTML=`<section class="case-body" aria-labelledby="case-title"><span class="case-phase">${escape(phase.title)} · ${position+1} / ${ordered.length}</span><h2 id="case-title" tabindex="-1" aria-live="polite">${escape(c.title)}</h2><p>${escape(c.intent)}</p><div class="how"><strong>${c.preview==="native"?"设备验证":c.preview==="simulation"?"模拟操作":"试一试"}</strong><p>${escape(c.gesture)}</p></div></section>`;
   root.querySelector("#preview-type").textContent=badge+(c.preview==="native"?" · 关联入口":"");
   root.querySelector("#spec").innerHTML=`<section class="readbox"><h2>实现与验收</h2><dl><div><dt>动效</dt><dd>${escape(c.motion)}</dd></div><div><dt>Android</dt><dd>${escape(c.android)}</dd></div><div><dt>边界状态</dt><dd>${escape(c.edge)}</dd></div></dl><a class="text" href="${escape(c.source)}" target="_blank" rel="noopener">${escape(s.sources.find(x=>x.url===c.source)?.label || "设计参考")} ${ico("open")}</a></section>`;
-  const ordered=s.groups.flatMap(g=>s.cases.filter(x=>x.group===g.id)),next=ordered[ordered.indexOf(c)+1];
-  root.querySelector("#case-continue").innerHTML=(next?`<a class="text" href="${path(s,next)}">下一个案例 · ${escape(next.title)} ${ico("chev")}</a>`:"")+'<a class="text" href="#skill">获取设计 Skill '+ico("chev")+'</a>';
+  const continueNav=root.querySelector("#case-continue");
+  const fromPager=continueNav.contains(document.activeElement);
+  continueNav.innerHTML=`
+    ${previous?`<a class="text previous" href="${path(s,previous)}">${ico("chev")} 上一例 · ${escape(previous.title)}</a>`:""}
+    ${next?`<a class="text" href="${path(s,next)}">下一例 · ${escape(next.title)} ${ico("chev")}</a>`:""}
+    <a class="text" href="#skill/${s.id}">获取${escape(s.name)}示例指令 ${ico("chev")}</a>`;
   const frame=document.getElementById("stage"),href=demo(s,c);document.getElementById("open-demo").href=window.phoneDemoUrl(href);
   const url=new URL(href,location.href).href;
-  if(same && document.getElementById("case-info").getBoundingClientRect().bottom<0)document.getElementById("case-info").scrollIntoView({block:"start"});
+  const info=document.getElementById("case-info");
+  if(same && (fromPager || info.getBoundingClientRect().top<0))info.scrollIntoView({block:"start"});
+  if(fromPager)document.getElementById("case-title").focus({preventScroll:true});
   let current="";try{current=frame.contentWindow.location.href;}catch{}
   if(current!==url)frame.src=href;else locatePreview();
   if(s.id==="cinema" && !c.surface)document.getElementById("open-demo").href=window.phoneDemoUrl(href.replace("#","?example="+encodeURIComponent(c.id)+"#"));
@@ -149,7 +232,7 @@ function route(initial=false){
  currentView=newView;
  if(newView==="scene"){const c=s.cases.find(c=>c.id===caseKey)||s.cases[0];showCase(s,c);document.title=c.title+" · "+s.name+" · Motion Atlas";}
  else if(newView==="journey"){sceneId="";caseId="";window.showCinemaJourney(root,data.cinemaJourney,openCode);document.title="影视全流程 · Motion Atlas";}
- else if(newView==="skill"){showSkill();document.title="使用 Skill · Motion Atlas";}
+ else if(newView==="skill"){showSkill(id);document.title="使用 Skill · Motion Atlas";}
  else {showHome();document.title="Motion Atlas · Android 场景设计手册";}
  document.querySelectorAll("[data-nav]").forEach(link=>{if(link.dataset.nav===(newView==="skill"?"skill":"home"))link.setAttribute("aria-current","page");else link.removeAttribute("aria-current");});
  if(!caseChange){const saved=newView==="home"&&lastQuery&&lastResult?root.querySelector('[data-result="'+CSS.escape(lastResult)+'"]'):null;

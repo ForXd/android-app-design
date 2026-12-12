@@ -25,7 +25,8 @@
   const search=$('lib-search'),links=$('lib-links'),sourceDialog=$('lib-dialog'),browserDialog=$('lib-browse-dialog');
   const drawer=$('lib-directory'),opener=$('lib-open-directory'),mobile=matchMedia('(max-width:760px)');
   const groupButtons=new Map();
-  let active,cleanup,selecting=false,directoryKey='',matches=[];
+  const reset=$('lib-reset');
+  let active,cleanup,selecting=false,directoryKey='',resetTimer;
   const query=()=>search.value.trim();
   const allGroups=()=>new URLSearchParams(location.search).get('scope')==='all';
 
@@ -52,6 +53,9 @@
   }
   function mount(){
     cleanup?.();
+    clearTimeout(resetTimer);
+    reset.classList.remove('is-reset');
+    reset.lastElementChild.textContent='重置';
     const node=document.createElement('div');
     node.dataset.demoGroup=active.group;node.dataset.demoId=active.id;
     $('lib-preview').replaceChildren(node);
@@ -61,9 +65,26 @@
   }
   function linkRow(item){
     const a=document.createElement('a'),label=document.createElement('span');
-    a.href=href(item.id,query());a.dataset.case=item.id;label.textContent=item.title;a.append(label);
+    a.href=href(item.id,query());a.dataset.case=item.id;a.setAttribute('aria-label',item.title);
+    const term=canon(query()).split(/\s+/).find(word=>word && canon(item.title).includes(word));
+    if(term){
+      const first=canon(item.title).indexOf(term),end=first+term.length;
+      const highlight=document.createElement('mark');
+      highlight.textContent=item.title.slice(first,end);
+      label.append(item.title.slice(0,first),highlight,item.title.slice(end));
+    }else label.textContent=item.title;
+    a.append(label);
     if(item===active)a.setAttribute('aria-current','page');
     return a;
+  }
+  function revealActive(){
+    // Scroll only the list, leaving the device and page in place.
+    const row=links.querySelector('[aria-current]');
+    if(!row || !links.clientHeight)return;
+    const box=links.getBoundingClientRect(),item=row.getBoundingClientRect();
+    if(item.top<box.top || item.bottom>box.bottom){
+      links.scrollTop+=item.top-box.top-(box.height-item.height)/2;
+    }
   }
   function updatePager(collection){
     const idx=collection.indexOf(active);
@@ -79,7 +100,7 @@
   function directory() {
     const value=query(),groupItems=groupsWithItems.get(active.group);
     const all=allGroups();
-    matches=value?find(value):all?items:groupItems;
+    const matches=value?find(value):all?items:groupItems;
     const key=value?'search/'+value+'/'+all:all?'all':'group/'+active.group;
     const previousScroll=links.scrollTop;
     if(directoryKey!==key){
@@ -95,7 +116,7 @@
       }
       if(!matches.length){
         const empty=document.createElement('div'),title=document.createElement('strong'),hint=document.createElement('p'),clear=document.createElement('button');
-        empty.className='lib-empty';title.textContent='没有匹配的组件';hint.textContent='可按任务搜「选座」或「放大」，也可试试产品名。';
+        empty.className='lib-empty';title.textContent='没有匹配的组件';hint.textContent='试试「选座」「放大」或产品名「Airbnb」。';
         clear.type='button';clear.textContent='清除搜索';clear.onclick=clearQuery;
         empty.append(title,hint,clear);links.append(empty);
       }
@@ -106,7 +127,7 @@
       }
       links.scrollTop=previousScroll;
     }
-    $('dir-name').textContent=value?'搜索结果':all?'全部目录':'本组目录';
+    $('dir-name').textContent=value?'搜索结果':all?'全部组件':'本组组件';
     $('lib-scope').hidden=Boolean(value);
     $('lib-scope').textContent=all?'只看本组':'浏览全部';
     $('lib-scope').setAttribute('aria-pressed',String(all));
@@ -118,6 +139,7 @@
     }
     const ordered=Array.from(links.querySelectorAll('a[data-case]'),el=>byId.get(el.dataset.case));
     updatePager(ordered.includes(active)?ordered:groupItems);
+    if(!value || document.activeElement!==search)revealActive();
   }
   function render(){
     const url=new URL(location.href),key=url.hash.slice(1);
@@ -139,9 +161,10 @@
       if(browserDialog.open)browserDialog.close();
       const title=$('lib-title');
       title.focus({preventScroll:true});
-      if(mobile.matches){
-        const bounds=title.getBoundingClientRect();
-        if(bounds.top<0 || bounds.top>innerHeight*.32)title.scrollIntoView({block:'start',behavior:'instant'});
+      const heading=title.closest('.lib-heading');
+      const bounds=heading.getBoundingClientRect();
+      if(bounds.top<0 || mobile.matches && bounds.top>innerHeight*.32){
+        heading.scrollIntoView({block:'start',behavior:'instant'});
       }
     }
   }
@@ -157,6 +180,7 @@
     opener.hidden=!mobile.matches;
     if(!mobile.matches && browserDialog.open)browserDialog.close();
     (mobile.matches?$('lib-browse-body'):$('lib-directory-dock')).append(drawer);
+    revealActive();
   }
   $('lib-phone').innerHTML=window.phonePreview('<div id="lib-preview"></div>');
   $('lib-orientation').innerHTML=window.phoneOrientationControl();
@@ -170,7 +194,7 @@
     count.textContent=groupsWithItems.get(key).length;
     a.append(name,short,count);$('lib-groups').append(a);groupButtons.set(key,a);
   }
-  opener.onclick=()=>browserDialog.showModal();
+  opener.onclick=()=>{browserDialog.showModal();revealActive();};
   $('browse-close').onclick=()=>browserDialog.close();
   $('lib-scope').onclick=()=>{
     const url=new URL(location.href);
@@ -180,10 +204,18 @@
   $('lib-clear').onclick=clearQuery;search.oninput=changeQuery;
   search.addEventListener('keydown',e=>{
     if(e.isComposing)return;
+    if(e.key==='Escape' && search.value){e.preventDefault();clearQuery();return;}
     const first=links.querySelector('a');
     if(!first)return;
     if(e.key==='ArrowDown'){e.preventDefault();first.focus();}
     if(e.key==='Enter'){e.preventDefault();first.click();}
+  });
+  links.addEventListener('keydown',e=>{
+    if(e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey)return;
+    const rows=Array.from(links.querySelectorAll('a')),index=rows.indexOf(e.target);
+    if(index<0)return;
+    const next={ArrowUp:rows[index-1]||search,ArrowDown:rows[index+1],Home:rows[0],End:rows.at(-1)};
+    if(Object.hasOwn(next,e.key)){e.preventDefault();next[e.key]?.focus();}
   });
   function selectLink(e){
     const a=e.target.closest('a[data-case],a[data-group]');
@@ -196,7 +228,15 @@
   links.addEventListener('click',selectLink);
   document.querySelector('.lib-pager').addEventListener('click',selectLink);
   mobile.addEventListener('change',adaptDirectory);adaptDirectory();
-  $('lib-reset').onclick=mount;
+  reset.onclick=()=>{
+    mount();
+    reset.classList.add('is-reset');
+    reset.lastElementChild.textContent='已重置';
+    resetTimer=setTimeout(()=>{
+      reset.classList.remove('is-reset');
+      reset.lastElementChild.textContent='重置';
+    },1400);
+  };
   $('lib-code').onclick=()=>{
     const file=active.code,src=code[file],lines=src.split('\n');
     const row=lines.findIndex(s=>new RegExp('\\bfun\\s+'+active.anchor+'\\s*\\(').test(s));

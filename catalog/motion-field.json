@@ -1,0 +1,32 @@
+[
+  {
+    "id": "particle-core",
+    "title": "粒子聚合",
+    "en": "Particle Core",
+    "group": "field",
+    "instruction": "点球体展开星盘。暂停自转后，拖动下方滑杆停在一半，看同一批粒子怎样从球面进入旋臂。",
+    "observation": "Phantom 把肖像拆成三维点云，让滚动驱动散开与重组。轮廓已经换了，每个亮点的运动仍能被眼睛追踪。",
+    "motion": "网页将 2,400 个点按黄金角排在球面上。展开时，每个点移向一条旋臂，深度同时影响亮度和大小。点按切换用 720 毫秒，拖动可随时接手。",
+    "adaptation": "适合在空间数据预览中对比两种布局。复用同一组点的坐标，只更新插值和投影。低性能设备可减少点数，开启减少动态效果时默认停止自转。",
+    "sourceTitle": "Phantom.land · 3D Face Particle System",
+    "author": "Phantom Studios",
+    "sourceUrl": "https://tympanus.net/codrops/2025/06/30/invisible-forces-the-making-of-phantom-lands-interactive-grid-and-3d-face-particle-system/",
+    "code": "skills/android-app-design/assets/motion/field/ParticleCore.kt",
+    "anchor": "fun ParticleCore("
+  },
+  {
+    "id": "light-field",
+    "title": "空间光场",
+    "en": "Light Field",
+    "group": "field",
+    "instruction": "在光场上左右滑动，把波源从一侧推到另一侧。暂停循环再拖动，比较近处与远处的起伏。",
+    "observation": "Three.js 的点阵波浪用两组方向不同的周期运动形成一片连续曲面。点的间距和大小变化，给平面画布带来纵深感。",
+    "motion": "拖动时波源直接跟随手指。离波源越远，起伏越弱。网页中前排光点随透视放大，点按方向按钮可在 720 毫秒内切换到另一端。",
+    "adaptation": "用作合成器的声音空间预览时，让声像滑杆和波源共用同一个值。保留数值读数，暂停时冻结时间，手动调节仍然有效。",
+    "sourceTitle": "WebGL · Particles Waves",
+    "author": "Three.js",
+    "sourceUrl": "https://threejs.org/examples/webgl_points_waves.html",
+    "code": "skills/android-app-design/assets/motion/field/LightField.kt",
+    "anchor": "fun LightField("
+  }
+]

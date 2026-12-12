@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN">
+<head>
+  <script src="../../../device-entry.js" data-demo="motion-field"></script>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>实时粒子实验</title>
+  <link rel="stylesheet" href="stage.css?v=20261212b">
+  <script defer src="stage.js?v=20261212b"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <span id="label"></span>
+      <button id="play" type="button" aria-label="暂停循环">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+      </button>
+    </header>
+    <canvas aria-hidden="true"></canvas>
+    <footer>
+      <label for="amount"><span id="parameter"></span><output id="value" for="amount"></output></label>
+      <input id="amount" type="range" min="0" max="100" value="0">
+      <button id="switch" type="button"></button>
+    </footer>
+  </main>
+</body></html>

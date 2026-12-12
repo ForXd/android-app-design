@@ -1,0 +1,27 @@
+:root{color-scheme:dark;--key:#99f6ff;--glow:#15579f45;background:#050611;color:white;font:15px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+:root[data-wave]{--key:#ffb399;--glow:#ae254936;background:#100713}
+*{box-sizing:border-box}
+body,main{height:100dvh;width:100%;margin:0;overflow:hidden}
+main{position:relative;display:flex;flex-direction:column;justify-content:space-between;isolation:isolate;background:radial-gradient(ellipse 70% 55% at 50% 43%,var(--glow),transparent)}
+canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:ew-resize;z-index:-1}
+header,footer{width:100%;padding:clamp(12px,4vh,25px) 7%;pointer-events:none}
+header,label,#label,button{display:flex;align-items:center;justify-content:space-between}
+#label{letter-spacing:.18em;font:600 12px ui-monospace,monospace;gap:11px;color:var(--key)}
+#label:before{content:"";width:7px;height:7px;background:currentColor;box-shadow:0 0 13px;border-radius:50%}
+button,input{touch-action:manipulation;cursor:pointer;pointer-events:auto}
+button{border:0;justify-content:center;color:#0a1020;background:var(--key);border-radius:32px;font:inherit;font-weight:640;min-height:46px}
+button:active{scale:.98}
+#play{width:42px;min-height:42px;color:white;border:1px solid #ffffff30;background:#ffffff0c}
+svg{width:17px;fill:currentColor}
+footer{display:grid;max-width:480px;margin:0 auto}
+label{font-size:13px;font-weight:550;pointer-events:auto}
+output{color:var(--key);font:550 14px ui-monospace,monospace}
+input{appearance:none;margin:0 0 9px;height:46px;background:linear-gradient(to right,var(--key) var(--pos),#ffffff40 var(--pos)) no-repeat center/100% 2px}
+input::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:white;box-shadow:0 0 12px var(--key)}
+input::-moz-range-thumb{border:0;border-radius:50%;background:white}
+@media(min-aspect-ratio:4/5){
+ header,footer{padding:10px 4%}
+ footer{max-width:none;grid-template-columns:auto minmax(80px,1fr) auto;align-items:center;gap:16px}
+ #switch{padding-inline:18px;min-height:40px;font-size:13px}
+ label{gap:12px}output{min-width:4ch;text-align:right}input{width:100%;margin:0}
+}

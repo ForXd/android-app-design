@@ -11,14 +11,13 @@
     ["home", "场景手册", "场景", "handbook.html#home"],
     ["skill", "设计 Skill", "Skill", "handbook.html#skill"]
   ];
-  const icon = paths => '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+paths+'</svg>';
-  const magnifier = icon('<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/>');
-  const arrow = icon('<path d="M6 18 18 6M7 6h11v11"/>');
+  const icon = name => `<svg aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="${url('icons/sprite.svg')}#${name}"/></svg>`;
+  const magnifier = icon("search");
   const shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K";
-  header.innerHTML = `<div class="site-line"><a class="site-name" href="${url("index.html")}"><img src="${url("mark.svg")}" width="29" height="29" alt="">Motion Atlas</a>
+  header.innerHTML = `<div class="site-line"><a class="site-name" href="${url("index.html")}"><img src="${url("mark.svg")}" width="32" height="32" alt="">Motion Atlas</a>
     <nav aria-label="主导航">${sections.map(([id,title,short,path])=>`<a data-section="${id}" href="${url(path)}" aria-label="${title}"><span class="site-full">${title}</span><span class="site-short" aria-hidden="true">${short}</span></a>`).join("")}</nav>
-    <div class="site-tools"><button class="site-find-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k">${magnifier}<span>全站搜索</span><kbd>${shortcut}</kbd></button>
-    <a class="site-repo" href="https://github.com/ForXd/android-app-design">GitHub ${arrow}</a></div></div>`;
+    <div class="site-tools"><button aria-label="全站搜索" class="site-find-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k">${magnifier}<span>全站搜索</span><kbd>${shortcut}</kbd></button>
+    <a class="site-repo" aria-label="GitHub 仓库" href="https://github.com/ForXd/android-app-design">${icon("github")}<span>GitHub</span>${icon("arrow-up-right")}</a></div></div>`;
   function select() {
     const route = location.hash.slice(1).split("/")[0];
     const section = header.dataset.siteHeader === "handbook" ?
@@ -59,9 +58,10 @@
   const finder = document.createElement("dialog");
   finder.id = "site-finder";
   finder.setAttribute("aria-labelledby","site-finder-title");
-  finder.innerHTML = `<form class="finder-head" method="dialog"><label id="site-finder-title" for="site-find-query">全站搜索</label><button type="submit" aria-label="关闭全站搜索">${icon('<path d="m6 6 12 12M18 6 6 18"/>')}</button></form>
-    <div class="finder-field">${magnifier}<input type="search" id="site-find-query" placeholder="搜索交互、组件或产品名" autocomplete="off" autofocus></div>
-    <div class="finder-summary" role="status"></div><div class="finder-results"></div>`;
+  finder.innerHTML = `<form class="finder-head" method="dialog"><label id="site-finder-title" for="site-find-query">全站搜索</label><button type="submit" aria-label="关闭全站搜索">${icon("x")}</button></form>
+    <div class="finder-field">${magnifier}<input type="search" id="site-find-query" placeholder="搜索动效、组件、场景或产品名" autocomplete="off" autofocus></div>
+    <div class="finder-summary" role="status"></div><div class="finder-results"></div>
+    <div class="finder-hints" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>↵</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span></div>`;
   document.body.append(finder);
   const input = finder.querySelector("input");
   const status = finder.querySelector(".finder-summary");
@@ -75,7 +75,7 @@
     ["获取 Android 设计 Skill","使用指南","handbook.html#skill","下载 安装 agent 技能 Kotlin"]
   ];
   const normalize = value => value.normalize("NFKC").toLowerCase().trim();
-  const synonyms = {loading:"加载",buffering:"缓冲",toast:"提示",sheet:"抽屉",player:"播放",seek:"进度",navigation:"导航",menu:"菜单"};
+  const synonyms = {loading:"加载",buffering:"缓冲",toast:"提示",sheet:"抽屉",player:"播放",seek:"进度",navigation:"导航",menu:"菜单",scroll:"滚动",drag:"拖动",swipe:"滑动",resume:"续播",transition:"转场",progress:"进度",back:"返回",button:"按钮",dialog:"弹窗",tab:"标签",search:"搜索",wave:"波形",list:"列表",收藏夹:"收藏"};
   let library = [], phase = "idle";
   function render() {
     const query = normalize(input.value);
@@ -96,6 +96,7 @@
       matches = scored.sort((a,b)=>b.score-a.score).map(x=>x.item);
     }
     results.replaceChildren();
+    results.scrollTop=0;
     status.textContent = !query ? "常用入口" : phase==="loading" ? "正在读取案例索引…" :
       phase==="error" ? "完整索引未能载入，仍可使用目录入口。" :
       matches.length ? `找到 ${matches.length} 个结果` : "没有找到结果";
@@ -118,7 +119,7 @@
     if (phase==="ready" || phase==="loading") return;
     phase="loading"; render();
     const script=document.createElement("script");
-    script.src=url("search-index.js");
+    script.src=url("search-index.js?v=20261212");
     script.onload=()=>{
       library=window.atlasSearchIndex || [];
       phase=library.length?"ready":"error";

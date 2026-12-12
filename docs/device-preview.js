@@ -5,7 +5,7 @@
     cinema: "scenes/cinema/", services: "scenes/cinema/services/",
     audio: "scenes/audio/", reader: "scenes/reader/"
   };
-  for (const group of ["spatial","tactile","expressive","navigation","product","drawing"]) {
+  for (const group of ["field","spatial","tactile","expressive","navigation","product","drawing"]) {
     routes["motion-"+group] = "motion/studies/"+group+"/";
   }
   const radio = '<svg viewBox="0 0 43 13" aria-hidden="true"><path fill="currentColor" d="M1 11h2V9H1zm4 0h2V7H5zm4 0h2V4H9zm4 0h2V1h-2zM18 4q6-5 12 0l-6 7z"/><rect x="32" y="3" width="9" height="7" rx="1.3" fill="none" stroke="currentColor"/><path fill="currentColor" d="M33.5 4.5H39v4h-5.5zM42 5h1v3h-1z"/></svg>';
